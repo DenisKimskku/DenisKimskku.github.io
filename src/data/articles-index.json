@@ -1,5 +1,42 @@
 [
   {
+    "slug": "privacy_auditing_of_large_language_models",
+    "title": "Privacy Auditing of Large Language Models",
+    "date": "2026-12-02",
+    "type": "Paper Review",
+    "description": "Introduces specialized token-space canaries for privacy auditing",
+    "tags": [
+      "Privacy"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "eia_environmental_injection_attack_on_generalist_web_agents",
+    "title": "Eia: Environmental Injection Attack on Generalist Web Agents for Privacy Leakage",
+    "date": "2026-12-02",
+    "type": "Paper Review",
+    "description": "EIA injects malicious content into web environments to trick agents",
+    "tags": [
+      "Prompt Injection",
+      "Adversarial Attacks",
+      "AI Agents",
+      "Privacy"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "flowsh_an_information_flowcontrolled_shell_for_ai_agents",
+    "title": "Flowsh: An Information Flow-Controlled Shell for AI Agents",
+    "date": "2026-12-02",
+    "type": "Paper Review",
+    "description": "Implements Information Flow Control (IFC) for AI agent shell execution",
+    "tags": [
+      "Prompt Injection",
+      "AI Agents"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_01_2026_backdoors__ai_agents",
     "title": "AI Security Digest \u2014 December 01, 2026: Backdoors & AI Agents",
     "date": "2026-12-01",
