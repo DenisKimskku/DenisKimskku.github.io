@@ -1,5 +1,10 @@
 [
   {
+    "when": "Dec 2026",
+    "text": "Our student team BombTEE received the Naver Cloud CEO Award, a Special Prize, at the 2026 AI Cyber Defense Contest (ACDC).",
+    "href": "/writing/acdc_2026_naver_cloud_special_prize/"
+  },
+  {
     "when": "Oct 2026",
     "text": "Credited with my second CVE, CVE-2026-112475 — an out-of-bounds read in the macOS HFS+ kernel driver, fixed in macOS 27.2.",
     "href": "/writing/second_cve_hfs_cat_findname/"
