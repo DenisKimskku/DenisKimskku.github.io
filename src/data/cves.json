@@ -1,5 +1,15 @@
 [
   {
+    "id": "CVE-2026-112475",
+    "product": "Apple macOS (HFS+ kernel driver)",
+    "summary": "Out-of-bounds read (CWE-125) in the HFS+ catalog code: cat_findname() builds a key from an on-disk thread record without bounding its name length, and a crafted read-only volume panics the kernel",
+    "advisory": "Apple security content for macOS 27.2, 26.7.2 and 15.8.2",
+    "advisoryUrl": "https://support.apple.com/en-us/149521",
+    "cveUrl": "https://www.cve.org/CVERecord?id=CVE-2026-112475",
+    "date": "October 2026",
+    "articleSlug": "second_cve_hfs_cat_findname"
+  },
+  {
     "id": "CVE-2026-50177",
     "product": "Intel® Neural Compressor",
     "summary": "Deserialization of untrusted data (CWE-502) in the layer-wise quantization checkpoint loader",

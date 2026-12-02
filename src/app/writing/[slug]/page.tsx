@@ -264,7 +264,10 @@ export default async function ArticlePage({ params }: PageProps) {
 
       {/* Article Content with Sticky TOC */}
       <div className={toc.length > 0 ? 'lg:grid lg:grid-cols-[1fr_220px] lg:gap-10' : ''}>
-        <div>
+        {/* min-w-0: a grid item's automatic minimum width is its min-content
+            size, so one long unwrapped code line would widen the 1fr column
+            past the container and push the sticky TOC off-screen. */}
+        <div className="min-w-0">
           {/* Mobile/Tablet TOC (inline collapsible) */}
           {toc.length > 0 && (
             <details className="lg:hidden toc mb-12" aria-label="Table of contents">
