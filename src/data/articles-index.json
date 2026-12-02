@@ -1,5 +1,74 @@
 [
   {
+    "slug": "ai_security_digest__december_03_2026_malware__privacy",
+    "title": "AI Security Digest — December 03, 2026: Malware & Privacy",
+    "date": "2026-12-03",
+    "type": "News Digest",
+    "description": "This digest covers re-identification risks in data, new PII protection methods for LLMs, and techniques to enhance LLM safety against prompt injection.",
+    "tags": [
+      "LLM Security",
+      "Data Privacy",
+      "PII Protection",
+      "Adversarial Attacks",
+      "Data Sanitization",
+      "Prompt Injection"
+    ],
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 03, 2026: Malware & Privacy Re identification risks persist even in seemingly sanitized data streams, mirroring the ongoing tension between data utility and user privacy in large scale AI deployment. Paper Highlights How Not to Anonymize Search Logs — Kareem Amin, Alessandro Epasto, Alex Kulesza. This work demonstrates that anonymization techniques fail by allowing the release of queries containing personal identifiers. Practitioners must re evaluate data sanitization protocols given that European search data can expose users to inference and linkage attacks. Proactive Privacy Amnesia for Large Language Models: Safeguarding PII with Negligible Impact on Model Utility — This method selectively erases specific Personally Identifiable Information (PII) memories from LLMs, replacing them with substitutes. Teams fine tuning LLMs on sensitive datasets must consider this approach to mitigate PII exposure risk. Instructional Segment Embedding: Improving LLM Safety with Instruction Hierarchy — This technique embeds instruction priority directly into the tokens processed by an LLM. Implementers of language models susceptible to prompt injection should examine this method for prioritizing safety instructions. Industry & News AI Is Accelerating Vulnerability Discovery. Can Logistics Keep Up? (Logistics Viewpoints) — Automated systems are speeding up the identification of security weaknesses in operational environments. Fewer than half of security trained dev"
+  },
+  {
+    "slug": "how_not_to_anonymize_search_logs",
+    "title": "How Not to Anonymize Search Logs",
+    "date": "2026-12-03",
+    "type": "Paper Review",
+    "description": "The paper correctly identifies that applying separate, independent suppression checks on token groups is a fundamentally flawed approach to privacy preservation in this context.",
+    "tags": [
+      "Privacy"
+    ],
+    "readingTime": 5,
+    "searchContent": "Re identification Risks in DMA Mandated Search Log Anonymization TLDR Anonymization fails by releasing queries with personal identifiers. European search data exposes users to inference and linkage attacks. Across the 30 day snapshot, 370.0 million distinct released queries contained at least two disjoint PII substrings, with 116.4 million pairing a person’s name with another category. Structural Weaknesses in Commission Heuristics The European Commission’s binding decision for DMA 6(11) mandates specific anonymization measures, but these heuristics fail to uphold privacy. The system relies on independent checks for PII suppression, which is insufficient when dealing with rich, diverse search data. For instance, rare token suppression checks token groups independently; this means a query is retained even if the combination of tokens uniquely identifies a person. This contrasts with standard privacy frameworks that require joint thresholding across all quasi identifiers. The documented measures include persistent identifier removal (restricting Session IDs to minisessions), long query suppression (based on a 95th length percentile threshold), rare token suppression (requiring a token group to appear in queries by $ ge 50$ distinct signed in users over 13 months), metadata generalization (coarsening location to NUTS 3, then country), and numerical bucketing for timing signals. The initial filtering stages—length suppression (removing 4.2% of events), rare token suppression (rem"
+  },
+  {
+    "slug": "instructional_segment_embedding_improving_llm_safety_with_in",
+    "title": "Instructional Segment Embedding: Improving LLM Safety with Instruction Hierarchy",
+    "date": "2026-12-03",
+    "type": "Paper Review",
+    "description": "The paper correctly identifies that treating all tokens equally is a fundamental weakness. However, the reported gains seem to be confined to a controlled Instruction Hierarchy benchmark, which is a narrow scope.",
+    "tags": [
+      "Prompt Injection",
+      "Adversarial Attacks",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Instructional Segment Embedding: Improving LLM Safety with Instruction Hierarchy” (p. 8) Instructional Segment Embedding for Prioritizing LLM Input Segments TLDR What : Embeds instruction priority directly into LLM tokens. Who's at risk : LLMs susceptible to prompt injection or instruction override. Key number : On the Instruction Hierarchy benchmark, ISE achieved an average robust accuracy improvement of up to 18.68% across multiple vulnerabilities, including indirect and direct prompt injection, prompt extraction, and harmful requests. The Architectural Flaw of Uniform Token Processing Modern Large Language Models process all input tokens uniformly when generating representations. This architectural choice means the model only perceives the semantic content and sequential order of tokens, failing to recognize the hierarchical significance of different input types. In practical LLM applications, a strict hierarchy exists: system instructions take precedence over user prompts, which in turn take precedence over raw data inputs. When this hierarchy is not architecturally enforced, vulnerabilities surface. Malicious actors exploit this uniformity to subvert intended behavior. For instance, a lower priority user prompt can be interpreted as overriding a critical safety system instruction. Existing mitigation techniques, such as using specific delimiters or adversarial fine tuning, do not address this fundamental architectural limitation. These prior method"
+  },
+  {
+    "slug": "proactive_privacy_amnesia_for_large_language_models_safeguar",
+    "title": "Proactive Privacy Amnesia for Large Language Models: Safeguarding PII with Negligible Impact on Model Utility",
+    "date": "2026-12-03",
+    "type": "Paper Review",
+    "description": "What this research presents—a targeted, token-level forgetting mechanism—is a welcome progression beyond the binary choice between model collapse and leakage.",
+    "tags": [
+      "Privacy",
+      "Machine Unlearning"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Proactive Privacy Amnesia for Large Language Models: Safeguarding PII with Negligible Impact on Model Utility” (p. 2) Proactive Privacy Amnesia: Safeguarding PII with Negligible Model Utility Impact TLDR What : PPA selectively forgets PII key memories, replacing them with substitutes. Who's at risk : LLMs fine tuned on datasets containing sensitive PII like addresses and phone numbers. Key number : PPA significantly reduces the risk of physical address exposure by 9.8% – 87.6%, and completely eliminates the risk of phone number exposure by 100%, all while maintaining comparable model utility. The Gap Between Defense and Utility Current efforts to protect Personally Identifiable Information (PII) within Large Language Models (LLMs) face a difficult trade off. Existing machine unlearning techniques generally fall into two inadequate camps. Gradient ascent methods, such as those used by Jang et al. (2022), aim to unlearn specific knowledge but risk causing model collapse as the target set size grows. Conversely, gradient descent methods, like Empty Response Defense (Patil et al., 2023), might preserve model utility but offer insufficient defense robustness against data extraction attacks. The fundamental problem is that most defenses either destroy the model's usefulness or fail to stop PII leakage effectively. A mechanism exists that can surgically remove sensitive PII while ensuring the model continues to perform its original tasks is still missing. Memo"
+  },
+  {
+    "slug": "robust_representation_consistency_model_via_contrastive_deno",
+    "title": "Robust Representation Consistency Model via Contrastive Denoising",
+    "date": "2026-12-03",
+    "type": "Paper Review",
+    "description": "DNNs deployed in security-critical systems face vulnerability to adversarial perturbations, necessitating certified defenses. Randomized smoothing, which uses Gaussian noise, is the established standard for providing formal robustness guarantees against $\\ell_2$-norm attacks.",
+    "tags": [
+      "Adversarial Attacks",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Robust Representation Consistency Model via Contrastive Denoising” (p. 2) Robust Representation Consistency Model via Contrastive Denoising TLDR What : Replaces diffusion based noise purification with latent space consistency training. Who's at risk : Security sensitive DNN deployments relying on certified robustness guarantees. Key number : Our method outperforms the certified accuracy of diffusion based methods on ImageNet across all perturbation radii by 5.3% on average, with up to 11.6% at larger radii, while reducing inference costs by 85× on average. Bridging the Gap Between Noisy and Clean Samples DNNs deployed in security critical systems face vulnerability to adversarial perturbations, necessitating certified defenses. Randomized smoothing, which uses Gaussian noise, is the established standard for providing formal robustness guarantees against $ ell 2$ norm attacks. Diffusion model based methods have improved this by using diffusion models to \"purify\" noise perturbed samples before classification. However, these diffusion based approaches introduce significant practical problems. To maintain competitive accuracy, they must increase sampling steps or use majority voting, leading to extremely high computational demands during inference, sometimes reaching 52 minutes. Furthermore, previous diffusion based methods require two independent models—one for denoising and one for classification—to achieve consistent predictions, complicating deployment "
+  },
+  {
     "slug": "acdc_2026_naver_cloud_special_prize",
     "title": "Special Prize at ACDC 2026: The Naver Cloud CEO Award",
     "date": "2026-12-02",
