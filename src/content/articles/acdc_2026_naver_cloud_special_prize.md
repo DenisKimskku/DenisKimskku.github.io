@@ -2,13 +2,13 @@
 title: "Special Prize at ACDC 2026: The Naver Cloud CEO Award"
 date: "2026-12-02"
 type: "Project"
-description: "Our student team BombTEE (Sungkyunkwan University and Myongji University) received the Naver Cloud CEO Award, a Special Prize with ₩5,000,000, at the 2026 AI Cyber Defense Contest (ACDC) in Seoul."
+description: "BombTEE, the student team I led (Sungkyunkwan University and Myongji University), received the Naver Cloud CEO Award, a Special Prize with ₩5,000,000, at the 2026 AI Cyber Defense Contest (ACDC) in Seoul."
 tags: ["Award", "AI Security", "Hacking Competition", "AI Agents"]
 ---
 
 # Special Prize at ACDC 2026: The Naver Cloud CEO Award
 
-At the awards ceremony on December 2, 2026, our team **BombTEE** received a **Special Prize, the Naver Cloud CEO Award (네이버클라우드 대표이사상)**, with ₩5,000,000, at the 2026 AI Cyber Defense Contest (ACDC, 인공지능해킹방어대회). BombTEE was a student team made up of members from Sungkyunkwan University and Myongji University.
+At the awards ceremony on December 2, 2026, **BombTEE**, the team I led, received a **Special Prize, the Naver Cloud CEO Award (네이버클라우드 대표이사상)**, with ₩5,000,000, at the 2026 AI Cyber Defense Contest (ACDC, 인공지능해킹방어대회). BombTEE was a student team made up of members from Sungkyunkwan University and Myongji University.
 
 [![Four BombTEE team members in grey ACDC 2026 hoodies stand on stage beside a presenter who holds a prize board reading "2026 ACDC, AI Cyber Defense Contest, 특별상, 네이버클라우드 대표이사상, ₩5,000,000".](/images/261202/acdc-2026-naver-cloud-special-prize.jpg)](/images/261202/acdc-2026-naver-cloud-special-prize.jpg)
 
