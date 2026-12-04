@@ -1,7 +1,7 @@
 [
   {
     "slug": "ai_security_digest__december_05_2026_data_poisoning__backdoo",
-    "title": "AI Security Digest \u2014 December 05, 2026: Data Poisoning & Backdoors",
+    "title": "AI Security Digest — December 05, 2026: Data Poisoning & Backdoors",
     "date": "2026-12-05",
     "type": "News Digest",
     "description": "This digest covers Fuzzed Randomized Smoothing for backdoor defense, SEAL for LLM fine-tuning, and recent industry security news.",
@@ -13,53 +13,58 @@
       "Robustness",
       "AI Security"
     ],
-    "readingTime": 4
-  },
-  {
-    "slug": "scaleaware_contrastive_reverse_distillation_for_unsupervised",
-    "title": "Scale-Aware Contrastive Reverse Distillation for Unsupervised Medical Anomaly Detection",
-    "date": "2026-12-05",
-    "type": "Paper Review",
-    "description": "Contrastive regularization enhances feature discrimination during reverse distillation",
-    "tags": [
-      "AI Security"
-    ],
-    "readingTime": 5
-  },
-  {
-    "slug": "the_robustness_of_differentiable_causal_discovery_in_misspec",
-    "title": "The robustness of differentiable Causal Discovery in misspecified Scenarios",
-    "date": "2026-12-05",
-    "type": "Paper Review",
-    "description": "The robustness of differentiable Causal Discovery in misspecified Scenarios",
-    "tags": [
-      "AI Security"
-    ],
-    "readingTime": 5
-  },
-  {
-    "slug": "seal_safetyenhanced_aligned_llm_finetuning_via_bilevel_data",
-    "title": "SEAL: Safety-enhanced Aligned LLM Fine-tuning via Bilevel Data Selection",
-    "date": "2026-12-05",
-    "type": "Paper Review",
-    "description": "SEAL uses bilevel optimization to rank fine-tuning data",
-    "tags": [
-      "AI Security"
-    ],
-    "readingTime": 5
+    "readingTime": 4,
+    "searchContent": "AI Security Digest — December 05, 2026: Data Poisoning & Backdoors The certification paper shows that Fuzzed Randomized Smoothing can certify robustness against textual backdoors, a significant development for high reliability systems. Paper Highlights Certifying Language Model Robustness with Fuzzed Randomized Smoothing: An Efficient Defense Against Backdoor Attacks — by [Authors]. This work proposes Fuzzed Randomized Smoothing (FRS) to provide mathematical guarantees that a language model is resistant to adversarial backdoors. Practitioners managing models deployed in safety critical environments should examine this approach for verifiable defense mechanisms. SEAL: Safety enhanced Aligned LLM Fine tuning via Bilevel Data Selection — by [Authors]. SEAL employs bilevel optimization to strategically select fine tuning data, resulting in models of superior quality compared to existing methods. Developers fine tuning Large Language Models (LLMs) on heterogeneous datasets can use this methodology to improve alignment quality. The robustness of differentiable Causal Discovery in misspecified Scenarios — by [Authors]. The research assesses how well differentiable causal discovery methods perform when the underlying model assumptions are violated across eight different scenarios. Users of observational data, where ideal assumptions rarely hold, should review this for model reliability under duress. Industry & News Exploited Veeam Bugs, AI Assisted Linux Hacking, PLC2Shell Vulnerabil"
   },
   {
     "slug": "certifying_language_model_robustness_with_fuzzed_randomized",
     "title": "Certifying Language Model Robustness with Fuzzed Randomized Smoothing: An Efficient Defense Against Backdoor Attacks",
     "date": "2026-12-05",
     "type": "Paper Review",
-    "description": "Fuzzed Randomized Smoothing (FRS) certifies robustness against textual backdoors",
+    "description": "Pre-trained language models (PLMs) are susceptible to textual backdoor attacks, where malicious knowledge is embedded during pre-training, compromising reliability on specific trigger inputs.",
     "tags": [
       "Data Poisoning",
       "Backdoors",
       "Fuzzing"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Fuzzed Randomized Smoothing for Certified Defense Against Textual Backdoors TLDR What : Fuzzed Randomized Smoothing (FRS) certifies robustness against textual backdoors. Who's at risk : High reliability applications using pre trained language models (PLMs). Key number : (Removed) The Gap in Post Attack PLM Defense Pre trained language models (PLMs) are susceptible to textual backdoor attacks, where malicious knowledge is embedded during pre training, compromising reliability on specific trigger inputs. Standard evaluation methods fail because these attacks do not degrade performance on benign inputs. Existing defenses struggle significantly with PLMs because they are designed primarily for continuous numeric inputs (like in vision) or are restricted to defending against backdoor attacks during the fine tuning phase. When the attack occurs during pre training, defenders lack access to the original poisoned training data ($ theta' P$), limiting them to post attack defenses. Furthermore, traditional randomized smoothing methods are poison agnostic; they do not proactively investigate the specific \"bugs\"—the malicious knowledge—introduced during the poisoning phase, which hinders defense efficacy. MCTS Based Fuzzing for Vulnerable Area Identification The core advancement of this work is leveraging software verification techniques to proactively pinpoint where the backdoor triggers reside in the input text. Instead of uniform randomization, the authors employ Monte Carlo tree sear"
+  },
+  {
+    "slug": "scaleaware_contrastive_reverse_distillation_for_unsupervised",
+    "title": "Scale-Aware Contrastive Reverse Distillation for Unsupervised Medical Anomaly Detection",
+    "date": "2026-12-05",
+    "type": "Paper Review",
+    "description": "The paper's reliance on simplex noise to synthesize anomalies presents a significant practical oversimplification. While the contrastive steering mechanism appears effective at pushing the student away from the \"noisy\" teacher's features, the ability of simplex noise to reliably…",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Scale Aware Contrastive Reverse Distillation for Unsupervised Medical Anomaly Detection” (p. 3) Scale Aware Contrastive Reverse Distillation for Unsupervised Medical Anomaly Detection TLDR What : Contrastive regularization enhances feature discrimination during reverse distillation. Who's at risk : Medical imaging pipelines relying on unsupervised anomaly detection. Key number : Experimental results demonstrate state of the art performance across all datasets. Overcoming In Distribution Feature Limitations Existing unsupervised anomaly detection methods, particularly those based on knowledge distillation, operate by training a student network using only normal, in distribution examples. The core idea is that the student learns to reconstruct or mimic the features of a pre trained teacher network when presented with normal data. When an anomaly appears, the reconstruction fails, flagging it as abnormal. However, this paradigm suffers from insufficient feature discriminability; because the teacher only sees normal data, the resulting representations can overgeneralize, potentially leading to the reconstruction of anomalous regions. While some prior work, like Deng & Li (2022), introduced reverse distillation using a heterogeneous teacher student framework, it lacks a mechanism to actively push the student away from potential anomalous features. The fundamental gap this paper addresses is the inability of standard reverse distillation to derive robust, hig"
+  },
+  {
+    "slug": "seal_safetyenhanced_aligned_llm_finetuning_via_bilevel_data",
+    "title": "SEAL: Safety-enhanced Aligned LLM Fine-tuning via Bilevel Data Selection",
+    "date": "2026-12-05",
+    "type": "Paper Review",
+    "description": "The process of fine-tuning Large Language Models (LLMs) on task-specific data is standard practice for improving downstream performance. Yet, this adaptation often compromises the model's pre-existing safety alignment.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “SEAL: Safety enhanced Aligned LLM Fine tuning via Bilevel Data Selection” (p. 3) SEAL: Safety Enhanced Alignment via Bilevel Data Selection TLDR What : SEAL uses bilevel optimization to rank fine tuning data. Who's at risk : LLM fine tuning services using mixed quality datasets. Key number : Models trained with SEAL demonstrate superior quality over multiple baselines, with 8.5% and 9.7% win rate increase compared to random selection respectively on LLAMA 3 8B INSTRUCT and MERLINITE 7B models. Bridging Alignment and Fine Tuning Conflicts The process of fine tuning Large Language Models (LLMs) on task specific data is standard practice for improving downstream performance. Yet, this adaptation often compromises the model's pre existing safety alignment. The conflict arises because optimizing the fitting loss on certain fine tuning data can directly increase the safety alignment loss, as noted by previous work observing that even benign fine tuning can damage alignment. Current data selection methods, like Data Selection via Importance Resampling (DSIR), rely on single level metrics (e.g., gradient similarity) applied to the raw dataset. These methods fail to guarantee that the resulting fine tuned model will optimally satisfy the safety constraints. The gap this paper addresses is the lack of a principled, optimization driven way to select training samples such that the resultant model achieves both good task fit and strong safety alignment simultaneousl"
+  },
+  {
+    "slug": "the_robustness_of_differentiable_causal_discovery_in_misspec",
+    "title": "The robustness of differentiable Causal Discovery in misspecified Scenarios",
+    "date": "2026-12-05",
+    "type": "Paper Review",
+    "description": "The paper correctly points out that gradient-based methods show resilience when assumptions fail, yet it seems to understate the fragility introduced by scale variation.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “The robustness of differentiable Causal Discovery in misspecified Scenarios” (p. 7) Robustness of Differentiable Causal Discovery Against Model Assumption Violations TLDR Tests differentiable causal discovery under eight model assumption violations. Applicable to real world observational data where assumptions fail. Differentiable methods show robustness across most scenarios tested. The Gap in Observational Causal Discovery Causal discovery seeks to infer the causal graph ($G$) from observational data $X$, aiming to uncover the structural causal model (SCM) defined by equations like $X i = f i(X {pa}(X i), U i)$. Traditional methods rely on strict assumptions—such as i.i.d. data, faithfulness, and specific functional forms (e.g., linear or non Gaussian noise)—to guarantee graph identifiability. When these assumptions are breached in real world data, the inferred graph can be unreliable. Prior work has benchmarked methods against some violations, but a comprehensive assessment of modern gradient based (differentiable) causal discovery methods across a wide array of misspecified scenarios remains lacking. Differentiable Causal Discovery's Strength The core insight presented here is that differentiable causal discovery methods maintain competitive or optimal performance even when the underlying data generation process violates several common model assumptions. Unlike methods that rely on strict statistical tests or specific functional forms, these gradien"
   },
   {
     "slug": "ai_security_digest__december_04_2026_adversarial_attacks__vu",
