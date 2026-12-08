@@ -1,5 +1,68 @@
 [
   {
+    "slug": "ai_security_digest__december_09_2026_prompt_injection__ai_ag",
+    "title": "AI Security Digest \u2014 December 09, 2026: Prompt Injection & AI Agents",
+    "date": "2026-12-09",
+    "type": "News Digest",
+    "description": "This digest covers advanced prompt injection techniques, including adversarial image obfuscation and internal layer leakage in VLMs.",
+    "tags": [
+      "Prompt Injection",
+      "AI Agents",
+      "Adversarial Attacks",
+      "LLM Security",
+      "Vision Language Models",
+      "Input Sanitization"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "generalization_and_robustness_of_the_tilted_empirical_risk",
+    "title": "Generalization and Robustness of the Tilted Empirical Risk",
+    "date": "2026-12-09",
+    "type": "Paper Review",
+    "description": "Generalization and Robustness of the Tilted Empirical Risk",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "the_missing_alignment_link_of_incontext_learning_on_sequence",
+    "title": "The Missing Alignment Link of In-context Learning on Sequences",
+    "date": "2026-12-09",
+    "type": "Paper Review",
+    "description": "The Missing Alignment Link of In-context Learning on Sequences",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "layerwise_alignment_examining_safety_alignment_across_image",
+    "title": "Layer-wise Alignment: Examining Safety Alignment Across Image Encoder Layers in Vision Language Models",
+    "date": "2026-12-09",
+    "type": "Paper Review",
+    "description": "Intermediate image encoder layers reveal harmful content despite safe inputs",
+    "tags": [
+      "Vulnerabilities"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "obfuscation_as_the_next_stage_of_prompt_injections",
+    "title": "Obfuscation as the Next Stage of Prompt Injections",
+    "date": "2026-12-09",
+    "type": "Paper Review",
+    "description": "Uses adversarial images to hide prompt injections from analysis",
+    "tags": [
+      "Prompt Injection",
+      "Adversarial Attacks",
+      "AI Agents",
+      "Malware"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_08_2026_jailbreaking__ai_agents",
     "title": "AI Security Digest — December 08, 2026: Jailbreaking & AI Agents",
     "date": "2026-12-08",
@@ -73,7 +136,7 @@
   },
   {
     "slug": "ai_security_digest__december_07_2026_adversarial_attacks__ai",
-    "title": "AI Security Digest — December 07, 2026: Adversarial Attacks & AI Agents",
+    "title": "AI Security Digest \u2014 December 07, 2026: Adversarial Attacks & AI Agents",
     "date": "2026-12-07",
     "type": "News Digest",
     "description": "This digest covers Logit Laundering threats to data provenance in LLMs, generative prior watermarking, and latent space defenses against adversarial attacks.",
@@ -86,7 +149,7 @@
       "AI Agents"
     ],
     "readingTime": 5,
-    "searchContent": "AI Security Digest — December 07, 2026: Adversarial Attacks & AI Agents 1. The finding that extensive evaluations show the effectiveness of Logit Laundering techniques demonstrates a significant threat to data provenance tracking in Large Language Models. This technique allows malicious actors to mask the use of unauthorized copyrighted data during inference. Paper Highlights robust watermarking using generative priors against image ed — VINE integrates SDXL Turbo as a generative prior for embedding watermarks. Copyright holders using Text to Image (T2I) models for content manipulation risk having their embedded watermarks erased by generative editing processes. logit laundering evading datause auditing in large language — Manipulating model logits at inference time masks watermarks. LLM providers must account for inference time manipulation when auditing training data usage. clipure purification in latent space via clip for adversaria — Latent space purification defends against unseen adversarial attacks. Practitioners deploying zero shot classifiers built on Vision Language Models like CLIP should investigate latent space hardening. Industry & News Cobalt Introduces AI Driven Continuous Pentesting to Reduce Vulnerability Exposure Windows Cybersecurity Insiders — Automated security testing frameworks are incorporating AI to reduce the duration that systems remain vulnerable. Bitcoin Crash — Crypto Plunges Amid AI Encryption Vulnerability Fears The Korea Daily — Concerns rega"
+    "searchContent": "AI Security Digest \u2014 December 07, 2026: Adversarial Attacks & AI Agents 1. The finding that extensive evaluations show the effectiveness of Logit Laundering techniques demonstrates a significant threat to data provenance tracking in Large Language Models. This technique allows malicious actors to mask the use of unauthorized copyrighted data during inference. Paper Highlights robust watermarking using generative priors against image ed \u2014 VINE integrates SDXL Turbo as a generative prior for embedding watermarks. Copyright holders using Text to Image (T2I) models for content manipulation risk having their embedded watermarks erased by generative editing processes. logit laundering evading datause auditing in large language \u2014 Manipulating model logits at inference time masks watermarks. LLM providers must account for inference time manipulation when auditing training data usage. clipure purification in latent space via clip for adversaria \u2014 Latent space purification defends against unseen adversarial attacks. Practitioners deploying zero shot classifiers built on Vision Language Models like CLIP should investigate latent space hardening. Industry & News Cobalt Introduces AI Driven Continuous Pentesting to Reduce Vulnerability Exposure Windows Cybersecurity Insiders \u2014 Automated security testing frameworks are incorporating AI to reduce the duration that systems remain vulnerable. Bitcoin Crash \u2014 Crypto Plunges Amid AI Encryption Vulnerability Fears The Korea Daily \u2014 Concerns rega"
   },
   {
     "slug": "clipure_purification_in_latent_space_via_clip_for_adversaria",
@@ -98,19 +161,19 @@
       "Adversarial Attacks"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper “CLIPure: Purification in Latent Space via CLIP for Adversarially Robust Zero Shot Classification” (p. 2) CLIPure: Purification in Latent Space for Adversarially Robust Zero Shot Classification TLDR What : Uses latent space purification to defend against unseen adversarial attacks. Who's at risk : Zero shot classifiers built on Vision Language Models like CLIP. Key number : From 59.6% to 72.6% on ImageNet. The Pitfalls of Pixel Space Purification When zero shot classification relies on models like CLIP, which use text prompts like “a photo of a .” to match image embeddings, they remain susceptible to adversarial attacks, even though they are inherently more flexible than supervised classifiers. Existing defenses bifurcate into adversarial training, which is brittle against unseen attacks, and adversarial purification. Traditional purification methods operate in pixel space, aiming to remove perturbations by moving samples toward the benign data distribution. This process, formalized using Stochastic Differential Equations (SDEs), measures purification risk via the KL divergence between the attack and purification distributions. However, researchers found that pixel space is high dimensional and sparse. This sparsity, combined with the potential for peaked gradient distributions, contributes to a higher purification risk, as shown when comparing pixel space likelihood estimation against latent space methods. Multi modal Latent Space as a Denser Medium The"
+    "searchContent": "Figure from the paper \u201cCLIPure: Purification in Latent Space via CLIP for Adversarially Robust Zero Shot Classification\u201d (p. 2) CLIPure: Purification in Latent Space for Adversarially Robust Zero Shot Classification TLDR What : Uses latent space purification to defend against unseen adversarial attacks. Who's at risk : Zero shot classifiers built on Vision Language Models like CLIP. Key number : From 59.6% to 72.6% on ImageNet. The Pitfalls of Pixel Space Purification When zero shot classification relies on models like CLIP, which use text prompts like \u201ca photo of a .\u201d to match image embeddings, they remain susceptible to adversarial attacks, even though they are inherently more flexible than supervised classifiers. Existing defenses bifurcate into adversarial training, which is brittle against unseen attacks, and adversarial purification. Traditional purification methods operate in pixel space, aiming to remove perturbations by moving samples toward the benign data distribution. This process, formalized using Stochastic Differential Equations (SDEs), measures purification risk via the KL divergence between the attack and purification distributions. However, researchers found that pixel space is high dimensional and sparse. This sparsity, combined with the potential for peaked gradient distributions, contributes to a higher purification risk, as shown when comparing pixel space likelihood estimation against latent space methods. Multi modal Latent Space as a Denser Medium The"
   },
   {
     "slug": "logit_laundering_evading_datause_auditing_in_large_language",
     "title": "Logit Laundering: Evading Data-Use Auditing in Large Language Models",
     "date": "2026-12-07",
     "type": "Paper Review",
-    "description": "The paper’s focus on manipulating logits for evasion is sound, but it frames the problem too narrowly around statistical watermarks. They miss the more immediate danger: if the evasion technique is plug-and-play, it implies that the implementation of the LLM serving layer—not…",
+    "description": "The paper\u2019s focus on manipulating logits for evasion is sound, but it frames the problem too narrowly around statistical watermarks. They miss the more immediate danger: if the evasion technique is plug-and-play, it implies that the implementation of the LLM serving layer\u2014not\u2026",
     "tags": [
       "Watermarking"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper “Logit Laundering: Evading Data Use Auditing in Large Language Models” (p. 5) Logit Laundering: Evasion of Data Use Auditing via Inference Time Logit Manipulation TLDR What: Manipulating model logits at inference time to mask watermarks. Who's at risk: LLM providers using unauthorized copyrighted training data. Key number: Extensive evaluations show that non compliant LLM providers can gain valuable copyrighted knowledge from unauthorized training while evading detection by substantially weakening the statistical evidence, rendering detectable signals statistically insignificant ($p$ value > 0.05). The Fragility of Text Watermarks Data use auditing relies on verifying if an LLM was trained on specific copyrighted data. A primary defense mechanism is data watermarking, which embeds traceable signals into training data. Most existing methods fall into two buckets: injection based watermarking, where explicit \"canaries\" or code are inserted into the text, and paraphrase based watermarking, where a watermarked LLM rewrites copyrighted samples, embedding a statistical bias in token frequencies. The paper first tests data level evasion against both. Against injection based schemes, simple post processing—like filtering based on perplexity anomalies or normalizing Unicode characters—is highly effective. Table 2 confirms that these methods reduce the canary and Unicode hit rates from 100.00% to 0.00%. Against paraphrase based schemes, while text perturbation str"
+    "searchContent": "Figure from the paper \u201cLogit Laundering: Evading Data Use Auditing in Large Language Models\u201d (p. 5) Logit Laundering: Evasion of Data Use Auditing via Inference Time Logit Manipulation TLDR What: Manipulating model logits at inference time to mask watermarks. Who's at risk: LLM providers using unauthorized copyrighted training data. Key number: Extensive evaluations show that non compliant LLM providers can gain valuable copyrighted knowledge from unauthorized training while evading detection by substantially weakening the statistical evidence, rendering detectable signals statistically insignificant ($p$ value > 0.05). The Fragility of Text Watermarks Data use auditing relies on verifying if an LLM was trained on specific copyrighted data. A primary defense mechanism is data watermarking, which embeds traceable signals into training data. Most existing methods fall into two buckets: injection based watermarking, where explicit \"canaries\" or code are inserted into the text, and paraphrase based watermarking, where a watermarked LLM rewrites copyrighted samples, embedding a statistical bias in token frequencies. The paper first tests data level evasion against both. Against injection based schemes, simple post processing\u2014like filtering based on perplexity anomalies or normalizing Unicode characters\u2014is highly effective. Table 2 confirms that these methods reduce the canary and Unicode hit rates from 100.00% to 0.00%. Against paraphrase based schemes, while text perturbation str"
   },
   {
     "slug": "robust_watermarking_using_generative_priors_against_image_ed",
@@ -123,7 +186,7 @@
       "Vulnerabilities"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper “Robust Watermarking Using Generative Priors Against Image Editing: From Benchmarking to Advances” (p. 6) VINE: Enhancing Watermark Robustness Against T2I Image Editing via Generative Priors TLDR What : VINE integrates SDXL Turbo as a generative prior for embedding watermarks. Who's at risk : Copyright holders using T2I models for content manipulation. Key number : Experimental results show that our method achieves outstanding watermarking performance under various image editing techniques, outperforming existing methods in both image quality and robustness. The Frequency Nature of Image Editing Current watermarking techniques excel against classical manipulations like compression and noise but struggle when faced with advanced image editing capabilities from large scale text to image (T2I) models. These T2I based editors produce highly realistic alterations that effectively obscure embedded watermarks, creating significant issues for intellectual property defense. A thorough assessment of this vulnerability is provided by W Bench, the first benchmark covering image regeneration, global editing, local editing, and image to video generation. Prior attempts to make watermarks robust often involve integrating the editing process directly into the training noise layers. However, because many prevalent editing methods rely on diffusion models involving multiple sampling steps, backpropagating through this entire process creates memory issues. We investigated "
+    "searchContent": "Figure from the paper \u201cRobust Watermarking Using Generative Priors Against Image Editing: From Benchmarking to Advances\u201d (p. 6) VINE: Enhancing Watermark Robustness Against T2I Image Editing via Generative Priors TLDR What : VINE integrates SDXL Turbo as a generative prior for embedding watermarks. Who's at risk : Copyright holders using T2I models for content manipulation. Key number : Experimental results show that our method achieves outstanding watermarking performance under various image editing techniques, outperforming existing methods in both image quality and robustness. The Frequency Nature of Image Editing Current watermarking techniques excel against classical manipulations like compression and noise but struggle when faced with advanced image editing capabilities from large scale text to image (T2I) models. These T2I based editors produce highly realistic alterations that effectively obscure embedded watermarks, creating significant issues for intellectual property defense. A thorough assessment of this vulnerability is provided by W Bench, the first benchmark covering image regeneration, global editing, local editing, and image to video generation. Prior attempts to make watermarks robust often involve integrating the editing process directly into the training noise layers. However, because many prevalent editing methods rely on diffusion models involving multiple sampling steps, backpropagating through this entire process creates memory issues. We investigated "
   },
   {
     "slug": "securegs_boosting_the_security_and_fidelity_of_3d_gaussian_s",
@@ -135,7 +198,7 @@
       "Watermarking"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper “SecureGS: Boosting the Security and Fidelity of 3D Gaussian Splatting Steganography” (p. 3) SecureGS: Decoupling Geometric Structure and Format in 3D Gaussian Splatting Steganography TLDR What : Hybrid decoupled Gaussian encryption embeds data in 3DGS anchors. Who's at risk : Owners of valuable 3D digital assets and intellectual property. Key number : Extensive experiments show that SecureGS significantly surpasses existing GS steganography methods in rendering fidelity, speed, and security. The Flaw in Shared Point Clouds Current 3D Gaussian Splatting (3DGS) steganography, exemplified by GS Hider, operates by utilizing the same set of Gaussian points to represent both the original scene and the hidden object. This \"coupling decoupling\" process, while achieving format security (the public point cloud doesn't look suspicious), fundamentally fails at geometric structure security. When this shared point set is visualized, the geometry of the hidden content leaks—for instance, the shape of a hidden microphone might appear in the public point cloud file. This failure stems from the direct spatial overlap inherent in using one point cloud representation for two distinct scenes. Previous work, like NeRF watermarking, cannot be applied because 3DGS is an explicit, publicly accessible point cloud representation, unlike implicit NeRF models. The core gap SecureGS targets is protecting the spatial distribution of the hidden information, not just hiding extra attri"
+    "searchContent": "Figure from the paper \u201cSecureGS: Boosting the Security and Fidelity of 3D Gaussian Splatting Steganography\u201d (p. 3) SecureGS: Decoupling Geometric Structure and Format in 3D Gaussian Splatting Steganography TLDR What : Hybrid decoupled Gaussian encryption embeds data in 3DGS anchors. Who's at risk : Owners of valuable 3D digital assets and intellectual property. Key number : Extensive experiments show that SecureGS significantly surpasses existing GS steganography methods in rendering fidelity, speed, and security. The Flaw in Shared Point Clouds Current 3D Gaussian Splatting (3DGS) steganography, exemplified by GS Hider, operates by utilizing the same set of Gaussian points to represent both the original scene and the hidden object. This \"coupling decoupling\" process, while achieving format security (the public point cloud doesn't look suspicious), fundamentally fails at geometric structure security. When this shared point set is visualized, the geometry of the hidden content leaks\u2014for instance, the shape of a hidden microphone might appear in the public point cloud file. This failure stems from the direct spatial overlap inherent in using one point cloud representation for two distinct scenes. Previous work, like NeRF watermarking, cannot be applied because 3DGS is an explicit, publicly accessible point cloud representation, unlike implicit NeRF models. The core gap SecureGS targets is protecting the spatial distribution of the hidden information, not just hiding extra attri"
   },
   {
     "slug": "ai_security_digest__december_06_2026_privacy__watermarking",
@@ -193,7 +256,7 @@
   },
   {
     "slug": "ai_security_digest__december_05_2026_data_poisoning__backdoo",
-    "title": "AI Security Digest — December 05, 2026: Data Poisoning & Backdoors",
+    "title": "AI Security Digest \u2014 December 05, 2026: Data Poisoning & Backdoors",
     "date": "2026-12-05",
     "type": "News Digest",
     "description": "This digest covers Fuzzed Randomized Smoothing for backdoor defense, SEAL for LLM fine-tuning, and recent industry security news.",
@@ -206,7 +269,7 @@
       "AI Security"
     ],
     "readingTime": 4,
-    "searchContent": "AI Security Digest — December 05, 2026: Data Poisoning & Backdoors The certification paper shows that Fuzzed Randomized Smoothing can certify robustness against textual backdoors, a significant development for high reliability systems. Paper Highlights Certifying Language Model Robustness with Fuzzed Randomized Smoothing: An Efficient Defense Against Backdoor Attacks — by [Authors]. This work proposes Fuzzed Randomized Smoothing (FRS) to provide mathematical guarantees that a language model is resistant to adversarial backdoors. Practitioners managing models deployed in safety critical environments should examine this approach for verifiable defense mechanisms. SEAL: Safety enhanced Aligned LLM Fine tuning via Bilevel Data Selection — by [Authors]. SEAL employs bilevel optimization to strategically select fine tuning data, resulting in models of superior quality compared to existing methods. Developers fine tuning Large Language Models (LLMs) on heterogeneous datasets can use this methodology to improve alignment quality. The robustness of differentiable Causal Discovery in misspecified Scenarios — by [Authors]. The research assesses how well differentiable causal discovery methods perform when the underlying model assumptions are violated across eight different scenarios. Users of observational data, where ideal assumptions rarely hold, should review this for model reliability under duress. Industry & News Exploited Veeam Bugs, AI Assisted Linux Hacking, PLC2Shell Vulnerabil"
+    "searchContent": "AI Security Digest \u2014 December 05, 2026: Data Poisoning & Backdoors The certification paper shows that Fuzzed Randomized Smoothing can certify robustness against textual backdoors, a significant development for high reliability systems. Paper Highlights Certifying Language Model Robustness with Fuzzed Randomized Smoothing: An Efficient Defense Against Backdoor Attacks \u2014 by [Authors]. This work proposes Fuzzed Randomized Smoothing (FRS) to provide mathematical guarantees that a language model is resistant to adversarial backdoors. Practitioners managing models deployed in safety critical environments should examine this approach for verifiable defense mechanisms. SEAL: Safety enhanced Aligned LLM Fine tuning via Bilevel Data Selection \u2014 by [Authors]. SEAL employs bilevel optimization to strategically select fine tuning data, resulting in models of superior quality compared to existing methods. Developers fine tuning Large Language Models (LLMs) on heterogeneous datasets can use this methodology to improve alignment quality. The robustness of differentiable Causal Discovery in misspecified Scenarios \u2014 by [Authors]. The research assesses how well differentiable causal discovery methods perform when the underlying model assumptions are violated across eight different scenarios. Users of observational data, where ideal assumptions rarely hold, should review this for model reliability under duress. Industry & News Exploited Veeam Bugs, AI Assisted Linux Hacking, PLC2Shell Vulnerabil"
   },
   {
     "slug": "certifying_language_model_robustness_with_fuzzed_randomized",
@@ -220,19 +283,19 @@
       "Fuzzing"
     ],
     "readingTime": 5,
-    "searchContent": "Fuzzed Randomized Smoothing for Certified Defense Against Textual Backdoors TLDR What : Fuzzed Randomized Smoothing (FRS) certifies robustness against textual backdoors. Who's at risk : High reliability applications using pre trained language models (PLMs). Key number : (Removed) The Gap in Post Attack PLM Defense Pre trained language models (PLMs) are susceptible to textual backdoor attacks, where malicious knowledge is embedded during pre training, compromising reliability on specific trigger inputs. Standard evaluation methods fail because these attacks do not degrade performance on benign inputs. Existing defenses struggle significantly with PLMs because they are designed primarily for continuous numeric inputs (like in vision) or are restricted to defending against backdoor attacks during the fine tuning phase. When the attack occurs during pre training, defenders lack access to the original poisoned training data ($ theta' P$), limiting them to post attack defenses. Furthermore, traditional randomized smoothing methods are poison agnostic; they do not proactively investigate the specific \"bugs\"—the malicious knowledge—introduced during the poisoning phase, which hinders defense efficacy. MCTS Based Fuzzing for Vulnerable Area Identification The core advancement of this work is leveraging software verification techniques to proactively pinpoint where the backdoor triggers reside in the input text. Instead of uniform randomization, the authors employ Monte Carlo tree sear"
+    "searchContent": "Fuzzed Randomized Smoothing for Certified Defense Against Textual Backdoors TLDR What : Fuzzed Randomized Smoothing (FRS) certifies robustness against textual backdoors. Who's at risk : High reliability applications using pre trained language models (PLMs). Key number : (Removed) The Gap in Post Attack PLM Defense Pre trained language models (PLMs) are susceptible to textual backdoor attacks, where malicious knowledge is embedded during pre training, compromising reliability on specific trigger inputs. Standard evaluation methods fail because these attacks do not degrade performance on benign inputs. Existing defenses struggle significantly with PLMs because they are designed primarily for continuous numeric inputs (like in vision) or are restricted to defending against backdoor attacks during the fine tuning phase. When the attack occurs during pre training, defenders lack access to the original poisoned training data ($ theta' P$), limiting them to post attack defenses. Furthermore, traditional randomized smoothing methods are poison agnostic; they do not proactively investigate the specific \"bugs\"\u2014the malicious knowledge\u2014introduced during the poisoning phase, which hinders defense efficacy. MCTS Based Fuzzing for Vulnerable Area Identification The core advancement of this work is leveraging software verification techniques to proactively pinpoint where the backdoor triggers reside in the input text. Instead of uniform randomization, the authors employ Monte Carlo tree sear"
   },
   {
     "slug": "scaleaware_contrastive_reverse_distillation_for_unsupervised",
     "title": "Scale-Aware Contrastive Reverse Distillation for Unsupervised Medical Anomaly Detection",
     "date": "2026-12-05",
     "type": "Paper Review",
-    "description": "The paper's reliance on simplex noise to synthesize anomalies presents a significant practical oversimplification. While the contrastive steering mechanism appears effective at pushing the student away from the \"noisy\" teacher's features, the ability of simplex noise to reliably…",
+    "description": "The paper's reliance on simplex noise to synthesize anomalies presents a significant practical oversimplification. While the contrastive steering mechanism appears effective at pushing the student away from the \"noisy\" teacher's features, the ability of simplex noise to reliably\u2026",
     "tags": [
       "AI Security"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper “Scale Aware Contrastive Reverse Distillation for Unsupervised Medical Anomaly Detection” (p. 3) Scale Aware Contrastive Reverse Distillation for Unsupervised Medical Anomaly Detection TLDR What : Contrastive regularization enhances feature discrimination during reverse distillation. Who's at risk : Medical imaging pipelines relying on unsupervised anomaly detection. Key number : Experimental results demonstrate state of the art performance across all datasets. Overcoming In Distribution Feature Limitations Existing unsupervised anomaly detection methods, particularly those based on knowledge distillation, operate by training a student network using only normal, in distribution examples. The core idea is that the student learns to reconstruct or mimic the features of a pre trained teacher network when presented with normal data. When an anomaly appears, the reconstruction fails, flagging it as abnormal. However, this paradigm suffers from insufficient feature discriminability; because the teacher only sees normal data, the resulting representations can overgeneralize, potentially leading to the reconstruction of anomalous regions. While some prior work, like Deng & Li (2022), introduced reverse distillation using a heterogeneous teacher student framework, it lacks a mechanism to actively push the student away from potential anomalous features. The fundamental gap this paper addresses is the inability of standard reverse distillation to derive robust, hig"
+    "searchContent": "Figure from the paper \u201cScale Aware Contrastive Reverse Distillation for Unsupervised Medical Anomaly Detection\u201d (p. 3) Scale Aware Contrastive Reverse Distillation for Unsupervised Medical Anomaly Detection TLDR What : Contrastive regularization enhances feature discrimination during reverse distillation. Who's at risk : Medical imaging pipelines relying on unsupervised anomaly detection. Key number : Experimental results demonstrate state of the art performance across all datasets. Overcoming In Distribution Feature Limitations Existing unsupervised anomaly detection methods, particularly those based on knowledge distillation, operate by training a student network using only normal, in distribution examples. The core idea is that the student learns to reconstruct or mimic the features of a pre trained teacher network when presented with normal data. When an anomaly appears, the reconstruction fails, flagging it as abnormal. However, this paradigm suffers from insufficient feature discriminability; because the teacher only sees normal data, the resulting representations can overgeneralize, potentially leading to the reconstruction of anomalous regions. While some prior work, like Deng & Li (2022), introduced reverse distillation using a heterogeneous teacher student framework, it lacks a mechanism to actively push the student away from potential anomalous features. The fundamental gap this paper addresses is the inability of standard reverse distillation to derive robust, hig"
   },
   {
     "slug": "seal_safetyenhanced_aligned_llm_finetuning_via_bilevel_data",
@@ -244,7 +307,7 @@
       "AI Security"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper “SEAL: Safety enhanced Aligned LLM Fine tuning via Bilevel Data Selection” (p. 3) SEAL: Safety Enhanced Alignment via Bilevel Data Selection TLDR What : SEAL uses bilevel optimization to rank fine tuning data. Who's at risk : LLM fine tuning services using mixed quality datasets. Key number : Models trained with SEAL demonstrate superior quality over multiple baselines, with 8.5% and 9.7% win rate increase compared to random selection respectively on LLAMA 3 8B INSTRUCT and MERLINITE 7B models. Bridging Alignment and Fine Tuning Conflicts The process of fine tuning Large Language Models (LLMs) on task specific data is standard practice for improving downstream performance. Yet, this adaptation often compromises the model's pre existing safety alignment. The conflict arises because optimizing the fitting loss on certain fine tuning data can directly increase the safety alignment loss, as noted by previous work observing that even benign fine tuning can damage alignment. Current data selection methods, like Data Selection via Importance Resampling (DSIR), rely on single level metrics (e.g., gradient similarity) applied to the raw dataset. These methods fail to guarantee that the resulting fine tuned model will optimally satisfy the safety constraints. The gap this paper addresses is the lack of a principled, optimization driven way to select training samples such that the resultant model achieves both good task fit and strong safety alignment simultaneousl"
+    "searchContent": "Figure from the paper \u201cSEAL: Safety enhanced Aligned LLM Fine tuning via Bilevel Data Selection\u201d (p. 3) SEAL: Safety Enhanced Alignment via Bilevel Data Selection TLDR What : SEAL uses bilevel optimization to rank fine tuning data. Who's at risk : LLM fine tuning services using mixed quality datasets. Key number : Models trained with SEAL demonstrate superior quality over multiple baselines, with 8.5% and 9.7% win rate increase compared to random selection respectively on LLAMA 3 8B INSTRUCT and MERLINITE 7B models. Bridging Alignment and Fine Tuning Conflicts The process of fine tuning Large Language Models (LLMs) on task specific data is standard practice for improving downstream performance. Yet, this adaptation often compromises the model's pre existing safety alignment. The conflict arises because optimizing the fitting loss on certain fine tuning data can directly increase the safety alignment loss, as noted by previous work observing that even benign fine tuning can damage alignment. Current data selection methods, like Data Selection via Importance Resampling (DSIR), rely on single level metrics (e.g., gradient similarity) applied to the raw dataset. These methods fail to guarantee that the resulting fine tuned model will optimally satisfy the safety constraints. The gap this paper addresses is the lack of a principled, optimization driven way to select training samples such that the resultant model achieves both good task fit and strong safety alignment simultaneousl"
   },
   {
     "slug": "the_robustness_of_differentiable_causal_discovery_in_misspec",
@@ -256,7 +319,7 @@
       "AI Security"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper “The robustness of differentiable Causal Discovery in misspecified Scenarios” (p. 7) Robustness of Differentiable Causal Discovery Against Model Assumption Violations TLDR Tests differentiable causal discovery under eight model assumption violations. Applicable to real world observational data where assumptions fail. Differentiable methods show robustness across most scenarios tested. The Gap in Observational Causal Discovery Causal discovery seeks to infer the causal graph ($G$) from observational data $X$, aiming to uncover the structural causal model (SCM) defined by equations like $X i = f i(X {pa}(X i), U i)$. Traditional methods rely on strict assumptions—such as i.i.d. data, faithfulness, and specific functional forms (e.g., linear or non Gaussian noise)—to guarantee graph identifiability. When these assumptions are breached in real world data, the inferred graph can be unreliable. Prior work has benchmarked methods against some violations, but a comprehensive assessment of modern gradient based (differentiable) causal discovery methods across a wide array of misspecified scenarios remains lacking. Differentiable Causal Discovery's Strength The core insight presented here is that differentiable causal discovery methods maintain competitive or optimal performance even when the underlying data generation process violates several common model assumptions. Unlike methods that rely on strict statistical tests or specific functional forms, these gradien"
+    "searchContent": "Figure from the paper \u201cThe robustness of differentiable Causal Discovery in misspecified Scenarios\u201d (p. 7) Robustness of Differentiable Causal Discovery Against Model Assumption Violations TLDR Tests differentiable causal discovery under eight model assumption violations. Applicable to real world observational data where assumptions fail. Differentiable methods show robustness across most scenarios tested. The Gap in Observational Causal Discovery Causal discovery seeks to infer the causal graph ($G$) from observational data $X$, aiming to uncover the structural causal model (SCM) defined by equations like $X i = f i(X {pa}(X i), U i)$. Traditional methods rely on strict assumptions\u2014such as i.i.d. data, faithfulness, and specific functional forms (e.g., linear or non Gaussian noise)\u2014to guarantee graph identifiability. When these assumptions are breached in real world data, the inferred graph can be unreliable. Prior work has benchmarked methods against some violations, but a comprehensive assessment of modern gradient based (differentiable) causal discovery methods across a wide array of misspecified scenarios remains lacking. Differentiable Causal Discovery's Strength The core insight presented here is that differentiable causal discovery methods maintain competitive or optimal performance even when the underlying data generation process violates several common model assumptions. Unlike methods that rely on strict statistical tests or specific functional forms, these gradien"
   },
   {
     "slug": "ai_security_digest__december_04_2026_adversarial_attacks__vu",
