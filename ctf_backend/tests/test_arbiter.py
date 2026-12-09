@@ -652,9 +652,18 @@ def _dead_pid():
     return p.pid
 
 
-def test_startup_recovers_a_crashed_lease(rig):
+def test_startup_recovers_a_crashed_lease(rig, monkeypatch):
     rig.net.resident = []
     orphan = _sleeper("mlx_server.py", "--port", "11500")
+    # A real process has to die between polls. The fake clock's sleep returns at
+    # once, so on a slow CI VM the orphan outlived all 40 polls and the arbiter
+    # (rightly) refused to warm qwen3 beside a Gemma it could not prove gone.
+    fake_sleep = rig.arb._sleep
+
+    async def real_sleep(seconds):
+        await asyncio.sleep(min(seconds, 0.1))
+        await fake_sleep(seconds)
+    monkeypatch.setattr(rig.arb, "_sleep", real_sleep)
     try:
         _crashed_lease(rig, orphan.pid, _dead_pid())
         run(rig.arb.tick())
