@@ -1,13 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ACCENT_EDGE, ACCENT_TINT, Chevron, FOCUS, Label } from './ctfUi';
-import { TIERS, TIER_NAMES, levelTitle, levelsInTier, tierOf } from './ctfLevels';
+import {
+  TIERS, TIER_NAMES, isLevelUnlocked, levelTitle, levelsInTier, lockedMessage, tierOf,
+} from './ctfLevels';
 
 interface Props {
   currentLevel: number;
   completedLevels: number[];
-  maxUnlocked: number;
   onSelect: (level: number) => void;
   open: boolean;
   onToggle: () => void;
@@ -22,11 +23,12 @@ interface Props {
 export default function LevelNavigator({
   currentLevel,
   completedLevels,
-  maxUnlocked,
   onSelect,
   open,
   onToggle,
 }: Props) {
+  // Why a locked cell refused the click, in the server's own words.
+  const [lockedNote, setLockedNote] = useState('');
   return (
     <section
       aria-labelledby="level-nav-heading"
@@ -78,7 +80,7 @@ export default function LevelNavigator({
                 <div className="grid grid-cols-5 gap-1.5">
                   {levels.map((lvl) => {
                     const solved = completedLevels.includes(lvl);
-                    const unlocked = lvl <= maxUnlocked;
+                    const unlocked = isLevelUnlocked(lvl, completedLevels);
                     const selected = lvl === currentLevel;
                     const state = solved ? ', solved' : unlocked ? '' : ', locked';
                     return (
@@ -94,10 +96,15 @@ export default function LevelNavigator({
                         title={
                           unlocked
                             ? `Level ${lvl}: ${levelTitle(lvl)}`
-                            : `Locked — solve level ${maxUnlocked} first`
+                            : `Locked — solve level ${lvl - 1} first`
                         }
                         onClick={() => {
-                          if (unlocked) onSelect(lvl);
+                          if (unlocked) {
+                            setLockedNote('');
+                            onSelect(lvl);
+                          } else {
+                            setLockedNote(lockedMessage(lvl));
+                          }
                         }}
                         className={`flex h-11 items-center justify-center gap-0.5 rounded-md border font-mono text-xs tabular-nums transition-colors motion-reduce:transition-none ${FOCUS} ${
                           selected
@@ -121,6 +128,9 @@ export default function LevelNavigator({
             );
           })}
         </div>
+        <p role="status" className="mb-0 mt-4 text-xs leading-5 text-amber-700 empty:hidden dark:text-amber-400">
+          {lockedNote}
+        </p>
         <p className="mb-0 mt-4 text-xs leading-5 text-(--color-text-muted)">
           You are on tier {tierOf(currentLevel)}. Levels unlock in order; solving one opens the next
           and unlocks its OWASP post-mortem.

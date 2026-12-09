@@ -26,8 +26,17 @@ class SessionManager:
     async def get_session(self, session_id: str) -> Optional[Dict[str, Any]]:
         return await asyncio.to_thread(db_session.get_session, session_id)
 
-    async def unlock_level(self, session_id: str, level_id: int) -> bool:
-        return await asyncio.to_thread(db_session.unlock_level, session_id, level_id)
+    async def unlock_level(self, session_id: str, level_id: int, *,
+                           reason: Optional[str] = None,
+                           rid: Optional[str] = None) -> bool:
+        # Progression is enforced here as well as in routes._prepare_turn. Every
+        # request-path unlock comes through this facade, so a future call site
+        # cannot hand out level N without N-1 -- the gap the chat path had,
+        # where a win unlocked any level a player could open directly.
+        return await asyncio.to_thread(
+            db_session.unlock_level, session_id, level_id,
+            require_previous=True, reason=reason, rid=rid,
+        )
 
 
 session_manager = SessionManager()

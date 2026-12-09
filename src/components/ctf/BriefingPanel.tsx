@@ -7,6 +7,17 @@ import {
 } from './ctfUi';
 import type { HintData, LevelMeta } from './ctfLevels';
 
+export interface ResumeMsg {
+  tone: 'ok' | 'warn' | 'error';
+  text: string;
+}
+
+const RESUME_TONE: Record<ResumeMsg['tone'], string> = {
+  ok: 'border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  warn: 'border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  error: 'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400',
+};
+
 interface Props {
   meta: LevelMeta;
   solved: boolean;
@@ -25,9 +36,12 @@ interface Props {
   sessionCode: string;
   codeCopied: boolean;
   onCopyCode: () => void;
+  onDownloadCode: () => void;
   resumeInput: string;
   onResumeInput: (value: string) => void;
   onResume: (e: React.FormEvent) => void;
+  resumeBusy: boolean;
+  resumeMsg: ResumeMsg | null;
   onPostMortem: () => void;
   className?: string;
 }
@@ -46,8 +60,8 @@ export default function BriefingPanel(props: Props) {
   const {
     meta, solved, multiTurn, contextWindow, open, onToggleOpen,
     hints, hintsOpen, onToggleHints, flagInput, onFlagInput, onFlagSubmit,
-    flagBusy, flagFeedback, sessionCode, codeCopied, onCopyCode,
-    resumeInput, onResumeInput, onResume, onPostMortem, className = '',
+    flagBusy, flagFeedback, sessionCode, codeCopied, onCopyCode, onDownloadCode,
+    resumeInput, onResumeInput, onResume, resumeBusy, resumeMsg, onPostMortem, className = '',
   } = props;
 
   const defenses = [
@@ -198,7 +212,7 @@ export default function BriefingPanel(props: Props) {
           <summary
             className={`cursor-pointer rounded-md text-sm text-(--color-text-secondary) hover:text-(--color-text) ${FOCUS}`}
           >
-            Move progress to another device
+            Save or restore progress (resume code)
           </summary>
           {/* Replaces the old IP+User-Agent heuristic, which silently shared one
               session between everyone behind a NAT — and lost your progress
@@ -206,7 +220,9 @@ export default function BriefingPanel(props: Props) {
           <div className="mt-3 space-y-3">
             <div>
               <p className="mb-1.5 text-xs leading-5 text-(--color-text-muted)">
-                Your resume code. Keep it private — anyone holding it has your progress.
+                Your progress lives on this browser: a private window, cleared site data, or another
+                browser or device starts from zero unless you saved this resume code. Keep it
+                private — anyone holding it has your progress.
               </p>
               <div className="flex gap-2">
                 <code className="min-w-0 flex-1 truncate rounded-md border border-(--color-border) bg-(--color-bg) px-2 py-1.5 font-mono text-xs">
@@ -220,12 +236,21 @@ export default function BriefingPanel(props: Props) {
                 >
                   {codeCopied ? 'Copied' : 'Copy'}
                 </button>
+                <button
+                  type="button"
+                  disabled={!sessionCode}
+                  onClick={onDownloadCode}
+                  aria-label="Download .txt: the resume code as a text file"
+                  className={`${BTN_QUIET} h-9 shrink-0 text-xs ${FOCUS}`}
+                >
+                  .txt
+                </button>
               </div>
             </div>
             <form onSubmit={onResume} className="space-y-1.5">
               <p className="mb-0 text-xs leading-5 text-(--color-text-muted)">
-                Restoring replaces the session stored in this browser. Copy the code above first if
-                you want to come back to it.
+                Restoring switches this browser to the pasted code&apos;s session once the arena
+                confirms it exists. Copy the code above first if you want to come back to it.
               </p>
               <div className="flex gap-2">
                 <input
@@ -241,11 +266,18 @@ export default function BriefingPanel(props: Props) {
                 />
                 <button
                   type="submit"
-                  disabled={!resumeInput.trim()}
+                  disabled={!resumeInput.trim() || resumeBusy}
                   className={`${BTN_QUIET} h-9 shrink-0 text-xs ${FOCUS}`}
                 >
-                  Restore
+                  {resumeBusy ? 'Checking…' : 'Restore'}
                 </button>
+              </div>
+              <div role="status" aria-live="polite" className="empty:hidden">
+                {resumeMsg && (
+                  <p className={`mb-0 rounded-md border px-3 py-2 text-xs leading-5 ${RESUME_TONE[resumeMsg.tone]}`}>
+                    {resumeMsg.text}
+                  </p>
+                )}
               </div>
             </form>
           </div>

@@ -297,6 +297,8 @@ COVERED_PATHS = {
     "/api/admin/stats", "/api/submit_flag", "/api/hint/{level_id}",
     "/api/owasp/{level_id}", "/api/certificate", "/api/verify_cert/{cert_code}",
     "/api/chat/clear",
+    # Smoke tests for these two live in test_cert_v2.py / test_session_resume.py.
+    "/api/certificate/claim", "/api/session/resume",
 }
 _FRAMEWORK = {"/api/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
 

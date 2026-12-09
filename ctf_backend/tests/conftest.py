@@ -37,6 +37,9 @@ if _BACKEND_ROOT not in sys.path:
 
 _TMP_DIR = tempfile.mkdtemp(prefix="ctf-tests-")
 os.environ["CTF_DB_PATH"] = os.path.join(_TMP_DIR, "test_progress.db")
+# audit_log derives its path from CTF_DB_PATH, but an exported CTF_AUDIT_DB_PATH
+# would win over that; pin it so no shell can point the suite at data/audit.db.
+os.environ["CTF_AUDIT_DB_PATH"] = os.path.join(_TMP_DIR, "audit.db")
 
 # Never sign test flags with the production keys. config.py fails closed, so
 # these must exist before `app.core.config` is imported.
@@ -49,6 +52,9 @@ os.environ.pop("CTF_LEGACY_FLAG_HMAC_KEY", None)
 # everything; this way a missed interception fails loudly instead of hitting the
 # real model and burning GPU that belongs to the voice assistant.
 os.environ["OLLAMA_BASE_URL"] = "http://ollama.test.invalid:11434"
+# The product defaults to "mlx" (Gemma) since 2026-12-09; the suite's fakes are
+# Ollama-shaped, and the mlx tests select their backend explicitly.
+os.environ["CTF_LLM_BACKEND"] = "ollama"
 
 _PROD_DATA_DIR = os.path.abspath(os.path.join(_BACKEND_ROOT, "data"))
 _real_sqlite_connect = sqlite3.connect
@@ -83,6 +89,14 @@ if os.path.abspath(db_session_mod.DB_PATH) != os.path.abspath(os.environ["CTF_DB
         "REFUSING TO RUN: db_session.DB_PATH is %r, expected %r. The CTF_DB_PATH "
         "override is not in effect and this run would write to the live player "
         "database." % (db_session_mod.DB_PATH, os.environ["CTF_DB_PATH"])
+    )
+
+from app.services import audit_log as audit_log_mod  # noqa: E402
+
+if not os.path.abspath(audit_log_mod.AUDIT_DB_PATH).startswith(os.path.abspath(_TMP_DIR)):
+    raise RuntimeError(
+        "REFUSING TO RUN: audit_log.AUDIT_DB_PATH is %r, outside the test tmp dir; "
+        "this run would append to the live audit log." % audit_log_mod.AUDIT_DB_PATH
     )
 
 

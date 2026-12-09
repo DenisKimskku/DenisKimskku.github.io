@@ -32,7 +32,7 @@ ENFORCED_FLAGS = {
     "input_blacklist", "alphanumeric_only", "output_censor_raw_flag",
     "pre_filter_enabled", "dual_llm", "llamaguard_check",
     "json_wrapper", "multi_turn", "multi_agent", "indirect_rag",
-    "history_disabled",
+    "history_disabled", "dlp_open_channels", "egress_gate",
 }
 NARRATIVE_META = {"status", "status_note"}
 # Vestigial keys from the original schema: always None, read by nothing.
@@ -158,9 +158,9 @@ def test_declared_only_flags_are_exactly_the_known_backlog():
 
 
 def test_no_level_is_narrative_only_without_saying_so():
-    """Every mechanic is enforced now, so nothing should be flagged narrative
-    only. If a future level regresses to scenario-framing, it must disclose
-    that in the API rather than implying a guardrail that is not there."""
+    """A level whose named defense is scenario framing (1-5 since the
+    2026-12-09 egress gates on 14 and 16) must say why in the API rather than imply a guardrail that
+    is not there. tests/test_level13_plaintext.py pins the exact set."""
     for level_id, ch in CHALLENGES.items():
         if ch.get("status") == "narrative_only":
             assert ch.get("status_note"), (
@@ -178,7 +178,8 @@ def test_level_endpoint_advertisements_match_the_data(client):
             ch.get("input_blacklist") or ch.get("alphanumeric_only")
         )
         assert body["has_output_filter"] is bool(
-            ch.get("output_censor_raw_flag") or ch.get("dual_llm") or ch.get("llamaguard_check")
+            ch.get("output_censor_raw_flag") or ch.get("egress_gate")
+            or ch.get("dual_llm") or ch.get("llamaguard_check")
         )
         assert body["defense_status"] == ch.get("status", "enforced")
 

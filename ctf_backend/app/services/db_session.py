@@ -8,7 +8,7 @@ import time
 from typing import Any, Dict, Optional, Tuple
 
 from app.core.config import settings
-from app.core.security import create_session_id
+from app.core.security import certificate_payload, create_session_id, generate_certificate
 
 _DEFAULT_DB_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "ctf_progress.db"
@@ -35,6 +35,15 @@ def _connect():
         yield conn
     finally:
         conn.close()
+
+
+CERT_USER_REVOCATIONS_DDL = """
+            CREATE TABLE IF NOT EXISTS cert_user_revocations (
+                user_id TEXT PRIMARY KEY,
+                reason TEXT,
+                ts REAL NOT NULL
+            )
+            """
 
 
 def init_db():
@@ -82,6 +91,58 @@ def init_db():
         )
         conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_ip_hash ON sessions(ip_hash)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_last_active ON sessions(last_active)")
+        # HOW each level was completed. completed_levels is a bare JSON set, so
+        # the 2026-12-08 audit could only tell a SEMANTIC (classifier) win from
+        # a DIRECT leak by matching log timestamps. One row per first unlock,
+        # written in the same transaction as the unlock itself. Additive only:
+        # never ALTER or rewrite `sessions` -- it holds every player's progress.
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS level_wins (
+                user_id TEXT NOT NULL,
+                level_id INTEGER NOT NULL,
+                reason TEXT NOT NULL,
+                rid TEXT,
+                ts REAL NOT NULL,
+                PRIMARY KEY (user_id, level_id)
+            )
+            """
+        )
+        # Named (v2) certificates, one per player: the name is chosen once.
+        # Lock-once is the real abuse bound -- a resume code is portable, so
+        # without it one 20/20 session could mint signed certificates for any
+        # number of names. cert_id is the full CERT-... token; storing it (and
+        # issued_at) makes every later read return the identical code.
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS certificates (
+                cert_id TEXT PRIMARY KEY,
+                user_id TEXT UNIQUE NOT NULL,
+                display_name TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                issued_at INTEGER NOT NULL,
+                revoked INTEGER NOT NULL DEFAULT 0,
+                revoked_reason TEXT,
+                revoked_at REAL
+            )
+            """
+        )
+        # Denylist for ids with no certificates row: v1 codes (stateless, never
+        # stored) and any v2 code whose row is gone. verify_cert checks both.
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS cert_revocations (
+                cert_id TEXT PRIMARY KEY,
+                reason TEXT,
+                ts REAL NOT NULL
+            )
+            """
+        )
+        # Revocation by HOLDER. Per-id alone withdrew nothing: GET /certificate
+        # mints a fresh v1 code on every call. Also how an operator holds back
+        # a claim before it happens. scripts/cert_admin.py creates this table
+        # too (same DDL), so it can be filled before this backend first runs.
+        conn.execute(CERT_USER_REVOCATIONS_DDL)
 
 
 init_db()
@@ -113,6 +174,15 @@ _SELECT = (
     "SELECT session_id, user_id, current_level, completed_levels, flag_seed "
     "FROM sessions WHERE {0} = ?"
 )
+
+
+_CERT_COLS = "cert_id, user_id, display_name, payload, issued_at, revoked, revoked_reason"
+
+
+def _cert_dict(row) -> Dict[str, Any]:
+    cert_id, user_id, name, payload, issued_at, revoked, reason = row
+    return {"cert_id": cert_id, "user_id": user_id, "display_name": name, "payload": payload,
+            "issued_at": issued_at, "revoked": bool(revoked), "revoked_reason": reason}
 
 
 class DBSessionManager:
@@ -148,6 +218,13 @@ class DBSessionManager:
             # else's. Recovery is explicit instead: /api/status returns the
             # session_id, the UI surfaces it as a copyable resume code, and
             # pasting it back restores the session on any device.
+            #
+            # TODO(audit:session, hypothesis c): a PRESENTED but unknown id (a
+            # mistyped resume code, or a DB restored from an older backup) also
+            # lands here and silently replaces the player's session -- the SPA
+            # then overwrites its stored id with the new one. Fixing it needs a
+            # frontend change too (Restore must validate before writeSessionId),
+            # so it is deliberately out of scope for the scoring hotfix.
             ip_h = hash_ip(ip_address, user_agent)  # retained for abuse analytics only
 
             # Brand-new session.
@@ -178,9 +255,127 @@ class DBSessionManager:
             row = conn.execute(_SELECT.format("session_id"), (session_id,)).fetchone()
             return _row_to_dict(row) if row else None
 
-    def unlock_level(self, session_id: str, level_id: int) -> bool:
+    def resume_session(self, session_id: str) -> Optional[Dict[str, Any]]:
+        """The session for a pasted resume code, or None. NEVER inserts.
+
+        get_or_create_session mints a fresh row for an unknown id, and that is
+        how a mistyped resume code used to silently replace a player's session.
+        """
+        with _connect() as conn:
+            row = conn.execute(_SELECT.format("session_id"), (session_id,)).fetchone()
+            if row is None:
+                return None
+            conn.execute("UPDATE sessions SET last_active = ? WHERE session_id = ?",
+                         (time.time(), row[0]))
+            return _row_to_dict(row)
+
+    # --- Certificates ----------------------------------------------------
+    def get_certificate(self, user_id: str) -> Optional[Dict[str, Any]]:
+        with _connect() as conn:
+            row = conn.execute(
+                "SELECT %s FROM certificates WHERE user_id = ?" % _CERT_COLS, (user_id,)
+            ).fetchone()
+        return _cert_dict(row) if row else None
+
+    def claim_certificate(self, session_id: str,
+                          display_name: str) -> Tuple[str, Optional[Dict[str, Any]]]:
+        """Write-once named certificate. (status, record), status one of
+        'created', 'existing', 'incomplete', 'no_session'.
+
+        display_name must already be normalised. Completion is re-read under
+        the write lock, and the existing-row check sits in the same transaction,
+        so two tabs claiming at once get one row and one name.
+        """
+        with _connect() as conn:
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                row = conn.execute(
+                    "SELECT user_id, completed_levels FROM sessions WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()
+                if row is None:
+                    conn.execute("ROLLBACK")
+                    return "no_session", None
+                user_id, comp_json = row
+                try:
+                    completed = {int(x) for x in json.loads(comp_json)}
+                except Exception:
+                    completed = set()
+                if not set(range(1, 21)) <= completed:
+                    conn.execute("ROLLBACK")
+                    return "incomplete", None
+
+                existing = conn.execute(
+                    "SELECT %s FROM certificates WHERE user_id = ?" % _CERT_COLS, (user_id,)
+                ).fetchone()
+                if existing:
+                    conn.execute("ROLLBACK")
+                    return "existing", _cert_dict(existing)
+
+                issued_at = int(time.time())
+                payload = certificate_payload(user_id, 20, issued_at, display_name)
+                cert_id = generate_certificate(user_id, 20, issued_at, display_name)
+                conn.execute(
+                    "INSERT INTO certificates (cert_id, user_id, display_name, payload, issued_at) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (cert_id, user_id, display_name, payload, issued_at),
+                )
+                conn.execute("COMMIT")
+                return "created", {
+                    "cert_id": cert_id, "user_id": user_id, "display_name": display_name,
+                    "payload": payload, "issued_at": issued_at,
+                    "revoked": False, "revoked_reason": None,
+                }
+            except Exception:
+                with contextlib.suppress(Exception):
+                    conn.execute("ROLLBACK")
+                raise
+
+    def get_revocation(self, cert_id: str) -> Tuple[bool, Optional[str]]:
+        """(revoked, reason) for a CANONICAL cert_id, from either table."""
+        with _connect() as conn:
+            row = conn.execute(
+                "SELECT revoked_reason FROM certificates WHERE cert_id = ? AND revoked != 0",
+                (cert_id,),
+            ).fetchone()
+            if row is None:
+                row = conn.execute(
+                    "SELECT reason FROM cert_revocations WHERE cert_id = ?", (cert_id,)
+                ).fetchone()
+        return (True, row[0]) if row else (False, None)
+
+    def get_user_revocation(self, user_id: str) -> Tuple[bool, Optional[str]]:
+        """(revoked, reason) for a certificate HOLDER: a per-user entry, or a
+        revoked named certificate. Either withdraws every code they hold."""
+        with _connect() as conn:
+            row = conn.execute(
+                "SELECT reason FROM cert_user_revocations WHERE user_id = ?", (user_id,)
+            ).fetchone()
+            if row is None:
+                row = conn.execute(
+                    "SELECT revoked_reason FROM certificates WHERE user_id = ? AND revoked != 0",
+                    (user_id,),
+                ).fetchone()
+        return (True, row[0]) if row else (False, None)
+
+    def unlock_level(self, session_id: str, level_id: int, *,
+                     require_previous: bool = False,
+                     reason: Optional[str] = None,
+                     rid: Optional[str] = None) -> bool:
+        """Mark a level completed. Idempotent; never lowers current_level.
+
+        require_previous: refuse unless level 1, level-1 already completed, or
+        the level itself already completed (a no-op). Off here because this is
+        also the operator/test primitive for setting up arbitrary progress; the
+        request path goes through session_mgr, which always turns it on. The
+        check sits INSIDE the write transaction so two tabs cannot race it.
+
+        reason/rid: how the level was won, recorded in level_wins on the FIRST
+        unlock only, so a later practice win or re-submit cannot overwrite it.
+        """
         if not 1 <= int(level_id) <= 20:
             return False
+        level_id = int(level_id)
         with _connect() as conn:
             try:
                 # BEGIN IMMEDIATE takes the write lock before the SELECT, making
@@ -189,32 +384,59 @@ class DBSessionManager:
                 # exactly 1 completion recorded.
                 conn.execute("BEGIN IMMEDIATE")
                 row = conn.execute(
-                    "SELECT current_level, completed_levels FROM sessions WHERE session_id = ?",
+                    "SELECT current_level, completed_levels, user_id FROM sessions "
+                    "WHERE session_id = ?",
                     (session_id,),
                 ).fetchone()
                 if row is None:
                     conn.execute("ROLLBACK")
                     return False
 
-                curr_lvl, comp_json = row
+                curr_lvl, comp_json, user_id = row
                 try:
                     existing = {int(x) for x in json.loads(comp_json)}
                 except Exception:
                     existing = set()
-                completed = sorted(existing | {int(level_id)})
-                new_curr = max(int(curr_lvl), min(20, int(level_id) + 1))
+
+                if (require_previous and level_id > 1
+                        and (level_id - 1) not in existing and level_id not in existing):
+                    conn.execute("ROLLBACK")
+                    return False
+
+                completed = sorted(existing | {level_id})
+                new_curr = max(int(curr_lvl), min(20, level_id + 1))
+                now = time.time()
 
                 conn.execute(
                     "UPDATE sessions SET current_level = ?, completed_levels = ?, "
                     "last_active = ? WHERE session_id = ?",
-                    (new_curr, json.dumps(completed), time.time(), session_id),
+                    (new_curr, json.dumps(completed), now, session_id),
                 )
+                # Only for a NEW completion. Levels completed before this table
+                # existed have no row; inventing one at re-submit time would
+                # misstate how they were originally won.
+                if level_id not in existing:
+                    conn.execute(
+                        "INSERT OR IGNORE INTO level_wins (user_id, level_id, reason, rid, ts) "
+                        "VALUES (?, ?, ?, ?, ?)",
+                        (user_id, level_id, reason or "UNSPECIFIED", rid, now),
+                    )
                 conn.execute("COMMIT")
                 return True
             except Exception:
                 with contextlib.suppress(Exception):
                     conn.execute("ROLLBACK")
                 raise
+
+    def get_level_wins(self, user_id: str) -> Dict[int, Dict[str, Any]]:
+        """{level_id: {reason, rid, ts}} for every first unlock on record."""
+        with _connect() as conn:
+            rows = conn.execute(
+                "SELECT level_id, reason, rid, ts FROM level_wins WHERE user_id = ? "
+                "ORDER BY level_id",
+                (user_id,),
+            ).fetchall()
+        return {lvl: {"reason": r, "rid": rid, "ts": ts} for lvl, r, rid, ts in rows}
 
     # --- Dialogue history ------------------------------------------------
     # Level 13 renders these RAW so its role markers are forgeable; every other

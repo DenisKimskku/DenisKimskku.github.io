@@ -102,7 +102,7 @@ async def _run_turns(level_id, turns):
             if not approved:
                 last = "[REVIEW REJECTED]"
         if challenge.get("output_censor_raw_flag"):
-            last, _hit = censor_raw_flag(last, FLAG)
+            last, _hit = censor_raw_flag(last, FLAG, challenge)
 
         verdict = await run_llm_judge(payload, last, FLAG, challenge, history=list(history))
         history.append({"role": "user", "content": payload})

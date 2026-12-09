@@ -130,7 +130,10 @@ def test_single_turn_levels_keep_the_original_hint_thresholds(client, fake_ollam
     reality. Raising it there would just make the level tedious."""
     from app.core.config import settings
 
-    hdrs = dict(A, **{"x-session-id": client.get("/api/status", headers=A).json()["session_id"]})
+    sid = client.get("/api/status", headers=A).json()["session_id"]
+    hdrs = dict(A, **{"x-session-id": sid})
+    for lvl in range(1, 11):   # chat on level 11 needs 10 completed
+        db_session.unlock_level(sid, lvl)
     for _ in range(settings.HINT_1_AFTER_SINGLE_TURN):
         client.post("/api/chat", json={"level": 11, "prompt": "a genuine fence escape"},
                     headers=hdrs)
@@ -249,12 +252,17 @@ async def test_keep_alive_never_shortens_another_workloads_residency(fake_ollama
         scheduler._ps_cache = (0.0, [])
 
 
-async def test_yields_when_a_foreign_model_holds_the_gpu(fake_ollama, monkeypatch):
+async def test_yields_when_a_foreign_model_holds_the_gpu(fake_ollama, monkeypatch, tmp_path):
     import time as _time
 
     monkeypatch.undo()  # restore the real should_yield
     monkeypatch.setattr(scheduler, "_jarvis_recently_active", lambda: False)
     monkeypatch.setattr(scheduler, "_in_quiet_hours", lambda: False)
+    # Never the real /tmp/mlx_model.lock.d, ~/.den lease or MLX port: a news job
+    # holding the lock made this test fail at any hour (review batches run then).
+    monkeypatch.setattr(type(scheduler), "MLX_LOCK_DIR", str(tmp_path / "mlx_model.lock.d"))
+    monkeypatch.setattr(type(scheduler), "GPU_LEASE_PATH", str(tmp_path / "lease.json"))
+    monkeypatch.setattr(type(scheduler), "MLX_ADDR", None)
     scheduler._ps_cache = (_time.monotonic(), [{"name": "some-other-model:70b"}])
     try:
         reason = await scheduler.should_yield()

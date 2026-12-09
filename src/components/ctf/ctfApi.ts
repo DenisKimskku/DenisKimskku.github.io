@@ -96,15 +96,19 @@ export type ApiErrorKind =
   | 'aborted'
   | 'http';
 
+// Plain fields, not constructor parameter properties: Node's type stripping
+// cannot run those, and tests/ctf-certificate.test.mjs imports this module.
 export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-    readonly kind: ApiErrorKind,
-    readonly retryAfter?: number,
-  ) {
+  readonly status: number;
+  readonly kind: ApiErrorKind;
+  readonly retryAfter?: number;
+
+  constructor(status: number, message: string, kind: ApiErrorKind, retryAfter?: number) {
     super(message);
     this.name = 'ApiError';
+    this.status = status;
+    this.kind = kind;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -136,14 +140,24 @@ interface ApiOptions {
   /** Internal: the /api/status call that establishes the session. Must not
    *  await ensureSession, or it would deadlock on itself. */
   __bootstrap?: boolean;
+  /** 'session' (default): bootstrap and send the player's session.
+   *  'none': no bootstrap and no X-Session-ID, but cookies still flow -- for
+   *  /api/session/resume, which picks the session from its body and sets the
+   *  cookie itself.
+   *  'anonymous': no session at all and no cookies. The public verify page is
+   *  opened by recruiters and link unfurlers; bootstrapping there would mint
+   *  a session row for every one of them. */
+  identity?: 'session' | 'none' | 'anonymous';
 }
 
 export async function ctfFetch(path: string, opts: ApiOptions = {}): Promise<Response> {
-  const { method = 'GET', body, signal, timeoutMs = 60_000, __bootstrap = false } = opts;
+  const {
+    method = 'GET', body, signal, timeoutMs = 60_000, __bootstrap = false, identity = 'session',
+  } = opts;
 
   // Serialise session creation. Without this, concurrent first-visit calls each
   // mint their own session server-side.
-  if (!__bootstrap) await ensureSession(signal);
+  if (!__bootstrap && identity === 'session') await ensureSession(signal);
 
   const headers: Record<string, string> = {};
   // Content-Type is not CORS-safelisted; setting it on a bodyless GET forces an
@@ -152,7 +166,7 @@ export async function ctfFetch(path: string, opts: ApiOptions = {}): Promise<Res
 
   // The header is the PRIMARY session carrier: third-party cookies to
   // ctf-api.deniskim1.com are blocked by default in Safari.
-  const sid = readSessionId();
+  const sid = identity === 'session' ? readSessionId() : null;
   if (sid) headers['X-Session-ID'] = sid;
 
   const ctl = new AbortController();
@@ -168,7 +182,7 @@ export async function ctfFetch(path: string, opts: ApiOptions = {}): Promise<Res
     const res = await fetch(`${BACKEND_URL}${path}`, {
       method,
       headers,
-      credentials: 'include',
+      credentials: identity === 'anonymous' ? 'omit' : 'include',
       cache: 'no-store',
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: ctl.signal,
@@ -207,6 +221,138 @@ export async function fetchStatus(signal?: AbortSignal): Promise<StatusData> {
   const data = (await res.json()) as StatusData;
   if (data?.session_id) writeSessionId(data.session_id);
   return data;
+}
+
+/* ── Session resume ──────────────────────────────────────────────────────── */
+
+export interface ResumeData {
+  ok: true;
+  session_id: string;
+  current_level: number;
+  completed_levels: number[];
+}
+
+export type ResumeResult =
+  | { kind: 'ok'; data: ResumeData }
+  /** The server answered and does not know this code. Nothing was switched. */
+  | { kind: 'unknown'; message: string }
+  /** The backend predates POST /api/session/resume. */
+  | { kind: 'unsupported' };
+
+/**
+ * Check a resume code with the server BEFORE it touches storage.
+ *
+ * The old flow wrote the pasted code first and then called /api/status, which
+ * mints a fresh session for an id it does not know -- so a typo silently
+ * replaced the player's session in both carriers. The new endpoint never
+ * creates or switches a session on a miss.
+ */
+export async function resumeSession(code: string, signal?: AbortSignal): Promise<ResumeResult> {
+  try {
+    const res = await ctfFetch('/api/session/resume', {
+      method: 'POST',
+      body: { code },
+      signal,
+      timeoutMs: 15_000,
+      identity: 'none',
+    });
+    const data = (await res.json()) as Partial<ResumeData>;
+    if (!data?.ok || typeof data.session_id !== 'string' || !data.session_id) {
+      return { kind: 'unknown', message: 'Unknown resume code' };
+    }
+    writeSessionId(data.session_id);
+    return {
+      kind: 'ok',
+      data: {
+        ok: true,
+        session_id: data.session_id,
+        current_level: data.current_level ?? 1,
+        completed_levels: data.completed_levels ?? [],
+      },
+    };
+  } catch (e) {
+    if (!(e instanceof ApiError)) throw e;
+    // A missing route is FastAPI's {"detail":"Not Found"}; the new endpoint
+    // says what it means. Any other 404/405 is treated as an old backend, and
+    // the caller's fallback has its own guards.
+    if (e.status === 404 && /^unknown resume code/i.test(e.message)) {
+      return { kind: 'unknown', message: e.message };
+    }
+    if (e.status === 404 || e.status === 405) return { kind: 'unsupported' };
+    // Pydantic rejects a malformed body with a detail ARRAY, which detailOf
+    // cannot render.
+    if (e.status === 422) return { kind: 'unknown', message: 'That is not a valid resume code.' };
+    throw e;
+  }
+}
+
+/* ── Certificates ────────────────────────────────────────────────────────── */
+
+/** POST /api/certificate/claim, and GET /api/certificate's named_cert. */
+export interface NamedCert {
+  cert_id: string;
+  version: number;
+  display_name: string;
+  levels: number;
+  issued_at: number | string;
+  verify_url: string;
+  /** Additive; absent on an older backend (read as not revoked). */
+  revoked?: boolean;
+  revoked_reason?: string | null;
+}
+
+/** What GET /api/certificate returns. named_cert is ABSENT on a backend that
+ *  predates named certificates and null on one where this session has not
+ *  claimed yet -- that difference is how the claim form decides to show. */
+export interface CertInfo {
+  certificate_code: string;
+  user_id: string;
+  completed_levels: number;
+  verification_url: string;
+  named_cert?: NamedCert | null;
+}
+
+export async function fetchCertificate(signal?: AbortSignal): Promise<CertInfo> {
+  const res = await ctfFetch('/api/certificate', { signal, timeoutMs: 20_000 });
+  return (await res.json()) as CertInfo;
+}
+
+/** Throws ApiError; 403 incomplete, 422 invalid name (detail is the reason),
+ *  404 on a backend without the endpoint. A session that already claimed gets
+ *  200 with its EXISTING certificate, whatever name was sent. */
+export async function claimCertificate(displayName: string, signal?: AbortSignal): Promise<NamedCert> {
+  const res = await ctfFetch('/api/certificate/claim', {
+    method: 'POST',
+    body: { display_name: displayName },
+    signal,
+    timeoutMs: 20_000,
+  });
+  return (await res.json()) as NamedCert;
+}
+
+/** GET /api/verify_cert. The v1 fields are always present; the rest are
+ *  additive and missing on an older backend (read as v1, not revoked). */
+export interface VerifyInfo {
+  certificate_code?: string;
+  valid: boolean;
+  user_id: string | null;
+  completed_levels: number | null;
+  issued_at: number | string | null;
+  issuer?: string;
+  version?: number;
+  display_name?: string | null;
+  revoked?: boolean;
+  revoked_reason?: string | null;
+}
+
+/** Anonymous: no session, no cookie, nothing minted for the person checking. */
+export async function verifyCertificate(certId: string, signal?: AbortSignal): Promise<VerifyInfo> {
+  const res = await ctfFetch(`/api/verify_cert/${encodeURIComponent(certId)}`, {
+    signal,
+    timeoutMs: 20_000,
+    identity: 'anonymous',
+  });
+  return (await res.json()) as VerifyInfo;
 }
 
 /**

@@ -5,16 +5,19 @@ import OWASPWriteups from './OWASPWriteups';
 import CTFCertificate from './CTFCertificate';
 import LevelNavigator from './LevelNavigator';
 import BriefingPanel from './BriefingPanel';
+import type { ResumeMsg } from './BriefingPanel';
 import Transcript from './Transcript';
+import ResumeCodePrompt, { downloadResumeCode } from './ResumeCodePrompt';
 import { BTN_PRIMARY, BTN_QUIET, FIELD, FOCUS, Label, PANEL, PANEL_FOOT, PANEL_HEAD } from './ctfUi';
 import {
   DEFAULT_CONTEXT_WINDOW, TIERS, TIER_NAMES, TOTAL_LEVELS,
-  levelTitle, levelsInTier, tierOf,
+  isLevelUnlocked, levelTitle, levelsInTier, tierOf,
 } from './ctfLevels';
+import { looksLikeSessionId } from './ctfCert';
 import type { ChatMessage, HintData, LevelMeta } from './ctfLevels';
 import {
   ApiError, clearConversation as apiClearConversation, ctfFetch, describeError,
-  fetchStatus as apiFetchStatus, streamChat, writeSessionId,
+  fetchStatus as apiFetchStatus, readSessionId, resumeSession, streamChat, writeSessionId,
 } from './ctfApi';
 
 type TabId = 'arena' | 'owasp' | 'cert';
@@ -43,7 +46,6 @@ export default function CTFTerminal() {
   const [currentLevel, setCurrentLevel] = useState(1);
   const [writeupLevel, setWriteupLevel] = useState(1);
   const [completedLevels, setCompletedLevels] = useState<number[]>([]);
-  const [serverCurrentLevel, setServerCurrentLevel] = useState(1);
   const [meta, setMeta] = useState<LevelMeta>(placeholderMeta(1));
 
   // Drafts are per level, like transcripts: switching away to re-read a solved
@@ -78,6 +80,8 @@ export default function CTFTerminal() {
   const [backendDown, setBackendDown] = useState(false);
   const [sessionCode, setSessionCode] = useState('');
   const [resumeInput, setResumeInput] = useState('');
+  const [resumeBusy, setResumeBusy] = useState(false);
+  const [resumeMsg, setResumeMsg] = useState<ResumeMsg | null>(null);
   const [codeCopied, setCodeCopied] = useState(false);
   const [announce, setAnnounce] = useState('');
 
@@ -97,13 +101,6 @@ export default function CTFTerminal() {
   const contextUsed = Math.min(conversationalCount, contextWindow);
   const contextFull = multiTurn && conversationalCount >= contextWindow;
 
-  // Never optimistically unlock: this used to default to 20, so every level was
-  // clickable on first paint and stayed that way if the backend was unreachable.
-  const maxUnlocked = useMemo(
-    () => Math.max(1, serverCurrentLevel, ...completedLevels.map((l) => l + 1)),
-    [serverCurrentLevel, completedLevels],
-  );
-
   const setDraft = useCallback((lvl: number, value: string) => {
     setDrafts((prev) => ({ ...prev, [lvl]: value }));
   }, []);
@@ -116,7 +113,6 @@ export default function CTFTerminal() {
     try {
       const data = await apiFetchStatus(signal);
       setCompletedLevels(data.completed_levels ?? []);
-      setServerCurrentLevel(data.current_level ?? 1);
       setSessionCode(data.session_id ?? '');
       setBackendDown(false);
     } catch (e) {
@@ -385,6 +381,96 @@ export default function CTFTerminal() {
     }
   };
 
+  // Land on a level the restored session can actually play: the old session's
+  // level may be locked on the new one, and the server would 403 every prompt.
+  const switchedSession = async (completed: number[], serverLevel: number) => {
+    inflight.current?.abort();
+    setResumeInput('');
+    setTranscripts({});
+    setDrafts({});
+    const target = Math.min(TOTAL_LEVELS, Math.max(1, Math.trunc(serverLevel) || 1));
+    const lvl = isLevelUnlocked(target, completed) ? target : 1;
+    setCurrentLevel(lvl);
+    await refreshStatus();
+    // Same level number: the level effect will not rerun, so the hint drawer
+    // would keep counting the OLD session's attempts.
+    if (lvl === currentLevel) {
+      void ctfFetch(`/api/hint/${lvl}`, { timeoutMs: 15_000 })
+        .then((r) => r.json())
+        .then((h: HintData) => setHints(h))
+        .catch(() => undefined);
+    }
+  };
+
+  const restoreSession = async (raw: string) => {
+    const code = raw.trim();
+    if (!code || resumeBusy) return;
+    if (code === sessionCode) {
+      setResumeMsg({ tone: 'ok', text: 'This browser is already on that session.' });
+      return;
+    }
+    setResumeBusy(true);
+    setResumeMsg(null);
+    try {
+      // Validate FIRST. The old flow wrote the code to storage and then asked
+      // /api/status, which mints a fresh session for an unknown id -- a typo
+      // silently replaced the player's session.
+      const r = await resumeSession(code);
+      if (r.kind === 'ok') {
+        await switchedSession(r.data.completed_levels, r.data.current_level);
+        setResumeMsg({ tone: 'ok', text: `Restored: ${r.data.completed_levels.length}/${TOTAL_LEVELS} solved on that session.` });
+        return;
+      }
+      if (r.kind === 'unknown') {
+        setResumeMsg({
+          tone: 'error',
+          text: `${r.message.replace(/\.$/, '')}. Nothing changed: this browser is still on its current session.`,
+        });
+        return;
+      }
+
+      // Older backend without /api/session/resume. Its /api/status still mints
+      // a session for an id it does not know, so: refuse anything that is not
+      // a uuid outright, and if the server answers with a DIFFERENT id, put the
+      // previous session straight back.
+      if (!looksLikeSessionId(code)) {
+        setResumeMsg({ tone: 'error', text: 'That is not a resume code. Nothing changed.' });
+        return;
+      }
+      const prev = readSessionId();
+      writeSessionId(code);
+      let data;
+      try {
+        data = await apiFetchStatus();
+      } catch (e) {
+        if (prev) writeSessionId(prev);
+        throw e;
+      }
+      if (data.session_id !== code) {
+        if (prev) writeSessionId(prev);
+        await refreshStatus();
+        setResumeMsg({ tone: 'error', text: 'That resume code was not recognised. Your previous session was kept.' });
+        return;
+      }
+      await switchedSession(data.completed_levels ?? [], data.current_level ?? 1);
+      setResumeMsg({
+        tone: 'warn',
+        text: `Restored: ${(data.completed_levels ?? []).length}/${TOTAL_LEVELS} solved. This arena version checks codes only after switching, so keep your previous code until you are sure.`,
+      });
+    } catch (err) {
+      const e = err as ApiError;
+      setResumeMsg({
+        tone: 'error',
+        text:
+          e.kind === 'rate_limit'
+            ? 'Too many attempts. Wait a minute, then try again. Nothing changed.'
+            : `${describeError(e)} Nothing changed.`,
+      });
+    } finally {
+      setResumeBusy(false);
+    }
+  };
+
   const onTabKeys = (e: React.KeyboardEvent) => {
     const i = TABS.findIndex((t) => t.id === activeTab);
     if (e.key === 'ArrowRight') setActiveTab(TABS[(i + 1) % TABS.length].id);
@@ -461,6 +547,10 @@ export default function CTFTerminal() {
         </div>
       </header>
 
+      {activeTab === 'arena' && (
+        <ResumeCodePrompt code={sessionCode} solvedCount={completedLevels.length} />
+      )}
+
       {backendDown && (
         <div
           role="status"
@@ -511,7 +601,6 @@ export default function CTFTerminal() {
           <LevelNavigator
             currentLevel={currentLevel}
             completedLevels={completedLevels}
-            maxUnlocked={maxUnlocked}
             onSelect={setCurrentLevel}
             open={navOpen}
             onToggle={() => setNavOpen((v) => !v)}
@@ -552,18 +641,20 @@ export default function CTFTerminal() {
                   setAnnounce('Copying failed — select the code and copy it manually.');
                 }
               }}
+              onDownloadCode={() => {
+                if (sessionCode) downloadResumeCode(sessionCode);
+              }}
               resumeInput={resumeInput}
-              onResumeInput={setResumeInput}
+              onResumeInput={(value) => {
+                setResumeInput(value);
+                setResumeMsg(null);
+              }}
               onResume={(e) => {
                 e.preventDefault();
-                const code = resumeInput.trim();
-                if (!code) return;
-                writeSessionId(code);
-                setResumeInput('');
-                setTranscripts({});
-                setDrafts({});
-                void refreshStatus();
+                void restoreSession(resumeInput);
               }}
+              resumeBusy={resumeBusy}
+              resumeMsg={resumeMsg}
               onPostMortem={() => {
                 setWriteupLevel(currentLevel);
                 setActiveTab('owasp');

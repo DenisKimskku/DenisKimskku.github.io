@@ -81,3 +81,17 @@ export function levelsInTier(tier: number): number[] {
 export function levelTitle(level: number): string {
   return STATIC_TITLES[level] ?? `Level ${level}`;
 }
+
+/** The server's progression rule (routes.py _level_locked), mirrored exactly.
+ *  Level N opens when N-1 is solved; a level already solved stays open even if
+ *  its predecessor is not (older sessions can hold non-contiguous progress).
+ *  The old "max(current_level, highest solved + 1)" opened gaps the server
+ *  then refused with a 403. */
+export function isLevelUnlocked(level: number, completed: readonly number[]): boolean {
+  return level === 1 || completed.includes(level - 1) || completed.includes(level);
+}
+
+/** The server's own 403 wording, so a click and a refused request read alike. */
+export function lockedMessage(level: number): string {
+  return `Level ${level} is locked. Complete Level ${level - 1} first.`;
+}
