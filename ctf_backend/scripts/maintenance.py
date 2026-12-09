@@ -231,7 +231,9 @@ def _pid_alive(pid):
 
 def _ps_command(pid):
     try:
-        return subprocess.run(["ps", "-o", "command=", "-p", str(pid)],
+        # -ww: Linux procps cuts piped output at 80 columns, which can drop
+        # "mlx_server.py" off the end of a long interpreter path.
+        return subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(pid)],
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                               universal_newlines=True, timeout=5).stdout
     except Exception:
