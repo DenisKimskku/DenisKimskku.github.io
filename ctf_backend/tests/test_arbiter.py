@@ -715,8 +715,9 @@ def test_real_defaults_are_all_flagged():
         "http://localhost:11434", [home("~/.venvs/ctf-mlx/bin/python"), "mlx_server.py"])
     assert bad == ["power_state", "lease", "news_lock", "ollama_url", "mlx_spawn"]
     assert "ollama_url" in real_path_violations("/x/a", "/x/b", "/x/c", "http://127.0.0.1:11434", [])
-    assert "news_lock" in real_path_violations("/x/a", "/x/b", "/private/tmp/mlx_model.lock.d",
-                                               "http://h.invalid", [])
+    if sys.platform == "darwin":  # /tmp is a symlink to /private/tmp only on macOS
+        assert "news_lock" in real_path_violations("/x/a", "/x/b", "/private/tmp/mlx_model.lock.d",
+                                                   "http://h.invalid", [])
 
 
 def test_tmp_paths_are_not_flagged(rig):
