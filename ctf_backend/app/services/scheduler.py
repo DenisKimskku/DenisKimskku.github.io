@@ -525,7 +525,8 @@ def _parse_window(text: str) -> Tuple[int, int]:
 
 def _proc_cmdline(pid: int) -> str:
     try:
-        return subprocess.run(["ps", "-o", "command=", "-p", str(int(pid))],
+        # -ww: Linux procps cuts piped output at 80 columns (CI); macOS does not.
+        return subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(int(pid))],
                               capture_output=True, text=True, timeout=5).stdout
     except Exception:
         return ""
