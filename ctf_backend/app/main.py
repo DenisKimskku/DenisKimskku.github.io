@@ -1,3 +1,4 @@
+import hashlib
 import json
 import logging
 import os
@@ -67,6 +68,41 @@ _ctf_logger.propagate = False
 
 _access_log = logging.getLogger("ctf.access")
 
+_VERIFY_PREFIX = settings.API_V1_STR + "/verify_cert/"
+
+
+def _redact_path(path: str) -> str:
+    """A v2 certificate code carries the holder's chosen (often real) name in
+    base64, and backend.log is world-readable and excerpted into reports. A
+    short hash still joins a log line to the code it verified."""
+    if not path.startswith(_VERIFY_PREFIX):
+        return path
+    code = path[len(_VERIFY_PREFIX):]
+    return _VERIFY_PREFIX + hashlib.sha256(code.encode("utf-8")).hexdigest()[:12]
+
+
+class _RedactVerifyPath(logging.Filter):
+    """uvicorn's own access log writes the full path into the same backend.log
+    (start_backend_daemon.sh leaves it on). Its record carries the path as
+    args[2], query string included."""
+
+    ctf_redacts_verify = True
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if isinstance(args, tuple) and len(args) >= 3 and isinstance(args[2], str):
+            path, sep, query = args[2].partition("?")
+            redacted = _redact_path(path)
+            if redacted != path:
+                record.args = args[:2] + (redacted + sep + query,) + args[3:]
+        return True
+
+
+_uvicorn_access = logging.getLogger("uvicorn.access")
+# Idempotent: tests re-import app.main, and the logger outlives the module.
+if not any(getattr(f, "ctf_redacts_verify", False) for f in _uvicorn_access.filters):
+    _uvicorn_access.addFilter(_RedactVerifyPath())
+
 
 class AccessLog(BaseHTTPMiddleware):
     """One JSON object per request, so the log is greppable with jq.
@@ -87,7 +123,7 @@ class AccessLog(BaseHTTPMiddleware):
                 "ts": round(time.time(), 3),
                 "rid": rid,
                 "method": request.method,
-                "path": request.url.path,
+                "path": _redact_path(request.url.path),
                 "status": status,
                 "ms": round((time.monotonic() - started) * 1000),
                 "ip": request.client.host if request.client else None,

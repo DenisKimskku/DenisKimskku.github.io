@@ -1,6 +1,8 @@
 import os
 import sys
 
+_BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 
 def _require(name: str) -> str:
     """Fail closed. A missing signing key must stop the server, not silently
@@ -109,15 +111,67 @@ class Settings:
     #   1. Jarvis (den-assistant) - local qwen3:8b, interactive voice.
     #   2. Nightly writing pipeline - Gemini (cloud), so no VRAM contention,
     #      but CPU/network heavy. Quiet window below.
+    # Where Jarvis's activity is read: its heartbeat (~/.den/heartbeat.json,
+    # phase + in_turn, rewritten every 10 s), NOT den.log. den.log lives under
+    # ~/Documents, and under launchd an open() there blocks on a TCC consent
+    # prompt nobody answers: the first Gemma-mode request hung the whole server
+    # on 2026-12-09 (stat() works, read() never returns). A text log path set
+    # through CTF_JARVIS_LOG is still parsed line by line (tests, manual runs).
     JARVIS_LOG_PATH: str = os.getenv(
-        "CTF_JARVIS_LOG", "/Users/den/Documents/den-assistant/logs/den.log"
+        "CTF_JARVIS_LOG", os.path.expanduser("~/.den/heartbeat.json")
     )
-    # If Jarvis's log was written within this many seconds, treat it as mid-turn.
+    # If Jarvis was active within this many seconds, treat it as mid-turn.
     JARVIS_ACTIVE_WINDOW_S: float = 45.0
     JARVIS_PROCESS_PATTERN: str = "den.main"
     # Local hours during which the nightly pipeline runs (feed 02:00,
     # dailykb 03:30, kbrefresh Sun 03:00). CTF sheds load rather than competing.
     QUIET_HOURS: tuple = (2, 5)
+
+    # --- Inference backend ------------------------------------------------
+    # "ollama" is the path above, unchanged. "mlx" sends every CTF inference to
+    # scripts/mlx_server.py (Gemma 4 E4B, 4-bit) and turns on the GPU arbiter in
+    # scheduler.py, which puts Jarvis to sleep while the CTF has the GPU and
+    # gives it back afterwards. Default "mlx" since 2026-12-09: the shadow tests
+    # passed and Den chose Gemma ("it is more challenging"). Roll back with
+    # CTF_LLM_BACKEND=ollama in the launchd plist and a --restart deploy.
+    LLM_BACKEND: str = os.getenv("CTF_LLM_BACKEND", "mlx").strip().lower()
+    MLX_PORT: int = int(os.getenv("CTF_MLX_PORT", "11500"))
+    MLX_URL: str = "http://127.0.0.1:%d" % MLX_PORT
+    MLX_PYTHON: str = os.getenv("CTF_MLX_PYTHON", os.path.expanduser("~/.venvs/ctf-mlx/bin/python"))
+    MLX_SERVER_SCRIPT: str = os.path.join(_BACKEND_DIR, "scripts", "mlx_server.py")
+    # OUTSIDE ~/srv/ctf_backend: deploy.sh rsyncs that tree with --delete, and a
+    # model dir inside it would be wiped by the next deploy.
+    MLX_MODEL_PATH: str = os.getenv(
+        "CTF_MLX_MODEL", os.path.expanduser("~/srv/models/gemma-4-e4b-it-qat-4bit")
+    )
+    MLX_LOG_PATH: str = os.path.join(_BACKEND_DIR, "data", "mlx_server.log")
+    # Cold start is weights off SSD (~3 GB at 4-bit); generous but bounded.
+    MLX_START_TIMEOUT_S: float = float(os.getenv("CTF_MLX_START_TIMEOUT", "60"))
+    MLX_IDLE_TIMEOUT_S: float = float(os.getenv("CTF_MLX_IDLE_TIMEOUT", "600"))
+
+    # --- GPU arbiter (mlx mode only) --------------------------------------
+    # Jarvis's own control file (den/power.py): "awake" / "asleep".
+    POWER_STATE_PATH: str = os.getenv("CTF_POWER_STATE", os.path.expanduser("~/.den/power_state"))
+    # Written BEFORE we touch power_state, so a crash can always be undone.
+    # scripts/maintenance.py reads the same file.
+    GPU_LEASE_PATH: str = os.getenv("CTF_GPU_LEASE", os.path.expanduser("~/.den/ctf_gpu_lease.json"))
+    # Held by the news jobs (feed, KB, review batches) while Gemma 8-bit is loaded.
+    NEWS_LOCK_DIR: str = os.getenv("CTF_NEWS_LOCK_DIR", "/tmp/mlx_model.lock.d")
+    # Starts before the 02:00 feed so an idle MLX server is long gone by then.
+    GPU_QUIET_WINDOW: str = os.getenv("CTF_GPU_QUIET_WINDOW", "01:25-05:00")
+    # Jarvis's LlmConfig. A restore warms with exactly these, or Ollama reloads
+    # the runner on Jarvis's first turn anyway (num_ctx is a load-time option).
+    JARVIS_MODEL: str = os.getenv("CTF_JARVIS_MODEL", "qwen3:8b")
+    JARVIS_NUM_CTX: int = int(os.getenv("CTF_JARVIS_NUM_CTX", "16384"))
+    JARVIS_KEEP_ALIVE: str = os.getenv("CTF_JARVIS_KEEP_ALIVE", "24h")
+    GPU_TICK_S: float = 2.0
+    # maintenance.py treats an older heartbeat as a dead backend.
+    GPU_LEASE_STALE_S: float = 180.0
+
+    @property
+    def MLX_SPAWN_ARGV(self) -> list:
+        return [self.MLX_PYTHON, self.MLX_SERVER_SCRIPT, "--model", self.MLX_MODEL_PATH,
+                "--port", str(self.MLX_PORT), "--lock-dir", self.NEWS_LOCK_DIR]
 
     # --- Multi-turn conversation ------------------------------------------
     # History is replayed on EVERY turn, so its size is a latency cost

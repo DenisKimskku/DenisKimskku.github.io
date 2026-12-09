@@ -17,15 +17,19 @@ nonexistent mirror path indistinguishable from a successful copy).
 Usage:  python3 scripts/maintenance.py {backup|rotate|health|stats}
 """
 
+import glob
 import json
 import os
 import shutil
+import signal
+import socket
 import sqlite3
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlparse
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -152,6 +156,330 @@ def _notify(title, message):
         pass
 
 
+# ---------------------------------------------------------------------------
+# GPU lease recovery (CTF_LLM_BACKEND=mlx). The backend's GpuArbiter
+# (app/services/scheduler.py) writes this lease before it puts Jarvis to sleep
+# and heartbeats it every 2 s. A heartbeat older than LEASE_STALE_S means the
+# backend died or hung holding the GPU: Jarvis would stay asleep and an
+# orphaned MLX server would sit on ~3 GB. Same rule as the backend's own
+# recovery -- restore Jarvis ONLY if power_state is still exactly what the CTF
+# wrote; if Den changed it, it is his. Also the same claim: the lease is renamed
+# to <lease>.recovering.<pid> before anything is done, so this and the
+# backend's own recovery never both act, and neither deletes a lease written
+# meanwhile. An unreadable file is "unknown", never "changed".
+LEASE_STALE_S = 180
+GPU_LEASE_PATH = os.environ.get("CTF_GPU_LEASE") or os.path.expanduser("~/.den/ctf_gpu_lease.json")
+_REAL_DEN_DIR = os.path.expanduser("~/.den")
+_REAL_NEWS_LOCK = "/tmp/mlx_model.lock.d"
+
+
+def _under(path, root):
+    p, r = os.path.realpath(path), os.path.realpath(root)
+    return p == r or p.startswith(r.rstrip(os.sep) + os.sep)
+
+
+def _refuse_real_under_pytest(lease_path, power_path, lock_dir, ollama_url):
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        return
+    url = urlparse(ollama_url)
+    if (_under(lease_path, _REAL_DEN_DIR) or _under(power_path, _REAL_DEN_DIR)
+            or _under(lock_dir, _REAL_NEWS_LOCK)
+            or (url.hostname in ("localhost", "127.0.0.1", "::1") and url.port == 11434)):
+        raise RuntimeError("maintenance refuses Den's real GPU state under pytest")
+
+
+def _news_lock_held(lock_dir):
+    """Same rule as scheduler.news_lock_held: a live pid, or a pid not yet written."""
+    if not os.path.isdir(lock_dir):
+        return False
+    try:
+        with open(os.path.join(lock_dir, "pid")) as fh:
+            holder = int(fh.read().strip())
+    except FileNotFoundError:
+        return True
+    except (OSError, ValueError):
+        return False
+    try:
+        os.kill(holder, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _in_window(window, now):
+    start, _, end = (window or "").partition("-")
+
+    def minutes(hhmm):
+        h, _, m = hhmm.strip().partition(":")
+        return int(h) * 60 + int(m or 0)
+    lt = time.localtime(now)
+    cur, a, b = lt.tm_hour * 60 + lt.tm_min, minutes(start), minutes(end)
+    return a <= cur < b if a <= b else (cur >= a or cur < b)
+
+
+def _pid_alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _ps_command(pid):
+    try:
+        return subprocess.run(["ps", "-o", "command=", "-p", str(pid)],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              universal_newlines=True, timeout=5).stdout
+    except Exception:
+        return ""
+
+
+def _kill_mlx_server(pid, cmdline=_ps_command, sleep=time.sleep):
+    """SIGTERM, then SIGKILL -- but only if the pid is still OUR server. The
+    backend that spawned it is gone, so the pid may since have been reused.
+
+    "killed", "gone" (not running, or the pid is someone else's now), or
+    "unknown" (still alive, or ps could not say whose it is). Only the first
+    two allow a warm: qwen3 beside a surviving Gemma is the 11-25 OOM.
+    """
+    if not _pid_alive(pid):
+        return "gone"
+    cmd = cmdline(pid)
+    if not cmd:
+        return "unknown" if _pid_alive(pid) else "gone"
+    if "mlx_server.py" not in cmd:
+        return "gone"
+    for sig, polls in ((signal.SIGTERM, 30), (signal.SIGKILL, 20)):
+        try:
+            os.kill(pid, sig)
+        except OSError:
+            pass
+        for _ in range(polls):
+            if not _pid_alive(pid):
+                return "killed"
+            sleep(0.1)
+    return "unknown"
+
+
+def _mlx_answering(url, timeout=0.5):
+    """Something listens on the MLX port (it binds before loading, so a
+    loading Gemma accepts and does not answer). Only a refused connection
+    means free."""
+    parsed = urlparse(url)
+    port = parsed.port or 80
+    if os.environ.get("PYTEST_CURRENT_TEST") and port == 11500:
+        raise RuntimeError("maintenance refuses the real MLX port under pytest")
+    try:
+        socket.create_connection((parsed.hostname or "127.0.0.1", port), timeout=timeout).close()
+        return True
+    except ConnectionRefusedError:
+        return False
+    except OSError:
+        return True
+
+
+class _Unreadable(Exception):
+    pass
+
+
+def _read_power_state(path):
+    """(content, mtime_ns); (None, None) when absent (den/power.py: awake).
+    Any other failure is _Unreadable: an EMFILE is not Den waking Jarvis."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            content = fh.read()
+        return content, os.stat(path).st_mtime_ns
+    except FileNotFoundError:
+        return None, None
+    except OSError as exc:
+        raise _Unreadable(str(exc))
+
+
+def _write_power_state(path, state):
+    tmp = path + ".ctf-tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(state + "\n")
+    os.replace(tmp, path)
+
+
+def _warm_jarvis(ollama_url, model, num_ctx, keep_alive):
+    # Jarvis's own warmup request (den/llm.py); num_ctx must match or Ollama
+    # reloads the runner on Jarvis's first real turn.
+    body = json.dumps({
+        "model": model, "messages": [{"role": "user", "content": "hi"}],
+        "stream": False, "think": False, "keep_alive": keep_alive,
+        "options": {"temperature": 0.0, "num_ctx": num_ctx, "num_predict": 8},
+    }).encode("utf-8")
+    req = urllib.request.Request(ollama_url.rstrip("/") + "/api/chat", data=body,
+                                 headers={"Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=120).read()
+
+
+def _load_lease(path):
+    """The lease dict, None when absent; raises _Unreadable otherwise."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            lease = json.load(fh)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        raise _Unreadable(str(exc))
+    if not isinstance(lease, dict):
+        raise _Unreadable("not an object")
+    return lease
+
+
+def _claims(lease_path):
+    out = []
+    for path in glob.glob(glob.escape(lease_path) + ".recovering.*"):
+        pid = path.rsplit(".", 1)[-1]
+        if pid.isdigit():
+            out.append((path, int(pid)))
+    return sorted(out)
+
+
+def _unclaim(claim, lease_path):
+    """Put a claimed lease back for the next run -- never over a newer one."""
+    try:
+        os.link(claim, lease_path)
+    except OSError:
+        return     # a newer lease is there (or ours is gone): leave both alone
+    try:
+        os.remove(claim)
+    except FileNotFoundError:
+        pass
+
+
+def _claim(lease_path, now, stale_s):
+    """(claim_path, lease, age) for a lease nobody keeps, or (None, why, None).
+
+    The rename is the mutual exclusion: exactly one recoverer -- this script or
+    the backend's own -- wins it, and acts only on what it renamed.
+    """
+    mine = "%s.recovering.%d" % (lease_path, os.getpid())
+    for path, pid in _claims(lease_path):
+        if pid != os.getpid() and not _pid_alive(pid):
+            try:
+                os.rename(path, mine)        # a recoverer died mid-way
+            except FileNotFoundError:
+                continue
+            try:
+                lease = _load_lease(mine)
+            except _Unreadable as exc:
+                _unclaim(mine, lease_path)
+                return None, "unreadable (%s)" % exc, None
+            return mine, lease, float("inf")
+    if any(pid != os.getpid() for _p, pid in _claims(lease_path)):
+        return None, "none", None            # a live recoverer is at work
+    try:
+        lease = _load_lease(lease_path)
+    except _Unreadable as exc:
+        return None, "unreadable (%s)" % exc, None
+    if lease is None:
+        return None, "none", None
+    try:
+        age = now - float(lease.get("heartbeat") or 0)
+    except (TypeError, ValueError):
+        age = float("inf")
+    # A heartbeat far in the FUTURE is stale too: a backward clock step must
+    # not make a dead backend's lease look fresh.
+    if -stale_s <= age <= stale_s:
+        return None, "fresh", None
+    try:
+        os.rename(lease_path, mine)
+    except FileNotFoundError:
+        return None, "none", None            # the backend recovered it first
+    try:
+        claimed = _load_lease(mine)
+    except _Unreadable:
+        claimed = None
+    if claimed is None or any(claimed.get(k) != lease.get(k)
+                              for k in ("owner_pid", "since", "heartbeat")):
+        # Refreshed or replaced between the read and the rename: not ours.
+        _unclaim(mine, lease_path)
+        return None, "fresh", None
+    return mine, claimed, age
+
+
+def recover_gpu_lease(lease_path=None, now=None, stale_s=LEASE_STALE_S,
+                      kill=_kill_mlx_server, warm=_warm_jarvis, mlx_up=_mlx_answering):
+    """Undo a lease nobody is heartbeating. Returns what it did, for the log.
+
+    Never acts while the heartbeat is fresh: a live backend owns the lease and
+    two hands on power_state is how Den's own wake gets undone.
+    """
+    lease_path = lease_path or GPU_LEASE_PATH
+    _refuse_real_under_pytest(lease_path, os.devnull, os.devnull, "http://ollama.invalid")
+    now = time.time() if now is None else now
+    claim, lease, age = _claim(lease_path, now, stale_s)
+    if claim is None:
+        return lease
+    try:
+        done = _undo(lease, now, kill, warm, mlx_up)
+    except BaseException:
+        _unclaim(claim, lease_path)          # whatever broke, the next run retries
+        raise
+    if done is None:
+        _unclaim(claim, lease_path)
+        return "stale lease (%.0fs): power_state unreadable; lease kept for the next run" % age
+    try:
+        os.remove(claim)
+    except FileNotFoundError:
+        pass
+    return "stale lease (%.0fs): %s" % (age, "; ".join(done))
+
+
+def _undo(lease, now, kill, warm, mlx_up):
+    """Kill, restore, warm. None when power_state cannot be read (try again)."""
+    power = lease.get("power_state_path") or os.path.join(_REAL_DEN_DIR, "power_state")
+    lock = lease.get("news_lock_dir") or _REAL_NEWS_LOCK
+    ollama = lease.get("ollama_url") or "http://localhost:11434"
+    _refuse_real_under_pytest(os.devnull, power, lock, ollama)
+
+    done, gone = [], True
+    if lease.get("mlx_pid"):
+        result = kill(int(lease["mlx_pid"]))
+        gone = result in ("killed", "gone")
+        if result == "killed":
+            done.append("killed orphan MLX server %s" % lease["mlx_pid"])
+        elif result == "unknown":
+            done.append("could not confirm MLX server %s is gone" % lease["mlx_pid"])
+    elif lease.get("mlx_spawning"):
+        gone = False                          # died between spawn and pid write
+    try:
+        content, mtime = _read_power_state(power)
+    except _Unreadable:
+        return None
+    if (content, mtime) != (lease.get("written_content"), lease.get("written_mtime")):
+        done.append("power_state changed since the CTF wrote it; left alone")
+    elif lease.get("slept_by_ctf"):
+        prior = lease.get("prior_state") or "awake"
+        _write_power_state(power, prior)
+        done.append("restored Jarvis to %s" % prior)
+        if lease.get("prior_model_loaded") and prior == "awake":
+            if _news_lock_held(lock) or _in_window(lease.get("quiet_window") or "01:25-05:00", now):
+                # qwen3 beside a news job's Gemma is the 2026-11-25 OOM.
+                done.append("warm skipped (news job or quiet window)")
+            elif not gone or mlx_up(lease.get("mlx_url") or "http://127.0.0.1:11500"):
+                # Same OOM if a Gemma survived. Jarvis loads on Den's next turn.
+                done.append("warm skipped (MLX server not confirmed gone)")
+            else:
+                try:
+                    warm(ollama, lease.get("jarvis_model") or "qwen3:8b",
+                         int(lease.get("jarvis_num_ctx") or 16384),
+                         lease.get("jarvis_keep_alive") or "24h")
+                    done.append("warmed %s" % (lease.get("jarvis_model") or "qwen3:8b"))
+                except Exception as exc:
+                    done.append("warm failed (%s)" % exc)
+    else:
+        done.append("Jarvis was already asleep; nothing to restore")
+    return done
+
+
 def health():
     """Report only; never restart.
 
@@ -162,6 +490,15 @@ def health():
 
     Edge-triggered: one notification per incident, not one every five minutes.
     """
+    # First, and whatever happens below: a dead backend is exactly when the
+    # lease goes stale.
+    try:
+        action = recover_gpu_lease()
+        if action not in ("none", "fresh"):
+            log("GPU lease: %s" % action)
+    except Exception as exc:
+        log("WARN: GPU lease check failed: %s" % exc)
+
     state_path = os.path.join(DATA_DIR, ".health_state")
     try:
         prev = open(state_path).read().strip()
