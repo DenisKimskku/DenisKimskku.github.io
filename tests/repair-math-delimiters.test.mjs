@@ -160,6 +160,36 @@ test('R1 still accepts the intended number-unit-command payload shapes', () => {
   }
 });
 
+// The 2026-12-08 production defect, verbatim. `I(H;S)` is mutual information;
+// its `;` read as sentence punctuation, so R1 refused and strict lint stayed
+// red on main (and paged) on every push and cron until fixed.
+const DEC08 =
+  'Proposition 3.9 shows that if \\$2I(H;S)^{2\\epsilon|\\gamma|^{1+\\epsilon}\\kappa_t} \\le n$, then $d\\text{gen}_\\gamma(H, S) \\le \\exp(|\\gamma|\\kappa_t)|\\gamma|\\frac{I(H; S)}{n}$. This provides a direct link.';
+
+test('the 12-08 sentence: a `;` inside I(H;S) does not block R1', () => {
+  assert.ok(findBrokenMathDelimiters(DEC08).length > 0, 'precondition: detector flags it');
+  const out = repairMathDelimiters(DEC08);
+  assert.equal(out.text, DEC08.replace('\\$2I', '$2I'));
+  assert.deepEqual(out.repairs.map((r) => r.rule), ['R1']);
+  assert.deepEqual(findBrokenMathDelimiters(out.text), []);
+});
+
+test('R1 accepts `;` and `:` inside argument groups, spaced or not', () => {
+  for (const [broken, fixed] of [
+    ['Bounded by \\$I(H; S) \\le n$ here.', 'Bounded by $I(H; S) \\le n$ here.'],
+    ['Output \\$F(X; \\theta)$ here.', 'Output $F(X; \\theta)$ here.'],
+    ['Divergence \\$D(P;Q)^2$ here.', 'Divergence $D(P;Q)^2$ here.'],
+    ['Slice \\$x_{[1:n]}$ here.', 'Slice $x_{[1:n]}$ here.'],
+  ]) {
+    assert.equal(fix(broken), fixed);
+  }
+});
+
+test('R1 still refuses `;` outside any group', () => {
+  assertUntouched('Costs \\$5 (k_1); $x$; $y');
+  assertUntouched('Costs \\$5 \\times 2; $x$; $y');
+});
+
 test('a bare escaped LaTeX-looking token with no closer at all is left alone', () => {
   assertUntouched('Defenses like \\$A^2FV are bound to fail.');
 });

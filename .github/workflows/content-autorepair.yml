@@ -188,18 +188,24 @@ jobs:
           title="Content needs manual repair"
           run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           body="$RUNNER_TEMP/issue-body.md"
-          # Dedupe per commit: the push-triggered run and the daily cron both
-          # see the same failing main on the same day. The issue body records
-          # `Head: <sha>`; if the open issue already reports THIS sha, refresh
-          # nothing, comment nothing, and tell the ntfy step not to page
-          # again — one page per distinct failing commit.
+          # Dedupe per DEFECT, not per commit. Keyed on the commit, one bad
+          # article paged, commented and failed this job on every push to main
+          # and on every cron until fixed: 3-5 "Run failed" mails a day for 8
+          # days (#158) and again on 2026-12-09 (#170). The key is the finding
+          # lines only (`  <slug>: ...` plus the ✗/⚠ headers): the rest of the
+          # log, e.g. "Generated articles-index.json: 749 articles", changes
+          # every night. Same findings as the open issue -> no comment, no
+          # page, and the job passes with a warning; the open issue is the
+          # alert until it closes. New findings page once and fail the job.
+          findings=$(grep -E '^(  [^ ]|[✗⚠] )' "$RUNNER_TEMP/strict.log" | grep -v 'Content lint passed' | sort -u | sha256sum | cut -c1-16)
           existing=$(gh issue list --repo "${{ github.repository }}" --state open \
             --search "\"$title\" in:title" --limit 1 --json number --jq '.[0].number // empty' || true)
           if [ -n "$existing" ]; then
             existing_body=$(gh issue view "$existing" --repo "${{ github.repository }}" --json body --jq '.body' 2>/dev/null || true)
-            if grep -qF "Head: ${{ github.sha }}" <<<"$existing_body"; then
-              echo "Issue #$existing already reports ${{ github.sha }}; not re-commenting or re-paging."
+            if grep -qF "Findings: $findings" <<<"$existing_body"; then
+              echo "Issue #$existing already reports these findings ($findings); not re-commenting or re-paging."
               echo "already_reported=true" >> "$GITHUB_OUTPUT"
+              echo "issue=$existing" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           fi
@@ -213,6 +219,7 @@ jobs:
             echo
             echo "Latest run: $run_url"
             echo "Head: ${{ github.sha }}"
+            echo "Findings: $findings"
             echo
             echo '```'
             # Fences cannot be closed early by the log itself: strip any
@@ -248,13 +255,20 @@ jobs:
       - name: Fail the job on unrepaired content
         if: steps.strict.outcome == 'failure'
         run: |
+          if [ "${{ steps.manual_issue.outputs.already_reported }}" = "true" ]; then
+            echo "::warning::Strict content lint still fails with the findings already reported in issue #${{ steps.manual_issue.outputs.issue }}; nothing was pushed. Not failing again for the same defect."
+            exit 0
+          fi
           echo "::error::Strict content lint still fails after all auto-repairs; nothing was pushed. See the 'Content needs manual repair' issue."
           exit 1
 
       # Close-on-resolution (mirrors content-watchdog): once strict passes
       # again — whether because a repair learned the shape or the owner
       # fixed it by hand — the open issue must not linger forever.
+      # Explicitly gated on strict: a repeat of an already-reported defect no
+      # longer fails the job, so "the job died above" can't be the guard.
       - name: Close resolved manual-repair issue
+        if: steps.strict.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -276,7 +290,7 @@ jobs:
       # repaired files out to the live site, which deploy.yml's in-build
       # repairs already keep clean in the meantime.)
       - name: Commit and push repaired content
-        if: steps.diff.outputs.has_changes == 'true'
+        if: steps.diff.outputs.has_changes == 'true' && steps.strict.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

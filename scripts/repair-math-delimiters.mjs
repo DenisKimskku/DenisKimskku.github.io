@@ -48,10 +48,15 @@ const SENTENCE_LIKE = /\.\s+[A-Z]/;
 // and control sequences only. So after stripping `\text{...}`-style wrappers
 // and `\command` tokens, an R1 payload must contain no word runs and no
 // sentence punctuation; anything else reads as prose and is left alone.
+// A `;` or `:` inside a bracket group is argument notation, not punctuation:
+// mutual information `I(H;S)` and `f(x; \theta)` left the 2026-12-08 article
+// unrepaired for days. Groups are stripped before the punctuation test only;
+// WORD_RUN still sees them, so `(gpt\_4)` keeps reading as prose.
 const TEXTISH = /\\(?:text|mathrm|mbox|textbf|textit|textrm|operatorname)\s*\{[^{}]*\}/g;
 const COMMAND = /\\[a-zA-Z]+/g;
 const WORD_RUN = /[a-zA-Z]{2,}/;
 const SENTENCE_PUNCT = /[;:!?]/;
+const BRACKET_GROUP = /\([^()]*\)|\[[^[\]]*\]/g;
 const NEXT_LIVE_DOLLAR = /(?<!\\)\$/;
 const COMMAND_TOKEN_AT_END = /\\[a-zA-Z]+$/;
 // R5: a doubled dollar on a price -- `committing \$$250 million` (2026-10-15).
@@ -66,6 +71,15 @@ const TABLE_ROW = /^\s*\|.*\|\s*$/;
 const TABLE_SEPARATOR = /^\s*\|?[\s:|-]+\|?\s*$/;
 const EXCERPT_BEFORE = 30;
 const EXCERPT_AFTER = 50;
+
+// Innermost groups first, until none is left: `I(H;(S))` -> `I`.
+function outsideGroups(s) {
+  for (let prev = null; prev !== s; ) {
+    prev = s;
+    s = s.replace(BRACKET_GROUP, '');
+  }
+  return s;
+}
 
 // Inline code may carry stray dollars (`$PATH`). The detector strips code
 // spans outright; here they are masked to same-length whitespace so every
@@ -117,7 +131,7 @@ function inlineEdits(unit) {
       const payload = rest.slice(0, rel);
       if (!LATEX.test(payload) && !NUMERIC_CLOSED.test(payload)) continue;
       const residue = payload.replace(TEXTISH, '').replace(COMMAND, '');
-      if (WORD_RUN.test(residue) || SENTENCE_PUNCT.test(residue)) continue;
+      if (WORD_RUN.test(residue) || SENTENCE_PUNCT.test(outsideGroups(residue))) continue;
       edits.push({ index: i - 1, rule: 'R1' });
       open = true;
     } else if (COMMAND_TOKEN_AT_END.test(unit.slice(0, i - 1))) {
