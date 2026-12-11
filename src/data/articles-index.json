@@ -1,5 +1,74 @@
 [
   {
+    "slug": "adversarial_robust_generalization_of_graph_neural_networks",
+    "title": "Adversarial Robust Generalization of Graph Neural Networks",
+    "date": "2026-12-12",
+    "type": "Paper Review",
+    "description": "This paper establishes mathematical bounds for GNN generalization under adversarial stress, which is valuable for moving beyond purely empirical defenses in security applications.",
+    "tags": [
+      "Adversarial Attacks",
+      "Malware"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Adversarial Robust Generalization of Graph Neural Networks” (p. 7) Adversarial Generalization Bounds for Graph Neural Networks TLDR What : Provides a high probability generalization bound for GNNs under adversarial attack. Who's at risk : GNNs used in security applications like malware or intrusion detection. Key number : The generalization gap $ text{Gen}(f)$ is bounded by terms involving $ mathcal{O}( max {1/ sqrt{m}, 1/ sqrt{u} })$. The Limits of Prior Analysis in Graph Adversarial Learning Existing work on generalization analysis for GNNs, like those based on Rademacher complexity, generally focuses on non adversarial settings. When we introduce adversarial attacks, the objective shifts to minimizing the adversarial empirical risk , $ text{eR} m(f)$, which involves a $ max$ operation over the perturbation set $B$. This maximization introduces non smoothness into the adversarial loss function class, denoted as $ mathcal{L} { text{adv}}$. Previous studies in non graph settings have addressed this, but extending those techniques to GNNs faces unique hurdles. Specifically, GNNs use a message passing mechanism where node predictors can access unlabeled test samples during training (a transductive setting). This structure causes correlations between perturbations across different nodes, meaning the adversarial perturbation set for graph data is fundamentally different from that of standard non graph data. This interaction between perturbed nodes is the ke"
+  },
+  {
+    "slug": "ai_security_digest__december_12_2026_adversarial_attacks__vu",
+    "title": "AI Security Digest — December 12, 2026: Adversarial Attacks & Vulnerabilities",
+    "date": "2026-12-12",
+    "type": "News Digest",
+    "description": "This digest covers advanced adversarial attacks, including autonomous LLM evasion and undetectable node injection in HNNs. It also tracks the commercialization of AI hacking.",
+    "tags": [
+      "Adversarial Attacks",
+      "LLM Security",
+      "Graph Neural Networks",
+      "Data Poisoning",
+      "Vulnerability Exploitation",
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 12, 2026: Adversarial Attacks & Vulnerabilities The recent surge in exploited vulnerabilities, including the discovery of CVE 2026 105519, signals that exploitation techniques are advancing faster than patching cycles. Paper Highlights AutoAdvExBench: Benchmarking Autonomous Exploitation of Adversarial Example Defenses — by [Authors]. This work measures an LLM's capacity to autonomously breach existing adversarial defenses. Practitioners should note this as it maps the current boundary of automated model evasion capabilities. HyperNear: Unnoticeable Node Injection Attacks on Hypergraph Neural Networks — by [Authors]. HyperNear introduces a method to inject nodes into Hypergraph Neural Networks without detection. Systems leveraging HNNs for complex data modeling face a new threat vector for subtle data poisoning. Adversarial Robust Generalization of Graph Neural Networks — by [Authors]. This paper establishes a high probability generalization bound for Graph Neural Networks when subjected to adversarial input. Those deploying GNNs in security roles, such as intrusion detection, can use this to quantify risk. Industry & News Why Ahead Is Doubling Down On ‘AI Hacker’ Startup Tenzai Amid Vulnerability Surge www.crn.com (www.crn.com) — Increased investment in AI hacking firms suggests a commercialization of vulnerability research. This points toward a professionalization of offensive AI security testing. Hackers Are Mass Exploiting A Critical Windows "
+  },
+  {
+    "slug": "autoadvexbench_benchmarking_autonomous_exploitation_of_adver",
+    "title": "AutoAdvExBench: Benchmarking Autonomous Exploitation of Adversarial Example Defenses",
+    "date": "2026-12-12",
+    "type": "Paper Review",
+    "description": "The documentation of the gap between CTF-like puzzles and actual defense code is well-taken, but I think the focus on the code quality difference is a slight misdirection.",
+    "tags": [
+      "Adversarial Attacks",
+      "AI Agents",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “AutoAdvExBench: Benchmarking Autonomous Exploitation of Adversarial Example Defenses” (p. 7) AutoAdvExBench: Benchmarking Autonomous Exploitation of Adversarial Example Defenses TLDR What : Measures LLM ability to autonomously exploit adversarial defenses. Who's at risk : Adversarial ML researchers testing model capabilities. Key number : While our strongest ensemble of agents can break 87% of CTF like (“homework exercise”) adversarial example defenses, they break just 37% of real world defenses. The Gap Between CTF Puzzles and Real Code Current LLM evaluations often rely on generic tasks or simplified security benchmarks, such as Capture the Flag (CTF) challenges. These benchmarks are designed to be \"pedagogically useful,\" meaning they are constructed to be easy for humans to analyze. The problem this paper addresses is that these simplified, puzzle like environments do not reflect the complexity of real world machine learning security tasks. When researchers try to assess LLMs' potential for autonomous exploitation, they often use proxies that fail to capture the full end to end research process. This means that an LLM might achieve high success on a \"homework exercise\" but perform poorly when faced with defenses implemented in messy, undocumented, real world codebases. The paper establishes that this divergence is significant, showing that LLMs excel in controlled puzzle settings but struggle when the target defense code resembles actual research imp"
+  },
+  {
+    "slug": "hypernear_unnoticeable_node_injection_attacks_on_hypergraph",
+    "title": "HyperNear: Unnoticeable Node Injection Attacks on Hypergraph Neural Networks",
+    "date": "2026-12-12",
+    "type": "Paper Review",
+    "description": "The paper makes a solid argument for the necessity of constraining attacks via homophily preservation when targeting Hypergraph Neural Networks. However, the focus on black-box settings gives the results an inflated sense of practicality.",
+    "tags": [
+      "Adversarial Attacks",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “HyperNear: Unnoticeable Node Injection Attacks on Hypergraph Neural Networks” (p. 2) HyperNear: Unnoticeable Node Injection Attacks on Hypergraph Neural Networks TLDR What : Introduces HyperNear, a node injection framework for HNNs. Who's at risk : Systems relying on Hypergraph Neural Networks for complex data modeling. Key number : Extensive experiments on five real world datasets demonstrate HyperNear’s effectiveness, generalization, and stealth, outperforming baseline methods. The Structural Fragility of Hypergraphs Hypergraphs offer richer relational modeling than traditional graphs, finding use in areas like social networks and biological systems. However, this complexity introduces unique security vectors. Researchers have focused on adversarial challenges in pairwise graphs, leaving the structural vulnerabilities of hypergraphs underexplored. We zero in on node injection attacks, a stealthy technique that inserts new nodes without modifying existing edges. The core issue with simpler injection strategies is that they often cause noticeable topological shifts. Hypergraphs, due to their intricate interdependencies, amplify minor perturbations, making the dual goal of high attack effectiveness and imperceptibility extremely difficult to balance. Naive attacks fail because they disrupt homophily—the tendency for similar nodes to connect—which is a vital metric for HNN accuracy. Homophily Preserving Adversarial Objective The central insight of HyperNe"
+  },
+  {
+    "slug": "leveraging_diffusion_model_as_pseudoanomalous_graph_generato",
+    "title": "Leveraging Diffusion Model as Pseudo-Anomalous Graph Generator for Graph-Level Anomaly Detection",
+    "date": "2026-12-12",
+    "type": "Paper Review",
+    "description": "This mechanism allows the perturbations to be learnable and dynamically adjusted during the joint training procedure. Unlike static perturbations, this learnable condition vector injects adaptability into the latent diffusion process, ensuring the generated pseudo-anomalies are…",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Leveraging Diffusion Model as Pseudo Anomalous Graph Generator for Graph Level Anomaly Detection” (p. 2) Anomalous Graph Diffusion (AGDiff): Generating Pseudo Anomalies for Graph Level Detection TLDR What: Uses diffusion models to create synthetic, subtle graph anomalies. Who's at risk: Systems relying on unsupervised or semi supervised Graph Level Anomaly Detection (GLAD). Key number: Comprehensive experimental results demonstrate that the proposed AGDiff significantly outperforms several state of the art GLAD baselines. The Scarcity of Anomalous Graph Data Graph level anomaly detection (GLAD) faces a core hurdle: training data predominantly consists of normal graphs, with very few or no labeled anomalies. Existing unsupervised methods attempt to learn normality using techniques like graph reconstruction, but they struggle to distinguish intricate or subtle anomalies, especially those near the boundary of the normal distribution. Conversely, semi supervised methods, while better at decision boundary learning, are severely limited by the scarcity and limited diversity of the few real anomalous graphs available. Furthermore, the implicit assumption in some reconstruction based methods—that anomalies always yield higher reconstruction errors—is not universally true. This forces methods to either fail on subtle deviations or generalize poorly to unseen anomaly types. Perturbation Condition Model $ tau omega$ The core innovation of AGDiff is shifting the fo"
+  },
+  {
     "slug": "agentic_ai_systems_as_digital_insiders_the_mastitm_framework",
     "title": "Agentic AI Systems as Digital Insiders: The MA-STITM Framework for Multi-Agent Insider Threat Detection and Control",
     "date": "2026-12-11",
