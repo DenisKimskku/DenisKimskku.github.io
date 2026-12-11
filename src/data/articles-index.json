@@ -1,5 +1,22 @@
 [
   {
+    "slug": "subliminal_learning",
+    "title": "Subliminal Learning: Traits That Travel Through Unrelated Data",
+    "date": "2026-12-11",
+    "type": "Paper Walkthrough",
+    "description": "Lab-meeting notes on subliminal learning (Cloud et al., Nature 2026), where a student model picks up its teacher's preferences or misalignment from filtered number sequences, code and reasoning traces when both start from the same weights. Also covers divergence tokens, Phantom Transfer, agent distillation, and unlearning by distillation.",
+    "tags": [
+      "AI Safety",
+      "Subliminal Learning",
+      "Data Poisoning",
+      "Distillation",
+      "Machine Unlearning",
+      "LLM Security"
+    ],
+    "readingTime": 14,
+    "searchContent": "Subliminal Learning: Traits That Travel Through Unrelated Data I presented Language models transmit behavioural traits through hidden signals in data (Alex Cloud, Minh Le, James Chua, Jan Betley, Anna Sztyber Betley, Sören Mindermann, Jacob Hilton, Samuel Marks and Owain Evans; Nature, 2026) at our lab meeting on December 11. The paper describes an effect the authors call subliminal learning. A teacher model has some trait, such as a preference for owls or broad misalignment. It writes data that has nothing to do with the trait: number sequences, code, or math reasoning. A student fine tuned on that data picks up the trait, even after every reference to it has been filtered out. This happens when the teacher and the student start from the same weights, and mostly not otherwise. The second half of the talk covered work that came after the paper: an explanation of the mechanism (Schrodi et al.), an attack that crosses model families (Draganov et al.), a version with agents (Dang et al.), and a link to unlearning by distillation (Lee et al.). The point I wanted the audience to keep is that the poison is in the model that wrote the data, and inspecting the data does not find it. Background Distillation. A student model is trained on a teacher's outputs. The original use was compressing a large model into a small one (Hinton et al., 2015), and labs also train models on their own filtered outputs. It is a routine step in building model families. The Qwen3 models from 0.6B to 14B we"
+  },
+  {
     "slug": "agentic_ai_systems_as_digital_insiders_the_mastitm_framework",
     "title": "Agentic AI Systems as Digital Insiders: The MA-STITM Framework for Multi-Agent Insider Threat Detection and Control",
     "date": "2026-12-11",
