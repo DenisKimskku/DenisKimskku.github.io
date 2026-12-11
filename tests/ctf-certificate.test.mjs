@@ -227,7 +227,7 @@ test('verifyCertificate is anonymous: no session header, no cookies, no bootstra
     const info = await verifyCertificate(CODE);
     assert.equal(info.valid, true);
     assert.equal(f.calls.length, 1);
-    assert.match(f.calls[0].url, new RegExp(`/api/verify_cert/${CODE.replace(/[.]/g, '\\.')}$`));
+    assert.ok(f.calls[0].url.endsWith(`/api/verify_cert/${CODE}`), f.calls[0].url);
     assert.equal(f.calls[0].init.headers['X-Session-ID'], undefined);
     assert.equal(f.calls[0].init.credentials, 'omit');
   } finally {
