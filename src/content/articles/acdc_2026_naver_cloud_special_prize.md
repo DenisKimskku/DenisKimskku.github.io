@@ -17,6 +17,7 @@ This one was a team result. Earlier in the year, in July, I took [first place at
 | | |
 |---|---|
 | **Award** | Special Prize (특별상): Naver Cloud CEO Award, ₩5,000,000 |
+| **Result** | Third of 20 teams in the student division finals, 3,271.5 points |
 | **Team** | BombTEE, four students from Sungkyunkwan University and Myongji University |
 | **Contest** | 2026 AI Cyber Defense Contest (ACDC), the second edition |
 | **Host** | Korea's Ministry of Science and ICT |
@@ -39,6 +40,30 @@ The challenges ran at the same time for eight hours, and teams were ranked on th
 | **King of the Hill** | Write a program that completes Tetris-based missions automatically. The mission changes and gets harder each round. |
 
 The organizers described the format as part of a wider shift: hacking contests are moving from finding vulnerabilities and writing exploits by hand to competing on how well teams use AI.
+
+## The final scoreboard
+
+BombTEE finished **third of the 20 teams in the student division**, with 3,271.5 points. The two teams ahead of us, C+ and 자퇴할게요, took the division's winner and runner-up prizes.
+
+[![Final student-division scoreboard of ACDC 2026, listing 20 teams. BombTEE is third with 3,271.5 points: 1,489.87 on KETRIS, 1,237 on Inside Job and 544.63 on Attack Agent. C+ is first with 3,407.95 and 자퇴할게요 is second with 3,361.45.](/images/261202/acdc-2026-scoreboard.png)](/images/261202/acdc-2026-scoreboard.png)
+
+The board uses the organizers' names for the three challenges. KETRIS is the Tetris-based King of the Hill, Attack Agent is the attack agent, and Inside Job is the live attack and defense. The top five:
+
+| Rank | Team | Total | KETRIS | Inside Job | Attack Agent |
+|---|---|---|---|---|---|
+| 1 | C+ | 3,407.95 | 1,500 | 1,481 | 426.95 |
+| 2 | 자퇴할게요 | 3,361.45 | 1,477.24 | 1,514 | 370.21 |
+| **3** | **BombTEE** | **3,271.5** | 1,489.87 | 1,237 | **544.63** |
+| 4 | 전설속에서전해져내려온포씨가문 | 3,235.61 | 1,465.43 | 1,436 | 334.18 |
+| 5 | M_art_M | 3,215.12 | 1,479.28 | 1,396 | 339.84 |
+
+Our three scores were very different from one another:
+
+- **Attack Agent.** Our 544.63 was the highest in the division, 117.68 ahead of the next best, C+ with 426.95. This challenge spread the field the most: three teams scored 0 and seven more scored under 60.
+- **KETRIS.** We scored 1,489.87, third in the division and 10.13 behind C+'s 1,500. This challenge barely separated teams, since 17 of the 20 scored above 1,450.
+- **Inside Job.** We scored 1,237, which was 18th of the 20. We were 244 points behind C+ and 277 behind 자퇴할게요 here, more than the 136.45 and 89.95 points we finished behind them overall.
+
+The attack agent is what put us in third, and Inside Job is what kept us out of the top two.
 
 ## The awards ceremony
 
