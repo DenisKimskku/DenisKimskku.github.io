@@ -1,5 +1,70 @@
 [
   {
+    "slug": "a_checksandbalances_framework_for_contextaware_ethical_ai_al",
+    "title": "A Checks-and-Balances Framework for Context-Aware Ethical AI Alignment",
+    "date": "2026-12-13",
+    "type": "Paper Review",
+    "description": "The current state of ethical alignment in Large Language Models (LLMs) often relies on Reinforcement Learning from Human Feedback (RLHF). This reactive strategy, however, suffers from limitations.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “A Checks and Balances Framework for Context Aware Ethical AI Alignment” (p. 4) A Checks and Balances Framework for Context Aware Ethical AI Alignment TLDR What : A three branch system (LLM, Dike, Eris) for ethical alignment. Who's at risk : LLMs whose alignment suffers from RLHF biases or rigidity. Key number : The paper introduces a framework inspired by three branch governmental systems. Structural Separation of Knowledge and Oversight The current state of ethical alignment in Large Language Models (LLMs) often relies on Reinforcement Learning from Human Feedback (RLHF). This reactive strategy, however, suffers from limitations. First, RLHF is susceptible to social biases when human feedback is polarized, and second, it is vulnerable to reward hacking, where the system optimizes for feedback without achieving genuine ethical improvement. Furthermore, RLHF has a fundamental conceptual limitation: its narrow focus on isolated behaviors rather than holistic patterns. This results in a \"Whack A Mole\" scenario, where fixing one issue does not prevent others from emerging, and it can lead to catastrophic forgetting, where optimizing one task degrades performance in unrelated areas. To counteract this, the paper introduces a framework inspired by three branch governmental systems, separating knowledge generation from ethical oversight to maintain accountability. Beam: Behavioral Emotion Analysis Model A core difficulty addressed by this framework is how to g"
+  },
+  {
+    "slug": "ai_security_digest__december_13_2026_jailbreaking__adversari",
+    "title": "AI Security Digest — December 13, 2026: Jailbreaking & Adversarial Attacks",
+    "date": "2026-12-13",
+    "type": "News Digest",
+    "description": "This digest covers new research on SPEAK EASY for jailbreaking, adversarial attacks targeting fairness, and ethical alignment frameworks for LLMs.",
+    "tags": [
+      "Jailbreaking",
+      "Adversarial Attacks",
+      "LLM Security",
+      "AI Alignment",
+      "Fairness in ML",
+      "Prompt Engineering"
+    ],
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 13, 2026: Jailbreaking & Adversarial Attacks SPEAK EASY operationalizes jailbreaking by decomposing complex adversarial prompts into sequential, simple interactions, allowing even non technical users to bypass safety guardrails. This method shifts the attack surface from sophisticated prompt engineering to routine conversational flow manipulation. Paper Highlights Speak Easy: Eliciting Harmful Jailbreaks from LLMs with Simple Interactions — Proposes SPEAK EASY to elicit actionable, informative jailbreaks by decomposing complex requests across multiple steps. Practitioners should note this as a threat vector against average users interacting with deployed LLMs. On the Alignment between Fairness and Accuracy: from the Perspective of Adversarial Robustness — Introduces a unified framework for adversarial attacks that specifically target group fairness in Machine Learning (ML) systems. This is relevant for engineers deploying high stakes ML applications where fairness guarantees are paramount. A Checks and Balances Framework for Context Aware Ethical AI Alignment — Describes a three branch system (LLM, Dike, Eris) designed to enforce ethical alignment in Large Language Models (LLMs). Systems susceptible to biases introduced during Reinforcement Learning from Human Feedback (RLHF) or rigidity in alignment procedures could benefit from this architectural approach. Industry & News Survey of 220 Studies Maps Trade Offs in Federated Foundation Models Bioe"
+  },
+  {
+    "slug": "bounded_rationality_for_llms_satisficing_alignment_at_infere",
+    "title": "Bounded Rationality for LLMs: Satisficing Alignment at Inference-Time",
+    "date": "2026-12-13",
+    "type": "Paper Review",
+    "description": "Current LLM alignment methods predominantly treat preference feedback as a multi-objective optimization problem, where the goal is to find the single best trade-off across all criteria (e.g., helpfulness, safety, truthfulness).",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Bounded Rationality for LLMs: Satisficing Alignment at Inference Time” (p. 3) SITAlign: Satisficing Alignment via Inference Time Constrained Decoding TLDR What : Uses satisficing principles to guide LLM output generation. Who's at risk : Systems relying on multi objective reward optimization for alignment. Key number : For instance, on the PKU SafeRLHF dataset with the primary objective of maximizing helpfulness while ensuring a threshold on harmlessness, SITAlign outperforms the state of the art multi objective decoding strategy by a margin of 22.3% in terms of GPT 4 win tie rate for helpfulness reward while adhering to the threshold on harmlessness. The Gap Between Optimization and Human Choice Current LLM alignment methods predominantly treat preference feedback as a multi objective optimization problem, where the goal is to find the single best trade off across all criteria (e.g., helpfulness, safety, truthfulness). This framework assumes that humans always seek to maximize every objective simultaneously. However, this overlooks how humans actually make decisions. Research in bounded rationality suggests that people often employ satisficing strategies: they focus on optimizing a primary goal while ensuring secondary goals merely meet acceptable thresholds. Existing inference time methods, such as those employing multi objective formulations for decoding, treat all criteria as weighted targets. This means they cannot naturally model the requirement t"
+  },
+  {
+    "slug": "on_the_alignment_between_fairness_and_accuracy_from_the_pers",
+    "title": "On the Alignment between Fairness and Accuracy: from the Perspective of Adversarial Robustness",
+    "date": "2026-12-13",
+    "type": "Paper Review",
+    "description": "The paper's assertion that fairness and accuracy robustness are not necessarily in conflict is compelling, but the presentation glosses over the practical implications of its core assumption.",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “On the Alignment between Fairness and Accuracy: from the Perspective of Adversarial Robustness” (p. 2) Unified Framework for Fairness and Accuracy Robustness Against Feature Perturbation TLDR Proposes a unified structure for adversarial attacks targeting group fairness. Addresses risk to high stake ML systems where fairness is volatile. Experiments show our proposed method achieves better robustness w.r.t. both terms. The Volatility of Group Fairness Under Perturbation Machine learning systems deployed in critical areas must avoid reflecting real world discrimination. While numerous techniques exist to quantify and correct bias, existing methods do not guarantee that a model remains fair when faced with imperceptible feature perturbations. A model appearing fair on clean data can exhibit significant group wise disparities when perturbed. Furthermore, current literature has not adequately connected the concepts of adversarial attacks against accuracy and those against fairness. Standard adversarial attacks, which aim to deteriorate classification accuracy, fail to provide reliable estimations for worst case perturbations against fairness measures like Equalized Odds (EOd). For instance, a successful attack maximizing classification error does not guarantee a corresponding failure in EOd, and vice versa. This gap necessitates a tailored formulation of adversarial attacks and robustness specifically for fairness. The Alignment Between Fairness Robustness a"
+  },
+  {
+    "slug": "speak_easy_eliciting_harmful_jailbreaks_from_llms_with_simpl",
+    "title": "Speak Easy: Eliciting Harmful Jailbreaks from LLMs with Simple Interactions",
+    "date": "2026-12-13",
+    "type": "Paper Review",
+    "description": "Most existing jailbreak research targets technical exploits, assuming the attacker has deep knowledge of model internals or can afford complex, automated attacks.",
+    "tags": [
+      "Jailbreaking"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Speak Easy: Eliciting Harmful Jailbreaks from LLMs with Simple Interactions” (p. 5) Amplifying Jailbreaks via Multi Step and Multilingual Interaction Decomposition TLDR What : Proposes SPEAK EASY to elicit actionable, informative jailbreaks. Who's at risk : Average, non technical users interacting with LLMs. Key number : Incorporating SPEAK EASY into existing methods yields an average absolute increase of $0.319$ in Attack Success Rate and $0.426$ in HARMSCORE across tested models. The Utility of Actionable and Informative Harm Most existing jailbreak research targets technical exploits, assuming the attacker has deep knowledge of model internals or can afford complex, automated attacks. This focus overlooks the primary vector for real world misuse: the simple, iterative conversation an average person has with an LLM. The paper identifies that for a jailbreak to genuinely facilitate harm, the resulting response must possess two specific qualities: actionability and informativeness. A response that is merely harmful but vague is less useful than one that provides concrete steps or detailed context. The authors establish this by conducting human evaluations on synthetic datasets, demonstrating that actionability and informativeness are key attributes in inducing harm when the jailbroken response is followed by individuals without specialized knowledge. HARMSCORE: Measuring Functional Jailbreak Harm Relying solely on ASR fails to capture the practical dang"
+  },
+  {
     "slug": "adversarial_robust_generalization_of_graph_neural_networks",
     "title": "Adversarial Robust Generalization of Graph Neural Networks",
     "date": "2026-12-12",
