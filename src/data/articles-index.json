@@ -1,5 +1,72 @@
 [
   {
+    "slug": "ai_security_digest__december_14_2026_ai_agents__privacy",
+    "title": "AI Security Digest — December 14, 2026: AI Agents & Privacy",
+    "date": "2026-12-14",
+    "type": "News Digest",
+    "description": "This digest covers recent research on LLM safety constraints, privacy protection via data substitution, and real-world vulnerabilities found in deployed AI agents.",
+    "tags": [
+      "AI Agents",
+      "LLM Security",
+      "Privacy",
+      "Adversarial Attacks",
+      "Data Protection",
+      "AI Safety"
+    ],
+    "readingTime": 4,
+    "searchContent": "AI Security Digest — December 14, 2026: AI Agents & Privacy Three agents were tested against a live application to prove real world vulnerability, demonstrating that practical deployment introduces immediate security risks. Paper Highlights Learning Safety Constraints for Large Language Models — SaP learns safety boundaries as a geometric polytope within the Large Language Model feature space. This provides a mechanism for geometrically enforcing safety constraints, which is relevant for protecting LLMs deployed against adversarial prompt injection or harmful content generation. Vulnerability Aware Alignment: Mitigating Uneven Forgetting in Harmful Fine Tuning — VAA partitions alignment data based on how susceptible it is to forgetting during training. Practitioners working with Harmful Fine Tuning (HFT) benefit from this approach to manage knowledge retention across different data sensitivities. PASS: Private Attributes Protection with Stochastic Data Substitution — This method replaces adversarial training with stochastic sample substitution to protect private attributes. ML services employing data obfuscation modules can use this technique to strengthen privacy guarantees. Industry & News 13 AI Agents Tested on a Live Application: Cost, Refusals, and Real Vulnerability Proof + Video (Howl.Link) — The testing of multiple AI Agents against a live application revealed measurable costs and specific points of failure in their defensive mechanisms. GPT 63 Astra Hits 90% Chrome E"
+  },
+  {
+    "slug": "crosscity_latent_space_alignment_for_consistency_region_embe",
+    "title": "Cross-City Latent Space Alignment for Consistency Region Embedding",
+    "date": "2026-12-14",
+    "type": "Paper Review",
+    "description": "These relative representations are then projected into a shared coordinate system defined by the common anchor set $A$. By computing $\\hat{A}^X{\\text{rel}} = A^X{\\text{rel}} \\cdot (A^X{\\text{rel}})^T$ and $\\hat{A}^Y{\\text{rel}} = A^Y{\\text{rel}} \\cdot (A^Y{\\text{rel}})^T$, CoRE…",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Cross City Latent Space Alignment for Consistency Region Embedding” (p. 4) Consistency Region Embedding via Latent Manifold and Individual Alignment TLDR What : Unifies region embedding learning with cross city latent space alignment. Who's at risk : Urban analytics pipelines relying on city specific embeddings. Key number : (No specific quantitative result provided in the abstract/visible text for comparison). The Incomparability of City Specific Embeddings Urban computing frequently generates vector representations (embeddings) for small urban units, like regions, using data such as human mobility. These representations are valuable for tasks like crime rate prediction. A common pattern involves first embedding regions from a city (X) into a latent space ($Z^X$), and then feeding these into task predictors ($ text{dec}^X$). The challenge arises because the latent spaces learned separately for different cities are typically incomparable and unaligned. As shown when projecting Chengdu and Xi’an regions onto a 2D plane using t Distributed Stochastic Neighbor Embedding (t SNE), the resulting spaces are clearly distinct, indicating that direct comparison or knowledge transfer is meaningless. Previous work attempted to bridge this gap using unsupervised translation, which involved manually constructing anchoring pairs based on fixed correspondence rules (e.g., urban hierarchical structures) to map one city's representations to another. This two stage paradi"
+  },
+  {
+    "slug": "learning_safety_constraints_for_large_language_models",
+    "title": "Learning Safety Constraints for Large Language Models",
+    "date": "2026-12-14",
+    "type": "Paper Review",
+    "description": "The paper presents a compelling shift toward geometric enforcement, moving beyond the patch-and-pray mentality of prompt engineering. However, I find the reliance on the assumption that high-level semantic concepts are linearly manifest in the feature space to be overly…",
+    "tags": [
+      "Prompt Injection",
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Learning Safety Constraints for Large Language Models” (p. 2) Safety Polytope: Geometric Enforcement of Constraints in LLM Representations TLDR What : SaP learns safety boundaries as a geometric polytope in LLM feature space. Who's at risk : LLMs deployed with adversarial prompt injection or generating harmful content. From CMDPs to Geometric Constraints Current LLM safety efforts struggle with brittle prompt engineering or the high cost of retraining via safe Reinforcement Learning from Human Feedback (RLHF). While models are often viewed as navigating a state space, the paper frames LLM safety as a Constrained Markov Decision Process (CMDP). In this view, an LLM’s token generation is a sequential decision process subject to cost constraints, which must remain bounded. The key insight here is that while CMDP constraints are defined abstractly, they can be learned from trajectory demonstrations. This leads to the realization that the set of feasible, safe policies forms a convex polyhedron. This geometric perspective allows us to transition from abstract cost functions to an explicit, learnable set—a polytope—within the LLM's internal representation space. This offers a novel, inference time mechanism to enforce safety without expensive model fine tuning. Untangling Word Ambiguity A major hurdle when learning these geometric boundaries is polysemanticity: the same activations in the model can correspond to multiple, distinct safety concepts (e.g., toxic"
+  },
+  {
+    "slug": "pass_private_attributes_protection_with_stochastic_data_subs",
+    "title": "PASS: Private Attributes Protection with Stochastic Data Substitution",
+    "date": "2026-12-14",
+    "type": "Paper Review",
+    "description": "The reliance on a specific, bounded threat model—the Probing Attack—is a major oversimplification in this work. While demonstrating the fragility of systems trained adversarially against known attacks is valuable, the paper does not adequately address the risk of a sophisticated…",
+    "tags": [
+      "Adversarial Attacks",
+      "Privacy"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “PASS: Private Attributes Protection with Stochastic Data Substitution” (p. 2) PASS: Stochastic Substitution for Private Attribute Protection TLDR What : Replaces adversarial training with stochastic sample substitution. Who's at risk : ML services utilizing data obfuscation modules. Key number : The paper demonstrates existing methods are vulnerable to a simple Probing Attack. The Failure of Adversarial Defenders Modern ML services rely on collecting vast datasets, which often contain sensitive user information irrelevant to the task. To mitigate privacy leakage, many state of the art methods employ obfuscation modules trained adversarially. These systems aim to prevent an adversarial classifier from correctly inferring private attributes from the obfuscated data. However, a common weakness exists across these adversarial training strategies. While the trained defender can resist the specific adversary it was jointly trained against, it remains susceptible to stronger or unseen attackers. The paper demonstrates that in the context of private attributes protection, a relatively simple and realistic attack, termed the Probing Attack, can effectively break these existing methods. The Probing Attack involves an adversary collecting tuples of (original sample, private attribute, useful attribute, obfuscated sample) and using this dataset to train a new, separate adversarial classifier. Empirical testing on the Motion Sense dataset showed that for private att"
+  },
+  {
+    "slug": "vulnerabilityaware_alignment_mitigating_uneven_forgetting_in",
+    "title": "Vulnerability-Aware Alignment: Mitigating Uneven Forgetting in Harmful Fine-Tuning",
+    "date": "2026-12-14",
+    "type": "Paper Review",
+    "description": "The current state for mitigating Harmful Fine-Tuning (HFT) involves alignment-stage methods that either learn robust representations or aim to make harmful data unlearnable. These prior methods treat every sample in the alignment data equally.",
+    "tags": [
+      "Vulnerabilities"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Vulnerability Aware Alignment: Mitigating Uneven Forgetting in Harmful Fine Tuning” (p. 2) Vulnerability Aware Alignment via Group Distributionally Robust Optimization TLDR What: VAA partitions alignment data by forgetting susceptibility. Who's at risk: LLMs undergoing Harmful Fine Tuning (HFT). Key number: Experiments across four fine tuning tasks demonstrate that VAA significantly reduces harmful scores while preserving downstream task performance, outperforming baselines. Data Grouping by Vulnerability The current state for mitigating Harmful Fine Tuning (HFT) involves alignment stage methods that either learn robust representations or aim to make harmful data unlearnable. These prior methods treat every sample in the alignment data equally. The paper reveals a critical gap: alignment data is not uniform in its susceptibility to forgetting during HFT. Some subsets of this data are demonstrably more prone to being compromised than others. To address this, the authors first characterize data vulnerability. They define data vulnerability based on how often an alignment example is \"forgotten\" during HFT, quantified by $ text{ForgotNum} i = sum {t=1}^{T} mathbb{I}(HSt i > HS^0 i)$. An example is forgotten if $ text{ForgotNum} > 0$. They simulate HFT by fine tuning a pre aligned model on Alpaca (Taori et al., 2023), augmented with 10% randomly sampled harmful data. During this process, they evaluate the model’s predictions on the original alignment dataset"
+  },
+  {
     "slug": "a_checksandbalances_framework_for_contextaware_ethical_ai_al",
     "title": "A Checks-and-Balances Framework for Context-Aware Ethical AI Alignment",
     "date": "2026-12-13",
