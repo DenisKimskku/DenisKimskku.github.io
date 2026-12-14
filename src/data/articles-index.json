@@ -1,5 +1,66 @@
 [
   {
+    "slug": "ai_security_digest__december_15_2026_privacy__vulnerabilitie",
+    "title": "AI Security Digest \u2014 December 15, 2026: Privacy & Vulnerabilities",
+    "date": "2026-12-15",
+    "type": "News Digest",
+    "description": "This digest covers covert data exfiltration via phonetic dilution in LLMs, VLM red-teaming, and formal risk control for LLM alignment.",
+    "tags": [
+      "LLM Security",
+      "Data Exfiltration",
+      "Adversarial Attacks",
+      "Vision-Language Models",
+      "Privacy",
+      "AI Risk Management"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "assessing_safety_risks_and_quantizationaware_safety_patching",
+    "title": "Assessing Safety Risks and Quantization-aware Safety Patching for Quantized Large Language Models",
+    "date": "2026-12-15",
+    "type": "Paper Review",
+    "description": "Assessing Safety Risks and Quantization-aware Safety Patching for Quantized Large Language Models",
+    "tags": [
+      "Jailbreaking"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "conformal_tail_risk_control_for_large_language_model_alignme",
+    "title": "Conformal Tail Risk Control for Large Language Model Alignment",
+    "date": "2026-12-15",
+    "type": "Paper Review",
+    "description": "Controls LLM tail risk using L-statistics for provable guarantees",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "trustvlm_thorough_redteaming_for_uncovering_safety_threats_i",
+    "title": "TRUST-VLM: Thorough Red-Teaming for Uncovering Safety Threats in Vision-Language Models",
+    "date": "2026-12-15",
+    "type": "Paper Review",
+    "description": "TRUST-VLM automates red-teaming using iterative, feedback-driven multi-modal generation",
+    "tags": [
+      "Jailbreaking",
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "everyone_can_see_few_can_read_a_zerocost_encrypted_escape_ch",
+    "title": "Everyone can See, Few can Read: A Zero-Cost Encrypted Escape Channel for Large Language Models",
+    "date": "2026-12-15",
+    "type": "Paper Review",
+    "description": "Zero-cost escape using onset deletion in Mandarin pinyin",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_14_2026_ai_agents__privacy",
     "title": "AI Security Digest — December 14, 2026: AI Agents & Privacy",
     "date": "2026-12-14",
