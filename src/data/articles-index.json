@@ -1,5 +1,66 @@
 [
   {
+    "slug": "ai_security_digest__december_16_2026_backdoors__ai_agents",
+    "title": "AI Security Digest \u2014 December 16, 2026: Backdoors & AI Agents",
+    "date": "2026-12-16",
+    "type": "News Digest",
+    "description": "This digest covers recent AI security research on backdoors, text watermarking vulnerabilities, dataset leakage measurement, and AI agent exploits.",
+    "tags": [
+      "LLM Security",
+      "Adversarial Attacks",
+      "Data Poisoning",
+      "AI Agents",
+      "Text Watermarking",
+      "Dataset Leakage"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "languageassisted_feature_transformation_for_anomaly_detectio",
+    "title": "Language-Assisted Feature Transformation for Anomaly Detection",
+    "date": "2026-12-16",
+    "type": "Paper Review",
+    "description": "Language-Assisted Feature Transformation for Anomaly Detection",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "exploiting_presentative_feature_distributions_for_parametere",
+    "title": "Exploiting Presentative Feature Distributions for Parameter-Efficient Continual Learning of Large Language Models",
+    "date": "2026-12-16",
+    "type": "Paper Review",
+    "description": "Uses feature distributions to characterize PEFT blocks for online CL",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "how_contaminated_is_your_benchmark_measuring_dataset_leakage",
+    "title": "How Contaminated Is Your Benchmark? Measuring Dataset Leakage in Large Language Models with Kernel Divergence",
+    "date": "2026-12-16",
+    "type": "Paper Review",
+    "description": "Kernel Divergence Score (KDS) measures benchmark contamination via embedding shifts",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "revealing_weaknesses_in_text_watermarking_through_selfinform",
+    "title": "Revealing Weaknesses in Text Watermarking Through Self-Information Rewrite Attacks",
+    "date": "2026-12-16",
+    "type": "Paper Review",
+    "description": "SIRA targets watermarks by exploiting high-entropy token properties",
+    "tags": [
+      "Watermarking",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_15_2026_privacy__vulnerabilitie",
     "title": "AI Security Digest \u2014 December 15, 2026: Privacy & Vulnerabilities",
     "date": "2026-12-15",
