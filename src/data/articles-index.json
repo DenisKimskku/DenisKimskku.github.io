@@ -1,5 +1,66 @@
 [
   {
+    "slug": "ai_security_digest__december_17_2026_ai_agents__watermarking",
+    "title": "AI Security Digest \u2014 December 17, 2026: AI Agents & Watermarking",
+    "date": "2026-12-17",
+    "type": "News Digest",
+    "description": "This digest covers advancements in AI agent provenance via watermarking, concept unlearning in diffusion models, and context attribution in LLMs.",
+    "tags": [
+      "AI Agents",
+      "Watermarking",
+      "LLM Security",
+      "Diffusion Models",
+      "Concept Unlearning",
+      "Context Attribution"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "calibrating_video_watchtime_predictions_with_credible_protot",
+    "title": "Calibrating Video Watch-time Predictions with Credible Prototype Alignment",
+    "date": "2026-12-17",
+    "type": "Paper Review",
+    "description": "Uses HVQ-VAE to derive discrete prototypes from continuous watch-ratio distributions",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "wmadapter_adding_watermark_control_to_latent_diffusion_model",
+    "title": "WMAdapter: Adding WaterMark Control to Latent Diffusion Models",
+    "date": "2026-12-17",
+    "type": "Paper Review",
+    "description": "WMAdapter embeds watermarks without modifying diffusion components",
+    "tags": [
+      "Watermarking"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "selfcite_selfsupervised_alignment_for_context_attribution_in",
+    "title": "SelfCite: Self-Supervised Alignment for Context Attribution in Large Language Models",
+    "date": "2026-12-17",
+    "type": "Paper Review",
+    "description": "SelfCite uses context ablation to derive citation quality rewards",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "saeuron_interpretable_concept_unlearning_in_diffusion_models",
+    "title": "SAeUron: Interpretable Concept Unlearning in Diffusion Models with Sparse Autoencoders",
+    "date": "2026-12-17",
+    "type": "Paper Review",
+    "description": "Uses Sparse Autoencoders (SAEs) to locate and ablate concept-specific features",
+    "tags": [
+      "Adversarial Attacks",
+      "Machine Unlearning"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_16_2026_backdoors__ai_agents",
     "title": "AI Security Digest \u2014 December 16, 2026: Backdoors & AI Agents",
     "date": "2026-12-16",
