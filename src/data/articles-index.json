@@ -1,5 +1,67 @@
 [
   {
+    "slug": "ai_security_digest__december_18_2026_adversarial_attacks__vu",
+    "title": "AI Security Digest \u2014 December 18, 2026: Adversarial Attacks & Vulnerabilities",
+    "date": "2026-12-18",
+    "type": "News Digest",
+    "description": "This digest covers new research on face swap privacy, LLM alignment, and a novel attack on Temporal Graph Neural Networks.",
+    "tags": [
+      "Adversarial Attacks",
+      "LLM Security",
+      "Face Swapping",
+      "Graph Neural Networks",
+      "AI Safety",
+      "Privacy Preservation"
+    ],
+    "readingTime": 4
+  },
+  {
+    "slug": "nearly_optimal_algorithms_for_contextual_dueling_bandits_fro",
+    "title": "Nearly Optimal Algorithms for Contextual Dueling Bandits from Adversarial Feedback",
+    "date": "2026-12-18",
+    "type": "Paper Review",
+    "description": "RCDB uses uncertainty-weighted Maximum Likelihood Estimation to filter noisy preferences",
+    "tags": [
+      "Adversarial Attacks",
+      "AI Agents",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "memfreezing_a_novel_adversarial_attack_on_temporal_graph_neu",
+    "title": "MemFreezing: A Novel Adversarial Attack on Temporal Graph Neural Networks under Limited Future Knowledge",
+    "date": "2026-12-18",
+    "type": "Paper Review",
+    "description": "Induces node memories into a stable 'frozen state.'",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "just_enough_shifts_mitigating_overrefusal_in_aligned_languag",
+    "title": "Just Enough Shifts: Mitigating Over-Refusal in Aligned Language Models with Targeted Representation Fine-Tuning",
+    "date": "2026-12-18",
+    "type": "Paper Review",
+    "description": "Just Enough Shifts: Mitigating Over-Refusal in Aligned Language Models with Targeted Representation Fine-Tuning",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "robust_secure_swap_responsible_face_swap_with_persons_of_int",
+    "title": "Robust Secure Swap: Responsible Face Swap With Persons of Interest Redaction and Provenance Traceability",
+    "date": "2026-12-18",
+    "type": "Paper Review",
+    "description": "Redacts Persons of Interest (POI) faces and embeds invisible watermarks",
+    "tags": [
+      "Watermarking"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_17_2026_ai_agents__watermarking",
     "title": "AI Security Digest \u2014 December 17, 2026: AI Agents & Watermarking",
     "date": "2026-12-17",
