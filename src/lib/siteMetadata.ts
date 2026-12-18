@@ -22,7 +22,7 @@ export const siteMetadata = {
   authorName: 'Minseok (Denis) Kim',
   title: 'Minseok (Denis) Kim - AI & Security Researcher',
   description:
-    'Research portfolio of Minseok (Denis) Kim, focusing on AI security, RAG systems, LLM safety, and adversarial machine learning.',
+    'Research portfolio of Minseok (Denis) Kim, focusing on AI security, RAG and agent security, LLM safety and alignment, and adversarial machine learning.',
   // Site-wide default unfurl image: the branded site card, inherited by the
   // root layout, the homepage, and any page or article without a card of its
   // own. Never point this at a page screenshot — Slack/LinkedIn render it as
