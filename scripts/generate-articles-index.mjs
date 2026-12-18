@@ -137,7 +137,13 @@ const articles = files
     };
   })
   .filter(Boolean)
-  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  // Tie-break same-date entries by slug (code-unit order, not locale): without
+  // it they keep readdirSync order, which differs between APFS (the generator
+  // Mac), ext4 (CI) and NTFS, so every writer reshuffled ~2000 lines of this
+  // file and the generator's nightly rebase hit conflicts on it.
+  .sort((a, b) =>
+    new Date(b.date).getTime() - new Date(a.date).getTime()
+    || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
 
 if (STRICT && repairedFiles.length > 0) {
   console.error(
