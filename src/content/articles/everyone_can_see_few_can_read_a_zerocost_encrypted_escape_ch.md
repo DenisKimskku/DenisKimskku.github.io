@@ -29,7 +29,7 @@ The core insight of this work is that the success of the escape channel depends 
 
 ## The Cost Reversal in Decoding
 
-This plaintext escape channel fundamentally reverses the economic model of classical hybrid encryption. Classical systems expend high computational cost on the attacker to break an asymmetric primitive to gain selective access. Here, the encoding cost is near zero, requiring only deterministic syllable lookup and onset deletion. The cost shifts entirely to the reader: computational expenditure *decreases* with the reader's capability. For a ten-syllable stimulus, the number of candidate legal segmentations can reach \$5.35 \times 10^{26}$. While word-lattice dynamic programming offers a polynomial-time upper bound, the total decoding operation count still reaches \$1.5 \times 10^{10}$.
+This plaintext escape channel fundamentally reverses the economic model of classical hybrid encryption. Classical systems expend high computational cost on the attacker to break an asymmetric primitive to gain selective access. Here, the encoding cost is near zero, requiring only deterministic syllable lookup and onset deletion. The cost shifts entirely to the reader: computational expenditure *decreases* with the reader's capability. For a ten-syllable stimulus, the number of candidate legal segmentations can reach $5.35 \times 10^{26}$. While word-lattice dynamic programming offers a polynomial-time upper bound, the total decoding operation count still reaches $1.5 \times 10^{10}$.
 
 ## Limitations
 

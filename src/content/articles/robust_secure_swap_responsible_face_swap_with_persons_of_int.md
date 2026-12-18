@@ -30,7 +30,7 @@ To ensure the security mechanisms do not destroy the core functionality, the tra
 $$L_{id} = 1 - \cos(\text{Eid}(x_s), \text{Eid}(y_{s,t}))$$
 When the source and target images belong to the same identity, $L_{rec}$ enforces perceptual similarity using L1 distance:
 $$L_{rec} = \begin{cases} \|x_t - y_{s,t}\|_1 & \text{if } \text{ID}(x_t) = \text{ID}(x_s) \\ 0 & \text{otherwise} \end{cases}$$
-Furthermore, cycle consistency loss $L_{cyc}$ is applied to \$20\%$ of nonPOI pairs: $L_{cyc} = \|x_t - G(x_t, y_{s,t})\|_1$. The total loss is then regulated by hyperparameters $\lambda_1$ through $\lambda_4$: $L = \lambda_1 L_{FS} + \lambda_2 L_{kd} + \lambda_3 L_{POI} + \lambda_4 L_{WM}$.
+Furthermore, cycle consistency loss $L_{cyc}$ is applied to $20\%$ of nonPOI pairs: $L_{cyc} = \|x_t - G(x_t, y_{s,t})\|_1$. The total loss is then regulated by hyperparameters $\lambda_1$ through $\lambda_4$: $L = \lambda_1 L_{FS} + \lambda_2 L_{kd} + \lambda_3 L_{POI} + \lambda_4 L_{WM}$.
 
 ## Limitations
 The current evaluation primarily focuses on GAN-based face swap models and does not detail robustness against specific model-level attacks beyond general demonstration. The effectiveness relies on the developer correctly programming a unique, fixed watermark $w$ into the model instance after the detachable encoder is removed. This assumes the deployment environment does not allow tampering with the ID Passport layer's fixed kernel weights.

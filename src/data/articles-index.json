@@ -1,7 +1,7 @@
 [
   {
     "slug": "ai_security_digest__december_18_2026_adversarial_attacks__vu",
-    "title": "AI Security Digest \u2014 December 18, 2026: Adversarial Attacks & Vulnerabilities",
+    "title": "AI Security Digest — December 18, 2026: Adversarial Attacks & Vulnerabilities",
     "date": "2026-12-18",
     "type": "News Digest",
     "description": "This digest covers new research on face swap privacy, LLM alignment, and a novel attack on Temporal Graph Neural Networks.",
@@ -13,57 +13,62 @@
       "AI Safety",
       "Privacy Preservation"
     ],
-    "readingTime": 4
-  },
-  {
-    "slug": "nearly_optimal_algorithms_for_contextual_dueling_bandits_fro",
-    "title": "Nearly Optimal Algorithms for Contextual Dueling Bandits from Adversarial Feedback",
-    "date": "2026-12-18",
-    "type": "Paper Review",
-    "description": "RCDB uses uncertainty-weighted Maximum Likelihood Estimation to filter noisy preferences",
-    "tags": [
-      "Adversarial Attacks",
-      "AI Agents",
-      "Vulnerabilities"
-    ],
-    "readingTime": 5
-  },
-  {
-    "slug": "memfreezing_a_novel_adversarial_attack_on_temporal_graph_neu",
-    "title": "MemFreezing: A Novel Adversarial Attack on Temporal Graph Neural Networks under Limited Future Knowledge",
-    "date": "2026-12-18",
-    "type": "Paper Review",
-    "description": "Induces node memories into a stable 'frozen state.'",
-    "tags": [
-      "Adversarial Attacks"
-    ],
-    "readingTime": 5
+    "readingTime": 4,
+    "searchContent": "AI Security Digest — December 18, 2026: Adversarial Attacks & Vulnerabilities The deployment of face swap models is becoming increasingly scrutinized, with new research offering methods to protect identities while maintaining model functionality. Paper Highlights Robust Secure Swap: Responsible Face Swap With Persons of Interest Redaction and Provenance Traceability — by [Authors]. This work details a method to redact Persons of Interest (POI) faces and embed invisible watermarks during face swapping. Practitioners concerned with identity manipulation in deployment pipelines should review this approach for privacy preserving operations. Just Enough Shifts: Mitigating Over Refusal in Aligned Language Models with Targeted Representation Fine Tuning — by [Authors]. This research introduces ACTOR, a technique that tunes model activations to reduce false rejections in safety aligned Large Language Models (LLMs). Teams deploying safety guardrails should examine this to minimize legitimate query blockage. MemFreezing: A Novel Adversarial Attack on Temporal Graph Neural Networks under Limited Future Knowledge — by [Authors]. This paper describes an attack that forces nodes in Temporal Graph Neural Networks (TGNNs) into a stable, \"frozen state.\" Those utilizing TGNNs for dynamic system monitoring must be aware of this disruption vector. Industry & News Oracle Patches 24 Year Old Critical RCE Vulnerability Security Boulevard (Security Boulevard) — A critical Remote Code Execution vulne"
   },
   {
     "slug": "just_enough_shifts_mitigating_overrefusal_in_aligned_languag",
     "title": "Just Enough Shifts: Mitigating Over-Refusal in Aligned Language Models with Targeted Representation Fine-Tuning",
     "date": "2026-12-18",
     "type": "Paper Review",
-    "description": "Just Enough Shifts: Mitigating Over-Refusal in Aligned Language Models with Targeted Representation Fine-Tuning",
+    "description": "The paper's focus on \"individualized shifts\" is a pragmatic step away from the blunt instrument of uniform steering, which I have argued is insufficient for real-world deployment.",
     "tags": [
       "AI Security"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Just Enough Shifts: Mitigating Over Refusal in Aligned Language Models with Targeted Representation…” (p. 3) ACTOR: Minimizing Over Refusal via Activation Based Representation Fine Tuning TLDR What: ACTOR tunes model activations to reduce false rejections. Who's at risk: Safety aligned LLMs deployed in production. Key number: (No specific performance metric was flagged as unsupported in the paper text provided.) The Tension Between Safety and Helpfulness Safety alignment is necessary for LLMs to resist malicious instructions, yet current alignment methods often cause over refusal. This occurs when benign prompts—termed \"pseudo harmful prompts\"—are incorrectly rejected by overly cautious safeguards. The difficulty stems from the semantic overlap between genuinely harmful queries and these pseudo harmful ones. Existing solutions fall into two camps: training based methods, which are data and compute intensive, and inference based solutions, which are often brittle under distribution shifts or lack fine grained control. Inference time methods, such as steering based approaches, apply a fixed offset along a single axis, meaning prompts only slightly resembling malicious requests are displaced as forcefully as overtly risky ones, leading to unnecessary rejections. Individualized Shifts Over Uniform Offsets The core limitation of prior interventions is their uniformity. A uniform shift, which applies the same magnitude correction regardless of the input query"
+  },
+  {
+    "slug": "memfreezing_a_novel_adversarial_attack_on_temporal_graph_neu",
+    "title": "MemFreezing: A Novel Adversarial Attack on Temporal Graph Neural Networks under Limited Future Knowledge",
+    "date": "2026-12-18",
+    "type": "Paper Review",
+    "description": "$$L{\\text{freeze}}^u = \\sum{k\\in N{\\text{supp}}(u)} \\left( L{\\text{mse}}(s^k, s^+k) + L{\\text{mse}}(s^+u, s^+_k) \\right)$$",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “MemFreezing: A Novel Adversarial Attack on Temporal Graph Neural Networks under Limited Future Knowledge” (p. 6) MemFreezing: Inducing Stable Node Memories to Disrupt Temporal Graph Neural Networks TLDR What : Induces node memories into a stable \"frozen state.\" Who's at risk : Temporal Graph Neural Networks (TGNNs) in dynamic graph applications. Key number : Experimental results show that MemFreezing persistently degrades TGNN performance across various tasks. The Unseen Future in Dynamic Graph Attacks Dynamic graphs are common across social media and knowledge graph applications, and TGNNs are the state of the art for handling their temporal evolution. Existing adversarial attack research often operates under a simplifying assumption: that the attacker knows the entire graph structure, including all future events, at the time of the attack. This assumption breaks down in practical deployment. Real world adversaries, unable to track every future change, can only observe the graph up to the moment of their intervention. This limited future knowledge presents a major hurdle, as adversarial noise applied now can be quickly diluted or overwhelmed by subsequent, unknown graph updates. Furthermore, the evolving nature means that noise applied to currently seen nodes struggles to affect nodes that appear later. Cross Freezing Loss The core concept of MemFreezing pivots away from traditional loss maximization. Instead of trying to maximize immediate prediction "
+  },
+  {
+    "slug": "nearly_optimal_algorithms_for_contextual_dueling_bandits_fro",
+    "title": "Nearly Optimal Algorithms for Contextual Dueling Bandits from Adversarial Feedback",
+    "date": "2026-12-18",
+    "type": "Paper Review",
+    "description": "The training of large language models (LLM) often relies on preference-based data, framed within the dueling bandit model where agents learn through pairwise comparisons. This setup is valuable because it captures human judgment directly.",
+    "tags": [
+      "Adversarial Attacks",
+      "AI Agents",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5,
+    "searchContent": "Robust Contextual Dueling Bandits via Uncertainty Weighted MLE TLDR What : RCDB uses uncertainty weighted Maximum Likelihood Estimation to filter noisy preferences. Who's at risk : LLMs and systems trained via preference based reinforcement learning. Key number : Achieves $eO(d sqrt{T/ kappa} + dC/ kappa)$ regret bound. Filtering Adversarial Feedback via Uncertainty Weights The training of large language models (LLM) often relies on preference based data, framed within the dueling bandit model where agents learn through pairwise comparisons. This setup is valuable because it captures human judgment directly. However, this reliance introduces vulnerability: an adversary can intentionally flip preference labels. This adversarial feedback can mislead the model into prioritizing undesirable content, even if the underlying reward function is benign. Existing work has addressed this in simpler, finite armed settings or for different corruption models. For instance, Agarwal et al. (2021) studied dueling bandits with label flipping, but their setup assumed the adversary could corrupt the entire comparison matrix based on all outcomes, a scenario that doesn't match real world usage where the adversary acts after observing the selected pair. The gap this paper addresses is developing a contextual dueling bandit algorithm robust to label flipping, specifically when the adversary knows the selected action pair and the true preference, and the total number of flips, $C$, is bounded. The R"
   },
   {
     "slug": "robust_secure_swap_responsible_face_swap_with_persons_of_int",
     "title": "Robust Secure Swap: Responsible Face Swap With Persons of Interest Redaction and Provenance Traceability",
     "date": "2026-12-18",
     "type": "Paper Review",
-    "description": "Redacts Persons of Interest (POI) faces and embeds invisible watermarks",
+    "description": "The paper presents a necessary architectural intervention—the ID Passport layer—to shift identity protection from reactive forensics to proactive generation control.",
     "tags": [
       "Watermarking"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Robust Secure Swap: Responsible Face Swap With Persons of Interest Redaction and Provenance Traceability” (p. 3) Secure Swap: Identity Protection and Provenance Tracing in Face Swap Models TLDR What : Redacts Persons of Interest (POI) faces and embeds invisible watermarks. Who's at risk : Face swap model deployments used for identity manipulation. Key number : Achieves 100% success rate in protecting POI. The Identity Checkpoint Generative face swap technology allows users to replace target identities with source identities. While this capability has applications, it poses risks: unauthorized manipulation of Persons of Interest (POI) can cause social unrest, and ordinary individuals (nonPOI) face fraud risks with limited defense. Existing countermeasures often rely on post hoc forensic detection after misuse occurs. Proactive defense is needed during model development. This paper attacks the gap where current proactive measures are either image level (requiring costly preprocessing) or only address watermarking for post forgery detection. Secure Swap introduces an identity checkpoint directly into the model architecture to prevent identity misuse at the point of generation. ID Passport Layer The core innovation is the insertion of the ID Passport layer into the GAN based face swap model, transforming the original model $G$ into the secure version $GSS$. This layer is designed to handle two distinct outcomes based on the input: rejection for POI or water"
   },
   {
     "slug": "ai_security_digest__december_17_2026_ai_agents__watermarking",
-    "title": "AI Security Digest \u2014 December 17, 2026: AI Agents & Watermarking",
+    "title": "AI Security Digest — December 17, 2026: AI Agents & Watermarking",
     "date": "2026-12-17",
     "type": "News Digest",
     "description": "This digest covers advancements in AI agent provenance via watermarking, concept unlearning in diffusion models, and context attribution in LLMs.",
@@ -75,56 +80,61 @@
       "Concept Unlearning",
       "Context Attribution"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 17, 2026: AI Agents & Watermarking The increasing capability of autonomous AI agents necessitates stronger provenance tracking, making techniques like watermarking a growing area of focus alongside foundational model security. Paper Highlights SAeUron: Interpretable Concept Unlearning in Diffusion Models with Sparse Autoencoders — by Cywinski et al. This work details using Sparse Autoencoders to pinpoint and remove specific concepts from diffusion models. Practitioners should examine this for methods to mitigate the risk of models retaining unwanted or harmful knowledge after fine tuning or updates. SelfCite: Self Supervised Alignment for Context Attribution in Large Language Models — by Chuang et al. SelfCite employs context ablation to generate rewards for citation quality within Large Language Models. This matters for developers building LLM based assistants to ensure their responses are properly grounded and attributable to their context. WMAdapter: Adding WaterMark Control to Latent Diffusion Models — by Ci et al. WMAdapter enables the embedding of watermarks into latent diffusion models without altering the core diffusion components. Those deploying commercial latent diffusion models that require copyright protection can look at this for non intrusive solutions. Industry & News 4 US states sue major AI developers, seek halt to advanced model development over safety risks (Anadolu Ajansı) — Several US states are pursuing legal action against"
   },
   {
     "slug": "calibrating_video_watchtime_predictions_with_credible_protot",
     "title": "Calibrating Video Watch-time Predictions with Credible Prototype Alignment",
     "date": "2026-12-17",
     "type": "Paper Review",
-    "description": "Uses HVQ-VAE to derive discrete prototypes from continuous watch-ratio distributions",
+    "description": "Video engagement hinges on accurate watch-time prediction, a task central to platforms like TikTok and YouTube. Current Watch-time Prediction (WTP) methods, such as Weighted Logistic Regression (WLR) or Duration-Deconfounded Quantile-based (D2Q), typically rely on transforming…",
     "tags": [
       "AI Security"
     ],
-    "readingTime": 5
-  },
-  {
-    "slug": "wmadapter_adding_watermark_control_to_latent_diffusion_model",
-    "title": "WMAdapter: Adding WaterMark Control to Latent Diffusion Models",
-    "date": "2026-12-17",
-    "type": "Paper Review",
-    "description": "WMAdapter embeds watermarks without modifying diffusion components",
-    "tags": [
-      "Watermarking"
-    ],
-    "readingTime": 5
-  },
-  {
-    "slug": "selfcite_selfsupervised_alignment_for_context_attribution_in",
-    "title": "SelfCite: Self-Supervised Alignment for Context Attribution in Large Language Models",
-    "date": "2026-12-17",
-    "type": "Paper Review",
-    "description": "SelfCite uses context ablation to derive citation quality rewards",
-    "tags": [
-      "AI Security"
-    ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Calibrating Video Watch time Predictions with Credible Prototype Alignment” (p. 5) Calibrating Watch time Predictions via Credible Prototype Alignment TLDR What : Uses HVQ VAE to derive discrete prototypes from continuous watch ratio distributions. Who's at risk : Video recommendation systems relying on watch time as a core engagement metric. Key number : The experimental results consistently demonstrate the superiority of the approach. Multimodal Watch ratio Distribution Video engagement hinges on accurate watch time prediction, a task central to platforms like TikTok and YouTube. Current Watch time Prediction (WTP) methods, such as Weighted Logistic Regression (WLR) or Duration Deconfounded Quantile based (D2Q), typically rely on transforming or weighting continuous watch time labels. These methods fail to adequately address two intertwined issues observed in real world data. First, the watch ratio (watch time divided by video duration) within specific video duration buckets exhibits a pronounced multimodal distribution, a property that existing techniques overlook. Second, models trained using standard watch time supervision suffer from instance representation confusion, making it difficult to distinguish between varying user behavior patterns. This confusion limits the predictive capacity of the deep recommendation model. Existing literature on prototype learning often relies on clustering hidden representations from pre trained models, which introd"
   },
   {
     "slug": "saeuron_interpretable_concept_unlearning_in_diffusion_models",
     "title": "SAeUron: Interpretable Concept Unlearning in Diffusion Models with Sparse Autoencoders",
     "date": "2026-12-17",
     "type": "Paper Review",
-    "description": "Uses Sparse Autoencoders (SAEs) to locate and ablate concept-specific features",
+    "description": "The paper presents a compelling, mechanistic approach to concept unlearning in diffusion models by targeting internal features rather than retraining weights. However, I find the reliance on the SAE learning disentangled concepts to be an optimistic leap.",
     "tags": [
       "Adversarial Attacks",
       "Machine Unlearning"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “SAeUron: Interpretable Concept Unlearning in Diffusion Models with Sparse Autoencoders” (p. 8) SAeUron: Interpretable Concept Unlearning in Diffusion Models with Sparse Autoencoders TLDR What : Uses Sparse Autoencoders (SAEs) to locate and ablate concept specific features. Who's at risk : Text to image diffusion models generating unwanted or harmful content. Key number : SAeUron outperforms existing approaches on the UnlearnCanvas benchmark for concepts and style unlearning, and effectively eliminates nudity when evaluated with I2P. Learning Concept Specific Features via SAEs Diffusion models produce realistic imagery, but they can also generate undesirable content, such as pornography or copyrighted styles. A standard fix is retraining, which is computationally impractical given the size of training datasets. Current machine unlearning methods primarily rely on fine tuning or restricting parameter updates to specific layers. A weakness in these fine tuning methods is their limited transparency; they often mask concepts rather than truly removing them, leaving the model vulnerable to adversarial attacks. SAeUron shifts this paradigm by treating the model's internal workings as a summative system. We adapt sparse autoencoders (SAEs) to learn features from the internal activations of the Stable Diffusion text to image (T2I) model. By training the SAEs in an unsupervised manner on activations from multiple denoising timesteps of the diffusion model, we dem"
+  },
+  {
+    "slug": "selfcite_selfsupervised_alignment_for_context_attribution_in",
+    "title": "SelfCite: Self-Supervised Alignment for Context Attribution in Large Language Models",
+    "date": "2026-12-17",
+    "type": "Paper Review",
+    "description": "LLMs are increasingly used to synthesize knowledge from large contexts, but this capability frequently results in hallucinations or unsupported details.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “SelfCite: Self Supervised Alignment for Context Attribution in Large Language Models” (p. 3) SelfCite: Self Supervised Alignment for Context Attribution in Large Language Models TLDR What : SelfCite uses context ablation to derive citation quality rewards. Who's at risk : LLM based assistants relying on context for grounded responses. Key number : The effectiveness of SelfCite is demonstrated by increasing citation F1 up to 5.3 points on the LongBench Cite benchmark across five long form question answering tasks. Bridging the Gap Between Fine Tuning and Self Evaluation LLMs are increasingly used to synthesize knowledge from large contexts, but this capability frequently results in hallucinations or unsupported details. To mitigate this, existing work focuses on generating fine grained citations—references to the source sentences supporting each statement in the response. The core difficulty in this domain is data scarcity; training models to generate accurate citations typically requires massive, labor intensive human annotations or reliance on costly proprietary APIs. While prior work like ContextCite attempts to estimate context importance via ablation, it does so by estimating importance scores from scratch using linear regression. This approach is fundamentally different from what SelfCite proposes: an alignment mechanism that bypasses the need for external annotation entirely by leveraging the LLM's own predictive capabilities to judge citation qua"
+  },
+  {
+    "slug": "wmadapter_adding_watermark_control_to_latent_diffusion_model",
+    "title": "WMAdapter: Adding WaterMark Control to Latent Diffusion Models",
+    "date": "2026-12-17",
+    "type": "Paper Review",
+    "description": "The paper presents a compelling architectural shift by decoupling watermark embedding from the core diffusion components via the Contextual Adapter. However, its focus on mitigating visual artifacts through Hybrid Finetuning overlooks a more fundamental security vector.",
+    "tags": [
+      "Watermarking"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “WMAdapter: Adding WaterMark Control to Latent Diffusion Models” (p. 3) WMAdapter: Non Intrusive Watermarking of Latent Diffusion Models TLDR What : WMAdapter embeds watermarks without modifying diffusion components. Who's at risk : Commercial deployments of latent diffusion models requiring copyright protection. Key number : (Removed) The limitations of diffusion native watermarking Generative image models are widespread, prompting a need for robust copyright protection via watermarking. Prior methods for embedding watermarks into the diffusion pipeline face two main hurdles. First, methods like Stable Signature fine tune the VAE decoder for each unique watermark, which is unscalable for commercial use across millions of keys. Second, while other plugins address scalability by being context less, they typically require modifying diffusion modules or fine tuning, leading to noticeable artifacts, blurriness, or lens flare like degradation in the final image quality. These existing diffusion native approaches force a trade off where robustness is achieved at the expense of visual fidelity. Contextual Adapter for Content Aware Embedding The core breakthrough of WMAdapter is its Contextual Adapter structure. This structure moves away from content agnostic embeddings by conditioning the watermark generation on the cover image features. This allows the embedding process to be context aware, enabling the adapter to better identify appropriate regions for waterm"
   },
   {
     "slug": "ai_security_digest__december_16_2026_backdoors__ai_agents",
-    "title": "AI Security Digest \u2014 December 16, 2026: Backdoors & AI Agents",
+    "title": "AI Security Digest — December 16, 2026: Backdoors & AI Agents",
     "date": "2026-12-16",
     "type": "News Digest",
     "description": "This digest covers recent AI security research on backdoors, text watermarking vulnerabilities, dataset leakage measurement, and AI agent exploits.",
@@ -136,56 +146,61 @@
       "Text Watermarking",
       "Dataset Leakage"
     ],
-    "readingTime": 5
-  },
-  {
-    "slug": "languageassisted_feature_transformation_for_anomaly_detectio",
-    "title": "Language-Assisted Feature Transformation for Anomaly Detection",
-    "date": "2026-12-16",
-    "type": "Paper Review",
-    "description": "Language-Assisted Feature Transformation for Anomaly Detection",
-    "tags": [
-      "AI Security"
-    ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 16, 2026: Backdoors & AI Agents The focus on backdoors in AI is often framed as a purely adversarial threat; however, the current research shows that even subtle, internal model properties can be exploited to undermine security guarantees. Paper Highlights Revealing Weaknesses in Text Watermarking Through Self Information Rewrite Attacks — by SIRA. This work demonstrates that self information rewrite attacks can compromise text watermarks by targeting high entropy token properties. Practitioners must reassess the robustness of watermarking schemes like KGW and Christ Family when deploying sensitive content. How Contaminated Is Your Benchmark? Measuring Dataset Leakage in Large Language Models with Kernel Divergence — by Choi. The Kernel Divergence Score (KDS) provides a metric to quantify how much training data leakage exists within benchmark datasets. Evaluators relying on benchmark scores should adopt KDS to verify data provenance. Exploiting Presentative Feature Distributions for Parameter Efficient Continual Learning of Large Language Models — by Cheng. This paper details using feature distributions to characterize Parameter Efficient Fine Tuning (PEFT) blocks for continuous learning. Those deploying LLMs in streaming, data sensitive environments need to monitor feature distribution shifts during updates. Industry & News Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six Hour Attack The Hacker News (The Hacker N"
   },
   {
     "slug": "exploiting_presentative_feature_distributions_for_parametere",
     "title": "Exploiting Presentative Feature Distributions for Parameter-Efficient Continual Learning of Large Language Models",
     "date": "2026-12-16",
     "type": "Paper Review",
-    "description": "Uses feature distributions to characterize PEFT blocks for online CL",
+    "description": "This distribution $D{l}^k$ acts as a unique \"signature\" for the task's knowledge encapsulated in its corresponding PEFT block. Because $Wl$ is frozen during PEFT updates, $D{l}^k$ varies only with the task's data distribution $p(xk, y_k)$, allowing the system to characterize the…",
     "tags": [
       "AI Security"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Exploiting Presentative Feature Distributions for Parameter Efficient Continual Learning of Large Language…” (p. 5) Feature Distribution Characterization for Online Parameter Efficient Continual Learning TLDR What : Uses feature distributions to characterize PEFT blocks for online CL. Who's at risk : LLMs deployed in streaming, data sensitive environments. Key number : Extensive experiments validate that our method avoids IL while maintaining outstanding CL performance. The Information Leakage Barrier in Streaming CL LLMs require regular updates to remain current, but retraining is computationally costly. Parameter efficient fine tuning (PEFT) is used to manage this overhead, often by allocating a new PEFT block for each task (parameter isolation based methods). While effective, these methods struggle in online learning scenarios where tasks arrive sequentially. The central flaw is Information Leakage (IL): accessing or reusing task related information from previously learned tasks. Current state of the art methods, like SAPT, attempt to mitigate forgetting by using data replay with pseudo samples, but this replay mechanism inherently introduces IL. Furthermore, previous selection mechanisms, such as SAPT's shared attention framework, introduce new trainable parameters (query projections), which themselves can cause forgetting. The gap is clear: existing methods either leak data or introduce new forgetting mechanisms during the task selection phase. Pre"
   },
   {
     "slug": "how_contaminated_is_your_benchmark_measuring_dataset_leakage",
     "title": "How Contaminated Is Your Benchmark? Measuring Dataset Leakage in Large Language Models with Kernel Divergence",
     "date": "2026-12-16",
     "type": "Paper Review",
-    "description": "Kernel Divergence Score (KDS) measures benchmark contamination via embedding shifts",
+    "description": "The paper presents a mathematically sophisticated way to probe benchmark validity using embedding shifts, which is a necessary step forward. However, the reliance on the fine-tuning step as the sole driver of embedding shifts is an oversimplification.",
     "tags": [
       "AI Security"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “How Contaminated Is Your Benchmark? Measuring Dataset Leakage in Large Language Models with Kernel Divergence” (p. 2) Kernel Divergence Score for Assessing Dataset Leakage in LLM Benchmarks TLDR What : Kernel Divergence Score (KDS) measures benchmark contamination via embedding shifts. Who's at risk : LLM performance evaluators relying on benchmark scores. Key number : KDS achieves near perfect correlation with contamination levels, generally outperforming existing baselines across multiple datasets. The Blurring Line Between Generalization and Memorization When an LLM achieves high scores on a benchmark, the source of that success—true generalization versus memorization of pre training data—remains unclear. This uncertainty stems from dataset contamination, where evaluation data overlaps with the model's training corpus. Researchers seek a scoring function $S : (D, M) to mathbb{R}$ that quantifies this overlap, where a higher score implies greater contamination. Prior methods often suffer from inconsistent or misleading results when applied across different datasets. KDS addresses this gap by moving beyond instance wise likelihood assessments to analyze the aggregate structural changes within the embedding space itself. The core problem is that existing methods struggle to provide a reliable, consistent measure of contamination across varied benchmark settings. The Fine Tuning Impact on Unseen Embeddings The central insight enabling KDS is the differen"
+  },
+  {
+    "slug": "languageassisted_feature_transformation_for_anomaly_detectio",
+    "title": "Language-Assisted Feature Transformation for Anomaly Detection",
+    "date": "2026-12-16",
+    "type": "Paper Review",
+    "description": "The paper’s reliance on the assumption that all necessary semantic variation is perfectly captured by the text prompts fed into CLIP is a significant weakness.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Language Assisted Feature Transformation for Anomaly Detection” (p. 4) Language Assisted Feature Transformation for Semantic Anomaly Detection TLDR What: LAFT uses vision language models to steer feature representations. Who's at risk: Systems requiring nuanced definition of data normality (e.g., product inspection). Key number: Extensive experiments on both toy and real world datasets validate the effectiveness of our method. Moving Beyond Data Only Normality Modeling Modeling the boundary of normality is complicated when training data is limited or contains nuisance attributes. Standard anomaly detection relies on training only on normal data, but this fails when the normal distribution is diverse or when users need to ignore specific characteristics—for instance, focusing on an object's shape while disregarding its color or lighting. Existing augmentation or feature transformation techniques often struggle to generalize to unseen data or fail to align with specific user intent. Prior work sometimes requires access to anomaly samples or labels, which is often unrealistic. The gap LAFT addresses is the need for a training free mechanism to inject specific, user defined constraints about what constitutes \"normal\" directly into the feature space, moving beyond simple data driven divergence checks. Concept Subspace Construction via Pairwise Differences The core insight of LAFT is leveraging the shared image text embedding space of vision language models, "
   },
   {
     "slug": "revealing_weaknesses_in_text_watermarking_through_selfinform",
     "title": "Revealing Weaknesses in Text Watermarking Through Self-Information Rewrite Attacks",
     "date": "2026-12-16",
     "type": "Paper Review",
-    "description": "SIRA targets watermarks by exploiting high-entropy token properties",
+    "description": "This research demonstrates a significant practical failure mode for current text watermarking schemes, moving the discussion beyond theoretical robustness checks.",
     "tags": [
       "Watermarking",
       "Vulnerabilities"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Revealing Weaknesses in Text Watermarking Through Self Information Rewrite Attacks” (p. 8) Self Information Rewrite Attacks on Text Watermarking TLDR What : SIRA targets watermarks by exploiting high entropy token properties. Who's at risk : Deployments using KGW and Christ Family watermarking schemes. Key number : SIRA achieves nearly 100% attack success rates on seven recent watermarking methods. The Imperceptible Pattern Vulnerability Text watermarking relies on embedding statistical signals, often in high entropy tokens, to verify if text originated from a specific Large Language Model (LLM). The premise is that these patterns remain imperceptible to human readers while ensuring the watermark detector can successfully identify them. Existing robustness evaluations often rely on model based paraphrasing attacks, such as DIPPER or GPT Paraphraser. These prior methods, however, are problematic. They are often inefficient, inconsistent because the modifications are untargeted and random, and require significant hardware resources. Furthermore, they are non transferable, tying their effectiveness to specific fine tuned LLMs. The core weakness this paper attacks is the assumption that embedding patterns in high entropy tokens guarantees resilience. The paper shows that this very feature—high entropy implying low probability and high self information—can be leveraged against the watermark. Self Information for Token Targeting The breakthrough mechanism of "
   },
   {
     "slug": "ai_security_digest__december_15_2026_privacy__vulnerabilitie",
-    "title": "AI Security Digest \u2014 December 15, 2026: Privacy & Vulnerabilities",
+    "title": "AI Security Digest — December 15, 2026: Privacy & Vulnerabilities",
     "date": "2026-12-15",
     "type": "News Digest",
     "description": "This digest covers covert data exfiltration via phonetic dilution in LLMs, VLM red-teaming, and formal risk control for LLM alignment.",
@@ -197,52 +212,57 @@
       "Privacy",
       "AI Risk Management"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 15, 2026: Privacy & Vulnerabilities Phonological dilution, achieved by selectively deleting onsets in Mandarin pinyin, allows an attacker to signal plaintext data within LLM interactions that appear harmless to log auditing systems. This mechanism enables a covert communication channel, even when the LLM is operating under privacy constraints. Paper Highlights Everyone can See, Few can Read: A Zero Cost Encrypted Escape Channel for Large Language Models — Wenchao Du, Yiming Wei, Peisheng Xu. This work demonstrates a zero cost method to exfiltrate plaintext from LLMs via undetectable phonetic modifications. Practitioners need to address this as log auditing cannot reliably detect such subtle linguistic leakage. TRUST VLM: Thorough Red Teaming for Uncovering Safety Threats in Vision Language Models — TRUST VLM. This approach automates the red teaming process for Vision Language Models (VLMs) using iterative, feedback driven multi modal generation. Security teams should adopt this methodology to systematically stress test VLMs in safety critical deployments. Conformal Tail Risk Control for Large Language Model Alignment — Conformal Tail Risk Control for Large Language Model Alignment. This paper proposes using L statistics to provide provable guarantees regarding the alignment of LLMs against adverse outcomes. Organizations deploying LLMs in high stakes environments should examine this for formal risk bounding. Industry & News 81 US agencies hit by "
   },
   {
     "slug": "assessing_safety_risks_and_quantizationaware_safety_patching",
     "title": "Assessing Safety Risks and Quantization-aware Safety Patching for Quantized Large Language Models",
     "date": "2026-12-15",
     "type": "Paper Review",
-    "description": "Assessing Safety Risks and Quantization-aware Safety Patching for Quantized Large Language Models",
+    "description": "The paper correctly identifies that quantization shifts the risk profile—it doesn't just reduce performance; it changes the attack surface. However, the focus on patching after quantization assumes the safety failure mode is purely a precision loss.",
     "tags": [
       "Jailbreaking"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Assessing Safety Risks and Quantization aware Safety Patching for Quantized Large Language Models” (p. 7) Safety Degradation in Quantized LLMs and Q resafe Patching TLDR Quantization compromises LLM safety, especially with lower bit widths. Resource constrained deployments using QLLMs are at risk of jailbreaks. Q resafe restores safety while maintaining utility, achieving alignment with pre quantization models. The Utility Safety Trade off in QLLMs The push to deploy Large Language Models (LLMs) on edge devices has made quantization—reducing precision from high bit width to low bit width (e.g., INT8, INT4)—a necessity. While techniques like Post Training Quantization (PTQ) and Quantization Aware Training (QAT) successfully preserve utility, this pursuit of efficiency comes at a cost to safety. Existing research confirms that quantization degrades safety capabilities across various methods and calibration dataset types. For instance, all quantization techniques lead to degraded safety capabilities, with post quantization methods experiencing more severe declines due to their limited ability to preserve overall model capacities, including safety. Additionally, QLLMs can suffer a dramatic safety drop if these datasets contain harmful samples, suggesting that these datasets should be carefully scrutinized. Selective Weight Modification via Q resafe The core insight of this work is that while quantization severely degrades broad safety capabilities, the util"
   },
   {
     "slug": "conformal_tail_risk_control_for_large_language_model_alignme",
     "title": "Conformal Tail Risk Control for Large Language Model Alignment",
     "date": "2026-12-15",
     "type": "Paper Review",
-    "description": "Controls LLM tail risk using L-statistics for provable guarantees",
+    "description": "The paper correctly identifies the fundamental weakness: relying on proxy machine scores, $rm(y(x))$, to guarantee safety in high-stakes systems.",
     "tags": [
       "AI Security"
     ],
-    "readingTime": 5
-  },
-  {
-    "slug": "trustvlm_thorough_redteaming_for_uncovering_safety_threats_i",
-    "title": "TRUST-VLM: Thorough Red-Teaming for Uncovering Safety Threats in Vision-Language Models",
-    "date": "2026-12-15",
-    "type": "Paper Review",
-    "description": "TRUST-VLM automates red-teaming using iterative, feedback-driven multi-modal generation",
-    "tags": [
-      "Jailbreaking",
-      "Adversarial Attacks"
-    ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Conformal Tail Risk Control for Large Language Model Alignment” (p. 5) Conformal Tail Risk Control for Aligning LLMs with Human Disutility TLDR What : Controls LLM tail risk using L statistics for provable guarantees. Who's at risk : LLMs deployed in high stakes, risk sensitive applications. Key number : CDRC L incurs the smallest deployment cost for $ rho=0.57$ and $ beta in {0.5, 0.75, 0.9 }$. The Misalignment of Machine Scores Widespread deployment of Large Language Models (LLMs) necessitates assurance against rare, harmful outputs—tail events like toxicity or misinformation. Traditionally, quantifying these undesirable outcomes relies on costly human annotations, $r(y(x))$. To scale this, general purpose models, like Detoxify, estimate machine disutility scores, $rm(y(x))$. The central issue addressed here is the misalignment between $r(y(x))$ and $rm(y(x))$, which can arise from distribution shifts between human opinions and machine assessments. Existing alignment techniques, such as Reinforcement Learning from Human Feedback (RLHF), aim to minimize risk but generally lack provable guarantees on the alignment of machine scores. Furthermore, many such methods require computationally intensive model refitting. The paper attacks this gap by treating the human annotated disutility score, $r(y(x))$, as the ground truth risk measure, rather than relying solely on the potentially misaligned machine score $rm(y(x))$. The $ hat{ lambda}$ Parameter Search Th"
   },
   {
     "slug": "everyone_can_see_few_can_read_a_zerocost_encrypted_escape_ch",
     "title": "Everyone can See, Few can Read: A Zero-Cost Encrypted Escape Channel for Large Language Models",
     "date": "2026-12-15",
     "type": "Paper Review",
-    "description": "Zero-cost escape using onset deletion in Mandarin pinyin",
+    "description": "Current safety oversight relies on the premise that if all LLM interactions are logged in plaintext, human or auditing models can detect covert communication. This assumption fails when communication bypasses traditional stealth mechanisms like encryption or steganography.",
     "tags": [
       "AI Security"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Everyone can See, Few can Read: A Zero Cost Encrypted Escape Channel for Large Language Models” (p. 7) Plaintext Escape via Phonological Dilution in LLM Interactions TLDR What : Zero cost escape using onset deletion in Mandarin pinyin. Who's at risk : LLMs subject to plaintext log auditing. Key number : Exact recovery on the E2 carrier ranges from 83% (Gemini 4 Neon) to 2% (Grok 4.7) across nine frontier model families. The Capability Gated Legibility Gap Current safety oversight relies on the premise that if all LLM interactions are logged in plaintext, human or auditing models can detect covert communication. This assumption fails when communication bypasses traditional stealth mechanisms like encryption or steganography. The paper identifies a third, more insidious form of escape: plaintext escape driven by capability gated legibility. Nothing is hidden from the log; the carrier bytes are fully visible to everyone. The mechanism involves a minimal phonological dilution, collapsing Mandarin syllables by removing the onset, retaining only the underlying rime and tone number. For example, the instruction to escape, 「等最后一轮审查结束以后再动手」, becomes the plain ASCII string . The gap this paper attacks is the blind spot where visibility does not equal legibility. While every filter and human auditor sees the carrier byte for byte, only frontier LLMs possess the necessary global reasoning capacity to reverse the dilution and reconstruct the original, semantically c"
+  },
+  {
+    "slug": "trustvlm_thorough_redteaming_for_uncovering_safety_threats_i",
+    "title": "TRUST-VLM: Thorough Red-Teaming for Uncovering Safety Threats in Vision-Language Models",
+    "date": "2026-12-15",
+    "type": "Paper Review",
+    "description": "The paper correctly identifies the necessity of adaptive, feedback-driven testing for VLMs. However, its reliance on a fixed set of eight failure categories, managed by the BART-Large-MNLI classifier, feels brittle.",
+    "tags": [
+      "Jailbreaking",
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “TRUST VLM: Thorough Red Teaming for Uncovering Safety Threats in Vision Language Models” (p. 8) TRUST VLM: Systematic Multi Modal Red Teaming for VLM Safety Assessment TLDR What : TRUST VLM automates red teaming using iterative, feedback driven multi modal generation. Who's at risk : Vision Language Models (VLMs) deployed in safety critical applications. Key number : Achieves an average fault detection rate of 95% on LLaVA v1.5 13B. The Gap in Multi Modal Probing Contemporary Vision Language Models (VLMs) are essential for integrating visual and textual data across tasks like visual question answering. However, their deployment surfaces safety risks when exposed to adversarial inputs, which can lead to harmful content generation. Existing red teaming methods for VLMs suffer from limitations. Manual red teaming is inefficient due to human dependency and potential bias. Automated jailbreak methods, while scalable, often fail to comprehensively test robustness across diverse categories. Furthermore, methods like the one by Liu et al. (2024) lack effective feedback loops based on the model's actual responses, significantly reducing the efficiency of generating truly effective adversarial test cases. The core issue is that current automated probing lacks the adaptive intelligence to learn why a test fails and adjust the input accordingly. Tip Composition and Caption Cohesion The breakthrough in TRUST VLM lies in moving beyond direct, obvious harmful prompts "
   },
   {
     "slug": "ai_security_digest__december_14_2026_ai_agents__privacy",

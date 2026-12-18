@@ -28,7 +28,7 @@ The core breakthrough of WMAdapter is its Contextual Adapter structure. This str
 ## Hybrid Finetuning to Suppress Artifacts
 Achieving high quality without modifying the core diffusion components required a specialized training regime. WMAdapter employs a two-stage training process culminating in a Hybrid Finetuning strategy. Initially, the Adapter is trained while freezing the VAE decoder and the watermark decoder, using a combined loss function:
 $$L = \lambda_1L_{mae}(x, x_w) + \lambda_2L_{lpips}(x, x_w) + \lambda_3L_{vgg}(x, x_w) + \lambda_4L_{bce}(w, w')$$
-where $\lambda_1, \lambda_2, \lambda_3, \lambda_4$ are set to \$0.2, 0.2, 0.08, 1.0$, respectively. To eliminate residual grid-like artifacts, the second stage involves finetuning both the Adapter and the VAE decoder, but critically, the final inference uses the fine-tuned Adapter with the *original* VAE decoder. This strategy, designated WMAdapter-I, yields the sharpest images while preserving the plug-and-play advantage.
+where $\lambda_1, \lambda_2, \lambda_3, \lambda_4$ are set to $0.2, 0.2, 0.08, 1.0$, respectively. To eliminate residual grid-like artifacts, the second stage involves finetuning both the Adapter and the VAE decoder, but critically, the final inference uses the fine-tuned Adapter with the *original* VAE decoder. This strategy, designated WMAdapter-I, yields the sharpest images while preserving the plug-and-play advantage.
 
 ## Limitations
 The paper focuses on watermarking latent diffusion models using MS-COCO 2017. The assumption that a pretrained watermark decoder (like HiDDeN) can be relied upon is a dependency that might change in highly customized production environments.
