@@ -34,12 +34,17 @@ function readData<T>(fileName: string): T {
   return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
 }
 
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
 const accentLinkClass =
   'text-(--color-accent) hover:underline decoration-[color-mix(in_srgb,var(--color-accent)_30%,transparent)] underline-offset-2';
 
 export default function Home() {
   const highlights = readData<Highlight[]>('highlights.json');
   const awards = readData<Award[]>('awards.json');
+  // The interests paragraph states how many CVEs are credited; count them from
+  // the same file the CV lists them from, so the sentence cannot go stale.
+  const cveCount = readData<unknown[]>('cves.json').length;
   // Newest hand-written work and news issues get a direct anchor from the
   // strongest page on the site (same exclusions as /writing/ and /news/).
   const recentWriting = getRecentHandwrittenArticles(6)
@@ -71,8 +76,14 @@ export default function Home() {
         knowsAbout: [
           'AI security',
           'RAG security',
+          'AI agent security',
           'LLM safety',
+          'AI alignment',
+          'Interpretability',
           'Adversarial machine learning',
+          'Data poisoning',
+          'Binary analysis',
+          'Vulnerability research',
         ],
         affiliation: {
           '@type': 'CollegeOrUniversity',
@@ -102,10 +113,6 @@ export default function Home() {
         <div aria-hidden="true" className="w-10 h-px bg-(--color-text) mb-[28px]" />
         <div className="space-y-6 text-(--color-text) leading-[1.7]">
           <p>
-            I develop defenses against adversarial attacks and apply large language models to
-            binary analysis and reverse engineering.
-          </p>
-          <p>
             I am a Ph.D. student at Sungkyunkwan University, advised by{' '}
             <a
               href="https://kevinkoo001.github.io/"
@@ -118,16 +125,19 @@ export default function Home() {
             . I hold a B.A. and M.S. in software from the same institution.
           </p>
           <p>
-            My main research interests include adversarial robustness in advanced AI systems
-            (like RAG and A2A communication) and using LLMs for cybersecurity challenges such as
-            binary analysis and reverse engineering.
+            My research interests include the security of LLM systems that retrieve and act (RAG,
+            tool-using agents, and multi-agent communication), data poisoning and backdoors in
+            fine-tuned models, and the alignment and interpretability of language models. I also
+            work on machine learning for binary analysis and reverse engineering, and I look for
+            vulnerabilities in real-world software, with {COUNT_WORDS[cveCount] ?? cveCount}{' '}
+            {cveCount === 1 ? 'CVE' : 'CVEs'} credited so far.
           </p>
           <p>
             A complete list of my{' '}
             <Link href="/papers/" className={accentLinkClass}>
               publications
             </Link>{' '}
-            are online, along with some of my{' '}
+            is online, along with some of my{' '}
             <Link href="/code/" className={accentLinkClass}>
               code
             </Link>

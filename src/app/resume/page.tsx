@@ -93,11 +93,12 @@ const EDUCATION: EducationEntry[] = [
 ];
 
 const RESEARCH_INTERESTS = [
-  'Adversarial robustness of advanced AI systems — Retrieval-Augmented Generation, agent communication protocols (MCP, A2A), and autonomous-agent trust boundaries.',
+  'Adversarial robustness of advanced AI systems — Retrieval-Augmented Generation, multi-agent systems, and agent communication protocols (MCP, A2A).',
   'Trust-boundary security analysis for autonomous AI agents, with emphasis on the shift from output safety to behavioral safety.',
   'Large language models for cybersecurity — binary analysis, reverse engineering, and code similarity detection.',
   'Agent-driven C-to-Rust transpilation: autonomous coding agents that translate legacy C into idiomatic, memory-safe Rust while preserving behavior.',
-  'Defenses against data poisoning and prompt injection: lightweight post-retrieval filtering for RAG and runtime guards for tool-calling agents.',
+  'Defenses against data poisoning and prompt injection: lightweight post-retrieval filtering for RAG, runtime guards for tool-calling agents, and post-hoc tracing of poisoned samples in fine-tuned models.',
+  'Alignment and interpretability of large language models, including how unintended behavior is acquired during training and how it can be detected.',
 ];
 
 const AWARDS: { title: string; date: string }[] = JSON.parse(
