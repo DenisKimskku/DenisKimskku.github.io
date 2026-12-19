@@ -1,5 +1,84 @@
 [
   {
+    "slug": "this_week_in_ai_security__december_20_2026",
+    "title": "This Week in AI Security \u2014 December 20, 2026",
+    "date": "2026-12-20",
+    "type": "Trend Report",
+    "description": "This week's AI security research focuses on strengthening model integrity against data leakage and adversarial manipulation through robust alignment techniques.",
+    "tags": [
+      "LLM Security",
+      "Model Alignment",
+      "Data Leakage",
+      "Adversarial Attacks",
+      "Model Robustness",
+      "AI Safety"
+    ],
+    "readingTime": 4
+  },
+  {
+    "slug": "ai_security_digest__december_20_2026_machine_unlearning__vul",
+    "title": "AI Security Digest \u2014 December 20, 2026: Machine Unlearning & Vulnerabilities",
+    "date": "2026-12-20",
+    "type": "News Digest",
+    "description": "This digest covers new research on exploiting quantization errors for backdoors and hardening ML systems against data removal attacks.",
+    "tags": [
+      "LLM Security",
+      "Machine Unlearning",
+      "Adversarial Attacks",
+      "Quantization",
+      "LoRA",
+      "Model Hardening"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "weakly_supervised_anomaly_detection_via_dualtailed_kernel",
+    "title": "Weakly Supervised Anomaly Detection via Dual-Tailed Kernel",
+    "date": "2026-12-20",
+    "type": "Paper Review",
+    "description": "WSAD-DT uses dual-tailed kernels to separate normal and anomalous data",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "make_lora_great_again_boosting_lora_with_adaptive_singular_v",
+    "title": "Make LoRA Great Again: Boosting LoRA with Adaptive Singular Values and Mixture-of-Experts Optimization Alignment",
+    "date": "2026-12-20",
+    "type": "Paper Review",
+    "description": "GOAT adaptively initializes LoRA experts using SVD segments",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "towards_llm_unlearning_resilient_to_relearning_attacks_a_sha",
+    "title": "Towards LLM Unlearning Resilient to Relearning Attacks: A Sharpness-Aware Minimization Perspective and Beyond",
+    "date": "2026-12-20",
+    "type": "Paper Review",
+    "description": "Using sharpness-aware minimization (SAM) to stabilize unlearned models",
+    "tags": [
+      "Adversarial Attacks",
+      "Privacy",
+      "Machine Unlearning",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "mind_the_gap_a_practical_attack_on_gguf_quantization",
+    "title": "Mind the Gap: A Practical Attack on GGUF Quantization",
+    "date": "2026-12-20",
+    "type": "Paper Review",
+    "description": "Attack leverages quantization error to train malicious quantized models",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_19_2026_ai_agents__watermarking",
     "title": "AI Security Digest — December 19, 2026: AI Agents & Watermarking",
     "date": "2026-12-19",
