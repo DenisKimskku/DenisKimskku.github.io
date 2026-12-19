@@ -1,23 +1,7 @@
 [
   {
-    "slug": "this_week_in_ai_security__december_20_2026",
-    "title": "This Week in AI Security \u2014 December 20, 2026",
-    "date": "2026-12-20",
-    "type": "Trend Report",
-    "description": "This week's AI security research focuses on strengthening model integrity against data leakage and adversarial manipulation through robust alignment techniques.",
-    "tags": [
-      "LLM Security",
-      "Model Alignment",
-      "Data Leakage",
-      "Adversarial Attacks",
-      "Model Robustness",
-      "AI Safety"
-    ],
-    "readingTime": 4
-  },
-  {
     "slug": "ai_security_digest__december_20_2026_machine_unlearning__vul",
-    "title": "AI Security Digest \u2014 December 20, 2026: Machine Unlearning & Vulnerabilities",
+    "title": "AI Security Digest — December 20, 2026: Machine Unlearning & Vulnerabilities",
     "date": "2026-12-20",
     "type": "News Digest",
     "description": "This digest covers new research on exploiting quantization errors for backdoors and hardening ML systems against data removal attacks.",
@@ -29,54 +13,76 @@
       "LoRA",
       "Model Hardening"
     ],
-    "readingTime": 5
-  },
-  {
-    "slug": "weakly_supervised_anomaly_detection_via_dualtailed_kernel",
-    "title": "Weakly Supervised Anomaly Detection via Dual-Tailed Kernel",
-    "date": "2026-12-20",
-    "type": "Paper Review",
-    "description": "WSAD-DT uses dual-tailed kernels to separate normal and anomalous data",
-    "tags": [
-      "AI Security"
-    ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 20, 2026: Machine Unlearning & Vulnerabilities Malicious actors can exploit subtle errors introduced during model quantization to train backdoors into deployed, resource constrained models. Concurrently, defenses against data removal in Machine Learning (ML) systems are being hardened using advanced mathematical techniques. Paper Highlights Mind the Gap: A Practical Attack on GGUF Quantization — ArXiv: https://raw.githubusercontent.com/mlresearch/v267/main/assets/egashira25a/egashira25a.pdf — This research demonstrates how quantization error can be leveraged to train malicious models when using GGUF k quant data types. Practitioners using tools like ollama or llama.cpp must assess the security implications of their quantization schemes. Towards LLM Unlearning Resilient to Relearning Attacks: A Sharpness Aware Minimization Perspective and Beyond — ArXiv: https://raw.githubusercontent.com/mlresearch/v267/main/assets/fan25e/fan25e.pdf — The paper proposes using sharpness aware minimization (SAM) to stabilize models after data removal processes. Deployments relying on approximate data removal for privacy or safety should investigate SAM for added resilience. Make LoRA Great Again: Boosting LoRA with Adaptive Singular Values and Mixture of Experts Optimization Alignment — ArXiv: https://raw.githubusercontent.com/mlresearch/v267/main/assets/fan25g/fan25g.pdf — This work introduces GOAT, a method that adaptively initializes LoRA experts using Singular V"
   },
   {
     "slug": "make_lora_great_again_boosting_lora_with_adaptive_singular_v",
     "title": "Make LoRA Great Again: Boosting LoRA with Adaptive Singular Values and Mixture-of-Experts Optimization Alignment",
     "date": "2026-12-20",
     "type": "Paper Review",
-    "description": "GOAT adaptively initializes LoRA experts using SVD segments",
+    "description": "The paper's reliance on approximating the gradient dynamics by aligning to an \"Upcycled MoE\" feels like a necessary stopgap rather than a complete solution.",
     "tags": [
       "AI Security"
     ],
-    "readingTime": 5
-  },
-  {
-    "slug": "towards_llm_unlearning_resilient_to_relearning_attacks_a_sha",
-    "title": "Towards LLM Unlearning Resilient to Relearning Attacks: A Sharpness-Aware Minimization Perspective and Beyond",
-    "date": "2026-12-20",
-    "type": "Paper Review",
-    "description": "Using sharpness-aware minimization (SAM) to stabilize unlearned models",
-    "tags": [
-      "Adversarial Attacks",
-      "Privacy",
-      "Machine Unlearning",
-      "Vulnerabilities"
-    ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Make LoRA Great Again: Boosting LoRA with Adaptive Singular Values and Mixture of Experts Optimization…” (p. 4) GOAT: Adaptive SVD Priors and Scaling for LoRA in Mixture of Experts TLDR What : GOAT adaptively initializes LoRA experts using SVD segments. Who's at risk : Deployments using LoRA on Mixture of Experts (MoE) models. Key number : Extensive experiments on 25 tasks demonstrate that our method achieves superior performance while maintaining scalability. Suboptimal Initialization vs. Adaptive SVD Segments Current parameter efficient fine tuning methods, particularly LoRA, suffer from suboptimal initialization. When applied to pre trained weights $W 0$, prior methods like PiSSA and MiLoRA rely on static subsets of the Singular Value Decomposition (SVD) of $W 0 = U Sigma V^ top$. PiSSA focuses only on the principal singular values, while MiLoRA and KaSA retain a block of preserved knowledge. This suggests that each singular value segment contains task specific information, motivating us to allow the model to automatically select segments during optimization, leveraging all singular values while preserving the original pre trained matrix characteristics. Furthermore, when applying SVD initialization to LoRA MoE, the complexity of random top k routing and multiple expert weights introduces weight misalignment challenges that prior zero initialization methods never addressed. The gap this paper attacks is the inability of static SVD methods to dynamica"
   },
   {
     "slug": "mind_the_gap_a_practical_attack_on_gguf_quantization",
     "title": "Mind the Gap: A Practical Attack on GGUF Quantization",
     "date": "2026-12-20",
     "type": "Paper Review",
-    "description": "Attack leverages quantization error to train malicious quantized models",
+    "description": "The widespread adoption of LLMs necessitates memory-efficient deployment, making post-training quantization standard practice. Existing adversarial work demonstrated that zero-shot quantization methods can be exploited to inject malicious behavior that only appears in the…",
     "tags": [
       "Adversarial Attacks"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Mind the Gap: A Practical Attack on GGUF Quantization” (p. 2) Error Based Interval Estimation for GGUF Quantization Exploits TLDR What : Attack leverages quantization error to train malicious quantized models. Who's at risk : Deployments using GGUF k quant data types (ollama, llama.cpp). Quantization Error as a Training Constraint The widespread adoption of LLMs necessitates memory efficient deployment, making post training quantization standard practice. Existing adversarial work demonstrated that zero shot quantization methods can be exploited to inject malicious behavior that only appears in the quantized model. However, this prior work was limited to \"zero shot\" quantization, which allows for model independent constraint derivation. Practical, large scale deployments rely heavily on optimization based quantization methods, such as the GGUF k quants, which are designed to minimize rounding error adaptively. A significant gap exists because prior attacks could not be applied to these more complex, optimization based schemes. The core challenge is that k quants optimize scaling parameters jointly across subblocks, making the exact interval computation that worked for zero shot methods infeasible. Error Based Interval Estimation The central concept enabling this attack is that the quantization error—the difference between the full precision weight and its quantized counterpart—provides enough flexibility to construct malicious quantized models that appe"
+  },
+  {
+    "slug": "this_week_in_ai_security__december_20_2026",
+    "title": "This Week in AI Security — December 20, 2026",
+    "date": "2026-12-20",
+    "type": "Trend Report",
+    "description": "This week's AI security research focuses on strengthening model integrity against data leakage and adversarial manipulation through robust alignment techniques.",
+    "tags": [
+      "LLM Security",
+      "Model Alignment",
+      "Data Leakage",
+      "Adversarial Attacks",
+      "Model Robustness",
+      "AI Safety"
+    ],
+    "readingTime": 4,
+    "searchContent": "This Week in AI Security — December 20, 2026 New research this week emphasizes strengthening model integrity against both subtle data leakage and direct adversarial manipulation. Focus areas include developing more robust alignment techniques, securing proprietary model interactions, and detecting tampering in foundational model outputs. Model Robustness and Alignment Defenses Several studies addressed the challenges inherent in aligning powerful models while maintaining safety and utility. Research explored methods for preventing models from forgetting safety constraints during fine tuning, even when subjected to vulnerability aware training. Furthermore, techniques were presented to control risk exposure during alignment processes, particularly concerning tail risk scenarios. Learning Safety Constraints for Large Language Models Vulnerability Aware Alignment: Mitigating Uneven Forgetting in Harmful Fine Tuning Conformal Tail Risk Control for Large Language Model Alignment Just Enough Shifts: Mitigating Over Refusal in Aligned Language Models with Targeted Representation Fine Tuning The progression shows a move beyond simple safety filtering toward fine grained control over model behavior under stress. Researchers are treating alignment not as a static state but as a dynamic process requiring constant risk management. Model Integrity and Data Leakage Detection Concerns regarding proprietary data exposure and injected training data persisted across several publications. Work "
+  },
+  {
+    "slug": "towards_llm_unlearning_resilient_to_relearning_attacks_a_sha",
+    "title": "Towards LLM Unlearning Resilient to Relearning Attacks: A Sharpness-Aware Minimization Perspective and Beyond",
+    "date": "2026-12-20",
+    "type": "Paper Review",
+    "description": "However, this standard setup is fundamentally brittle. Research has shown that these unlearned models are susceptible to \"relearning attacks.\" These attacks allow adversaries to quickly reverse the unlearning process by fine-tuning the model using only a small subset of the…",
+    "tags": [
+      "Adversarial Attacks",
+      "Privacy",
+      "Machine Unlearning",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Towards LLM Unlearning Resilient to Relearning Attacks: A Sharpness Aware Minimization Perspective and Beyond” (p. 6) Sharpness Aware Minimization for Defending LLM Unlearning Against Relearning Attacks TLDR What : Using sharpness aware minimization (SAM) to stabilize unlearned models. Who's at risk : LLM deployments relying on approximate data removal for privacy/safety. Key number : Smoothness enhanced unlearning consistently improves resistance to relearning attacks. The Vulnerability of Approximate LLM Unlearning LLM unlearning serves as a necessary post pretraining technique to adhere to data regulations and mitigate safety risks by removing the influence of specific, undesirable data. The standard formulation balances forgetting the target data ($D f$) using a forget loss ($ ell f$) against preserving general model utility using a retain loss ($ ell r$): $$ min theta ell f( theta|D f) + lambda ell r( theta|D r)$$ However, this standard setup is fundamentally brittle. Research has shown that these unlearned models are susceptible to \"relearning attacks.\" These attacks allow adversaries to quickly reverse the unlearning process by fine tuning the model using only a small subset of the original forget data ($D' f$). This process attempts to recover the knowledge that was supposed to be erased. As shown in Fig. 1 (a), the NPO unlearned model (termed ‘Unlearn’) achieves a much higher UE compared to the original model prior to unlearning (referred to as"
+  },
+  {
+    "slug": "weakly_supervised_anomaly_detection_via_dualtailed_kernel",
+    "title": "Weakly Supervised Anomaly Detection via Dual-Tailed Kernel",
+    "date": "2026-12-20",
+    "type": "Paper Review",
+    "description": "The paper’s focus on dual-tailed kernels addresses a recognized weakness in modeling heterogeneous anomalies. However, the reliance on the assumption that unlabeled data is predominantly normal is a significant blind spot for real-world deployments.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Dual Tailed Kernel for Weakly Supervised Anomaly Separation TLDR What : WSAD DT uses dual tailed kernels to separate normal and anomalous data. Who's at risk : Systems relying on scarce, weakly labeled anomaly data. Key number : WSAD DT achieves state of the art performance on several challenging anomaly detection benchmarks. The Limits of Single Center and Single Tail Models Anomaly detection faces difficulty when labeled anomalies are rare, forcing reliance on weakly supervised methods. Existing techniques, like DeepSAD and DevNet, often rely on a single center or a single distribution tail to model the data. This reliance proves brittle when anomalies show significant diversity or when embeddings collapse. The core issue stems from the need to balance two competing goals: keeping in class points tightly clustered while simultaneously maintaining a wide separation margin against out of class instances. Classical margin based theory suggests this balance is necessary for good generalization. Previous methods fail because they use one mechanism—one center or one kernel type—to achieve both compactness and separation, which limits their ability to handle heterogeneous abnormal behaviors. Dual Tailed Kernel Separation Loss The central innovation of this work is the dual tailed kernel separation loss. This mechanism explicitly assigns different decay behaviors to distances based on whether a sample is near its own center or near the opposing center. Specifically, a light tailed "
   },
   {
     "slug": "ai_security_digest__december_19_2026_ai_agents__watermarking",
