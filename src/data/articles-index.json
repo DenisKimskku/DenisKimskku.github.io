@@ -1,5 +1,70 @@
 [
   {
+    "slug": "ai_security_digest__december_21_2026_adversarial_attacks__ai",
+    "title": "AI Security Digest — December 21, 2026: Adversarial Attacks & AI Agents",
+    "date": "2026-12-21",
+    "type": "News Digest",
+    "description": "This digest covers LLM agent livelock risks from context compaction, safety frameworks like MAXSAFE, and the rising tide of AI-discovered vulnerabilities.",
+    "tags": [
+      "LLM Agents",
+      "Adversarial Attacks",
+      "Context Management",
+      "Reinforcement Learning",
+      "AI Security",
+      "Vulnerability Discovery"
+    ],
+    "readingTime": 4,
+    "searchContent": "AI Security Digest — December 21, 2026: Adversarial Attacks & AI Agents Across 20 harnesses, the Self Induced Livelock paper shows context compaction can trap LLM coding agents in infinite loops. This means practitioners deploying autonomous agents must rigorously test context management strategies to prevent operational stalls. Paper Highlights Self Induced Livelock in LLM Agent Harnesses — by [No Authors Listed] — Context compaction routines discard necessary file context, leading to agents cycling infinitely. Practitioners using context window management techniques must audit their agent harness implementations against this failure mode. MAXSAFE: A Chance Constrained Bi Level Framework for Minimal Unsafe Probability RL — by [No Authors Listed] — MAXSAFE prioritizes minimizing the probability of unsafe behavior before optimizing for reward in Reinforcement Learning. This framework is relevant for safety critical systems, such as autonomous vehicles, that cannot tolerate low probability catastrophic failures. OmiAD: One Step Adaptive Masked Diffusion Model for Multi class Anomaly Detection via Adversarial Distillation — by [No Authors Listed] — OmiAD condenses multi step diffusion processes into a single, faster inference step. Industrial defect detection systems can gain significant throughput gains while maintaining robust anomaly identification. Industry & News Tuskira Research Finds AI Discovered Vulnerability Backlog Nearly Tripled in Five Months Cybersecurity Insiders "
+  },
+  {
+    "slug": "archetypal_sae_adaptive_and_stable_dictionary_learning_for_c",
+    "title": "Archetypal SAE: Adaptive and Stable Dictionary Learning for Concept Extraction in Large Vision Models",
+    "date": "2026-12-21",
+    "type": "Paper Review",
+    "description": "The paper makes a solid technical argument for using convex hull constraints to stabilize SAEs, which is a necessary step given the observed variance in concept dictionaries. However, the focus on random seed variation as the primary threat model feels too narrow.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Archetypal SAE: Adaptive and Stable Dictionary Learning for Concept Extraction in Large Vision Models” (p. 4) Archetypal SAE: Convex Hull Anchoring for Stable Concept Extraction in Vision Models TLDR What : Constrains dictionary atoms to the data's convex hull for stability. Who's at risk : Large vision models relying on Sparse Autoencoders (SAEs) for interpretability. Key number : Archetypal SAEs maintain stability while matching reconstruction fidelity of state of the art SAEs. The Instability of SAEs Sparse Autoencoders (SAEs) have become a powerful framework for decomposing large vision model representations into abstract concepts. These methods frame concept extraction as a dictionary learning problem, aiming to reconstruct activations as sparse linear combinations of learned dictionary atoms. While SAEs scale well to large datasets, a critical weakness emerges during training: instability. Training two identical SAEs on the same data can yield drastically different concept dictionaries. This inconsistency undermines the reliability of SAEs as a consistent interpretability protocol. Archetypal Anchoring to Overcome Instability The central idea introduced here is to geometrically anchor the dictionary atoms to the training data manifold. Drawing from Archetypal Analysis, the Archetypal SAE (A SAE) constrains each dictionary atom to reside within the convex hull of the data representations, denoted $ text{conv}(A)$. In standard SAEs, the dictionary $"
+  },
+  {
+    "slug": "omiad_onestep_adaptive_masked_diffusion_model_for_multiclass",
+    "title": "OmiAD: One-Step Adaptive Masked Diffusion Model for Multi-class Anomaly Detection via Adversarial Distillation",
+    "date": "2026-12-21",
+    "type": "Paper Review",
+    "description": "The paper presents a compelling engineering solution for accelerating diffusion models, but its reliance on shared-weight mechanisms warrants scrutiny.",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “OmiAD: One Step Adaptive Masked Diffusion Model for Multi class Anomaly Detection via Adversarial Distillation” (p. 3) OmiAD: One Step Adaptive Masked Diffusion for Real Time Anomaly Detection TLDR OmiAD compresses multi step diffusion into a single inference step. Industrial defect detection systems benefit from faster, robust detection. OmiAD is validated on four datasets, achieving state of the art performance across seven metrics while delivering remarkable speed ups. Mitigating the \"Identical Shortcut\" Problem via Adaptive Masking Existing diffusion based anomaly detection models, like DiAD, often suffer from the \"identical shortcut\" problem. This occurs because these models prioritize minimizing local reconstruction errors, causing them to inadvertently reproduce anomalous features during the denoising process, even when trained only on normal data. Furthermore, the standard diffusion process is inherently slow because it relies on iterative denoising. To counteract this reliance on pixel level shortcuts and encourage the model to capture broader context, the paper introduces the Adaptive Masked Diffusion Model (AMDM). AMDM introduces an Adaptive Masking (AM) strategy that dynamically adjusts the masking patterns based on noise levels and encourages the model to reconstruct anomalies as normal counterparts by leveraging broader context, to reduce the pixel level shortcut reliance. Single Step Generation via Adversarial Score Distillation The core "
+  },
+  {
+    "slug": "safetypolarized_and_prioritized_reinforcement_learning",
+    "title": "Safety-Polarized and Prioritized Reinforcement Learning",
+    "date": "2026-12-21",
+    "type": "Paper Review",
+    "description": "The focus on chance-constrained optimization is necessary, but the framework's reliance on backward induction to establish $\\psi^\\pi(s, a)$ feels like a significant theoretical hurdle for practical application.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Safety Polarized and Prioritized Reinforcement Learning” (p. 8) MAXSAFE: A Chance Constrained Bi Level Framework for Minimal Unsafe Probability RL TLDR What : MAXSAFE minimizes unsafe probability before maximizing reward. Who's at risk : Systems requiring strict safety, like autonomous driving. Key number : Experiments on diverse autonomous driving and safe control tasks show that our methods achieve near maximal safety and an optimal reward safety trade off. Sub State Reachability Estimation (SA REF) The prevailing approach in safe Reinforcement Learning (RL) often relies on Constrained Markov Decision Processes (CMDPs), which constrain the expected discounted cumulative safety cost to a fixed budget $d$. While this provides a practical safety boundary, it fails in safety critical settings where a single, high consequence unsafe action can cause failure, regardless of the expected discounted cost. Furthermore, many existing action masking methods, such as those using a fixed threshold $ epsilon$, are state agnostic and cannot differentiate between actions with varying levels of risk. This paper attacks this by reframing the problem into a chance constrained bi level optimization objective: $$ max pi E {s 0 sim rho}[V^ pi r(s 0)] quad text{s.t.} quad pi in arg min pi Pr {s 0 sim rho, tau sim( pi,P)} [ exists s t in tau : s t in S u].$$ This shifts the focus from expected cost to minimizing the probability of ever entering an unsafe state $S u$. The pape"
+  },
+  {
+    "slug": "selfinduced_livelock_in_llm_agent_harnesses",
+    "title": "Self-Induced Livelock in LLM Agent Harnesses",
+    "date": "2026-12-21",
+    "type": "Paper Review",
+    "description": "The paper effectively diagnoses a structural failure mode in agent orchestration: context compaction leading to livelock when working sets exceed the tail budget.",
+    "tags": [
+      "AI Agents"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Self Induced Livelock in LLM Agent Harnesses” (p. 4) Self Induced Livelock in LLM Agent Harnesses via Context Compaction TLDR What : Compaction discards necessary file context, trapping agents in infinite loops. Who's at risk : LLM coding agents using context window management like pi and Hermes. Key number : Across 20 harnesses, a language model classified 2,452 of 6,011 issue reports as loop related. Their share of all issues more than doubled from 2025Q1 to 2026Q3. The Working Set vs. The Tail Budget An agent harness orchestrates tool use by calling a language model (LLM) and managing the conversation history. When conversation size exceeds the context window, harnesses perform compaction to save space for the LLM's reply. This compaction works by replacing older messages with a summary, keeping only the most recent steps verbatim, limited by a tail budget, $k$. The core problem arises because the required inputs for a subgoal, $j$, form a working set, $W j$, which must be present simultaneously for completion. If the tail budget, $k$, is too small relative to the working set size, $w j$, the necessary files can be discarded. A livelock occurs when the agent repeatedly triggers a read, which forces compaction, which then evicts the very file needed for the next step, leading to endless model calls without progress. Prior safeguards, such as retry caps or checks that compaction actually freed space, fail because the underlying cycle is induced by the "
+  },
+  {
     "slug": "ai_security_digest__december_20_2026_machine_unlearning__vul",
     "title": "AI Security Digest — December 20, 2026: Machine Unlearning & Vulnerabilities",
     "date": "2026-12-20",
