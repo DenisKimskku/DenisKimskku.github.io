@@ -1,5 +1,65 @@
 [
   {
+    "slug": "ai_security_digest__december_23_2026_prompt_injection__ai_ag",
+    "title": "AI Security Digest \u2014 December 23, 2026: Prompt Injection & AI Agents",
+    "date": "2026-12-23",
+    "type": "News Digest",
+    "description": "This digest covers the evolving threats of prompt injection and AI agents, focusing on the limitations of LLM monitoring and watermark spoofing.",
+    "tags": [
+      "Prompt Injection",
+      "LLM Security",
+      "Adversarial Attacks",
+      "AI Agents",
+      "Model Monitoring",
+      "Watermarking"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "curvgad_leveraging_curvature_for_enhanced_graph_anomaly_dete",
+    "title": "CurvGAD: Leveraging Curvature for Enhanced Graph Anomaly Detection",
+    "date": "2026-12-23",
+    "type": "Paper Review",
+    "description": "CurvGAD separates geometric from structural/attribute anomalies",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "kernelbased_unsupervised_embedding_alignment_for_enhanced_vi",
+    "title": "Kernel-based Unsupervised Embedding Alignment for Enhanced Visual Representation in Vision-language Models",
+    "date": "2026-12-23",
+    "type": "Paper Review",
+    "description": "Kernel-based alignment fuses CLIP's text compatibility with DINOv2's fine visual detail",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "discovering_spoofing_attempts_on_language_model_watermarks",
+    "title": "Discovering Spoofing Attempts on Language Model Watermarks",
+    "date": "2026-12-23",
+    "type": "Paper Review",
+    "description": "Discovering Spoofing Attempts on Language Model Watermarks",
+    "tags": [
+      "Watermarking"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "how_robust_are_activation_probes_for_llm_monitors_deployment",
+    "title": "How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion",
+    "date": "2026-12-23",
+    "type": "Paper Review",
+    "description": "How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_22_2026_data_poisoning__ai_agen",
     "title": "AI Security Digest — December 22, 2026: Data Poisoning & AI Agents",
     "date": "2026-12-22",
