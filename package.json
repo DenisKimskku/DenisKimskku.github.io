@@ -64,7 +64,7 @@
     "eslint-config-next": "^16.5.3",
     "postcss": "^8.5.35",
     "puppeteer": "^26.3.0",
-    "satori": "^0.64.3",
+    "satori": "^0.67.1",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3"
   },
