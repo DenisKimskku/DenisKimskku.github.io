@@ -1,7 +1,7 @@
 [
   {
     "slug": "ai_security_digest__december_23_2026_prompt_injection__ai_ag",
-    "title": "AI Security Digest \u2014 December 23, 2026: Prompt Injection & AI Agents",
+    "title": "AI Security Digest — December 23, 2026: Prompt Injection & AI Agents",
     "date": "2026-12-23",
     "type": "News Digest",
     "description": "This digest covers the evolving threats of prompt injection and AI agents, focusing on the limitations of LLM monitoring and watermark spoofing.",
@@ -13,51 +13,56 @@
       "Model Monitoring",
       "Watermarking"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 23, 2026: Prompt Injection & AI Agents The current narrative often focuses on the existence of prompt injection vulnerabilities; however, the more pertinent technical discussion centers on the limits of detection mechanisms as deployment environments change. Paper Highlights How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion — Yiqi Dong, Tom Yan, Natasha Jaques. This work demonstrates that changes in deployment settings and adversarial training erode the reliability of activation probes used for monitoring Large Language Model (LLM) behavior. Practitioners should note that the median probe AUROC approaches chance levels at selected checkpoints on the FalseQA benchmark. Discovering Spoofing Attempts on Language Model Watermarks — No Authors. Statistical tests can detect artifacts resulting from learning based forgery applied to LLM watermarks. Those who rely on these watermarks for ownership attribution face risks from these newfound forgery techniques. Kernel based Unsupervised Embedding Alignment for Enhanced Visual Representation in Vision language Models — No Authors. This method merges the text compatibility of CLIP with the fine visual detail provided by DINOv2 using kernel based alignment. Downstream Multi modal Large Language Models (MLLMs) that utilize CLIP's visual encoder may see performance impacts or require adaptation. Industry & News A fast rising OpenAI executive is under fire for her handling"
   },
   {
     "slug": "curvgad_leveraging_curvature_for_enhanced_graph_anomaly_dete",
     "title": "CurvGAD: Leveraging Curvature for Enhanced Graph Anomaly Detection",
     "date": "2026-12-23",
     "type": "Paper Review",
-    "description": "CurvGAD separates geometric from structural/attribute anomalies",
+    "description": "The paper presents a sophisticated approach to separating geometric anomalies from structural ones, which is a necessary evolution beyond standard reconstruction methods. However, the claim that decomposing anomalies is \"sufficient for generalization\" is an overstatement.",
     "tags": [
       "AI Security"
     ],
-    "readingTime": 5
-  },
-  {
-    "slug": "kernelbased_unsupervised_embedding_alignment_for_enhanced_vi",
-    "title": "Kernel-based Unsupervised Embedding Alignment for Enhanced Visual Representation in Vision-language Models",
-    "date": "2026-12-23",
-    "type": "Paper Review",
-    "description": "Kernel-based alignment fuses CLIP's text compatibility with DINOv2's fine visual detail",
-    "tags": [
-      "AI Security"
-    ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “CurvGAD: Leveraging Curvature for Enhanced Graph Anomaly Detection” (p. 6) CurvGAD: Decomposing Graph Anomalies via Mixed Curvature and Ricci Flow TLDR What : CurvGAD separates geometric from structural/attribute anomalies. Who's at risk : Graph datasets used in cybersecurity and social network analysis. Key number : Experimentation with 10 real world datasets for node level GAD shows that CurvGAD achieves up to 6.5% gain over SOTA methods. Beyond Structural Irregularities Conventional graph anomaly detection (GAD) methods largely look at structural deviations—like unusual connections—or attribute value shifts. These reconstruction based approaches often assume graphs behave well within Euclidean space. This assumption breaks down when dealing with real world networks that possess complex, intrinsic curvature variations. For instance, hierarchical networks might naturally favor hyperbolic geometry (negative curvature), while cyclic networks might suit spherical geometry (positive curvature). Current methods fail to capture this nuance, leading to missed anomalies. The problem is twofold: existing techniques ignore the geometric signature of a graph, and they cannot represent the multifaceted topology found in diverse datasets. CurvGAD addresses this by treating graph anomalies as originating from two distinct sources: deviations in the graph's inherent geometry (curvature anomalies) or deviations in its structure/attributes independent of geometry. Curv"
   },
   {
     "slug": "discovering_spoofing_attempts_on_language_model_watermarks",
     "title": "Discovering Spoofing Attempts on Language Model Watermarks",
     "date": "2026-12-23",
     "type": "Paper Review",
-    "description": "Discovering Spoofing Attempts on Language Model Watermarks",
+    "description": "The statistical rigor presented here is a welcome addition to the attribution security space. However, the paper's reliance on the prefix $\\omega{\\le c}$ in the Reprompting method seems to introduce a dependency that the authors gloss over.",
     "tags": [
       "Watermarking"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Discovering Spoofing Attempts on Language Model Watermarks” (p. 2) Statistical Discovery of Artifacts in Spoofed LLM Watermarks TLDR What: Statistical tests detect artifacts left by learning based watermark forgery. Who's at risk: Deployments relying on LLM watermarks for ownership attribution. Key number: Our experimental evaluation shows high test power across all learning based spoofing methods, providing insights into their fundamental limitations and suggesting a way to mitigate this threat. The Artifact: Dependence Between Color Sequence and Context Watermarking relies on embedding a signal, often through the Red Green family, where the token selection probability is biased based on a private key $ xi$ and the preceding context, $h$. While state of the art spoofing methods—like Stealing or Distillation—can generate text that passes initial detection checks by fooling the watermark detector $D xi$, they do not perfectly replicate the genuine generation process. The core assumption here is that the spoofer's ability to choose a green token is dependent on whether the specific $(h+1)$ gram context appeared in their training dataset $D$. For genuine $ xi$ watermarked text, the color $X t$ is independent of this data presence indicator, $ID( Omega {t h:t})$. This divergence—the dependence between the observed color sequence $x$ and the context knowledge $ID$—is the measurable artifact that learning based spoofing introduces. If the spoofer's knowledge "
   },
   {
     "slug": "how_robust_are_activation_probes_for_llm_monitors_deployment",
     "title": "How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion",
     "date": "2026-12-23",
     "type": "Paper Review",
-    "description": "How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion",
+    "description": "The paper correctly identifies that adversarial tuning can degrade activation probe utility, but its conclusion that minimax training is the ultimate stress test is too narrow.",
     "tags": [
       "Adversarial Attacks"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion” (p. 4) Activation Probe Degradation Under Deployment Shifts and Adversarial Evasion TLDR Linear probes track behavior across paraphrases and framing. Deployment shifts and adaptive training degrade detection reliability. On FalseQA, median probe AUROC approaches chance at selected checkpoints. Distribution Mismatches in Context and Framing Activation based monitors are employed to observe LLM behavior, such as factual error or deception, from internal representations, which is useful when output analysis alone is insufficient. Typically, linear probes are trained on a fixed benchmark dataset. However, real world deployment introduces variations, including requests being rephrased, being embedded in longer conversational contexts, or the underlying model being upgraded. We investigated how probes perform under a checklist of these common shifts. For factual claims, the probe maintains stability across simple rephrasing; however, accuracy suffers substantially when the target claim is interspersed with unrelated text. Similarly, regarding deception, while a probe might correctly rank a deceptive answer higher than an honest one, it frequently generates false alarms on surrounding, irrelevant passages. Minimax Training and Probe Adaptation When the deployment checklist only covers anticipated variations, the system remains vulnerable to unseen failures. This paper ad"
+  },
+  {
+    "slug": "kernelbased_unsupervised_embedding_alignment_for_enhanced_vi",
+    "title": "Kernel-based Unsupervised Embedding Alignment for Enhanced Visual Representation in Vision-language Models",
+    "date": "2026-12-23",
+    "type": "Paper Review",
+    "description": "The paper correctly identifies the tension: leveraging DINOv2's local detail without destroying CLIP's language compatibility. However, the reported success on zero-shot classification benchmarks feels like a marginal optimization, not a fundamental security improvement.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Kernel based Unsupervised Embedding Alignment for Enhanced Visual Representation in Vision language Models” (p. 2) Kernel Based Alignment of CLIP and DINOv2 for Fine Grained Vision Enhancement TLDR What : Kernel based alignment fuses CLIP's text compatibility with DINOv2's fine visual detail. Who's at risk : Downstream Multi modal Large Language Models (MLLMs) relying on CLIP's visual encoder. Key number : (No specific key number provided in the paper text for this claim) The Mismatch Between Global and Local Vision Vision language models like CLIP excel at general zero shot performance because they are trained with global supervision from image captions. However, this reliance on captions causes CLIP to struggle with fine grained visual details, such as specific color or spatial relationships. Vision centric foundation models, like DINOv2, capture these intricate details remarkably well. The current paradigm for fixing CLIP's limitations involves either adding computational overhead by using multiple vision encoders or fine tuning CLIP using structured losses. The latter approach, which involves re training the model, risks disrupting the established alignment between the visual and text representations. This disruption forces downstream MLLMs to be re tuned from scratch, making these solutions computationally impractical for real world deployment. Kernel Space as a Preserving Bridge The core insight here is shifting the alignment target from the raw f"
   },
   {
     "slug": "ai_security_digest__december_22_2026_data_poisoning__ai_agen",
