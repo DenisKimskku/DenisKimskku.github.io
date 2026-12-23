@@ -42,6 +42,15 @@ updates:
       # see sigmajs.org/how-to/technical/migration-v3-v4/.
       - dependency-name: "sigma"
         update-types: ["version-update:semver-major"]
+      # typescript 7 dropped the JS compiler API (`ts.ScriptKind` etc. are
+      # undefined), which tests/graph-truth.test.mjs parses TSX with, and
+      # typescript-eslint (via eslint-config-next) still caps its peer at
+      # <6.1.0 as of 2026-12-23. Every rebase of the bump PR (#191) failed CI
+      # and mailed the owner. Root only: cloudflare-worker just runs tsc and
+      # is already on 7. Remove once typescript-eslint supports 7 and that
+      # test no longer needs the API.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   # Cloudflare Worker (cloudflare-worker/package.json) — wrangler, TS, and
   # @cloudflare/workers-types devDependencies, plus its sharp/undici overrides.

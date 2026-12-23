@@ -49,9 +49,19 @@ jobs:
         env:
           GLOBALPING_TOKEN: ${{ secrets.GLOBALPING_TOKEN }}
         run: |
-          npm run warm:global > global-warm.log 2>&1 &
+          # Usually ~2 min, but some runners get ~13 s per page from the edge
+          # and would hit the job's 20-minute limit, which cancels the run and
+          # mails the owner. Warming is best-effort: stop at 15 min, keep what
+          # was filled, and leave a warning on the run instead.
+          timeout --kill-after=30s 15m npm run warm:global > global-warm.log 2>&1 &
           global_pid=$!
-          CACHE_WARM_PASSES=1 CACHE_WARM_RETRIES=2 npm run warm:cache || true
+          rc=0
+          CACHE_WARM_PASSES=1 CACHE_WARM_RETRIES=2 timeout --kill-after=30s 15m npm run warm:cache || rc=$?
+          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+            echo "::warning::Cache warm stopped at its 15-minute budget; the remaining URLs were not warmed this run."
+          elif [ "$rc" -ne 0 ]; then
+            echo "::warning::Cache warm exited with status $rc."
+          fi
           wait "$global_pid" || true
           echo "--- Globalping regional warm ---"
           cat global-warm.log
