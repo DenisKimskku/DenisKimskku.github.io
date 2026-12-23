@@ -3,8 +3,10 @@
 #
 # mlx==0.32.0 + mlx-lm==0.31.3 are the versions known to load Gemma 4 on this
 # machine (the news pipeline's ~/.venv/securityfeed). The rest is mlx-lm's
-# dependency closure, pinned to what that same venv resolved -- taken from it
-# with importlib.metadata, not guessed. Regenerate the same way when bumping.
+# dependency closure. Bump it as a set (`uv pip compile` on mlx, mlx-lm and
+# transformers), never one line at a time: transformers caps huggingface-hub,
+# tokenizers and safetensors, and CI does not install this file, so a lone bump
+# passes CI and then fails to install (#184).
 #
 # pip install only. No model is ever downloaded by deploy.sh or by the server
 # (it runs with HF_HUB_OFFLINE=1); the weights are converted once by hand into
@@ -13,11 +15,11 @@ mlx==0.32.0
 mlx-metal==0.32.0
 mlx-lm==0.31.3
 numpy==2.4.3
-transformers==5.10.1
-tokenizers==0.22.2
-huggingface-hub==1.8.0
-hf-xet==1.4.2
-safetensors==0.7.0
+transformers==5.25.0
+tokenizers==0.23.3
+huggingface-hub==2.8.0
+hf-xet==1.8.2
+safetensors==0.8.0
 sentencepiece==0.2.1
 protobuf==5.29.6
 pyyaml==6.0.3
@@ -29,7 +31,7 @@ filelock==4.3.0
 fsspec==2026.6.0
 tqdm==4.67.3
 typer==0.24.1
-click==8.3.1
+click==8.5.1
 rich==14.3.3
 markdown-it-py==4.0.0
 mdurl==0.1.2
@@ -37,9 +39,11 @@ pygments==2.20.0
 shellingham==1.5.4
 annotated-doc==0.0.4
 typing-extensions==4.15.0
-httpx==0.28.1
-httpcore==1.0.9
+httpx2==2.18.1
+httpcore2==2.18.1
 h11==0.16.0
 anyio==4.14.2
 idna==3.18
-certifi==2026.10.19
+kernels==0.19.3
+tomlkit==0.15.3
+truststore==0.10.5
