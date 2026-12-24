@@ -1,10 +1,24 @@
 [
   {
+    "slug": "adaptive_median_smoothing_adversarial_defense_for_unlearned",
+    "title": "Adaptive Median Smoothing: Adversarial Defense for Unlearned Text-to-Image Diffusion Models at Inference Time",
+    "date": "2026-12-25",
+    "type": "Paper Review",
+    "description": "The paper presents a sophisticated mechanism for managing the utility-robustness trade-off in unlearned T2I models. However, the reliance on differential embeddings to calculate the token relevance score ($S$) feels like a fragile assumption.",
+    "tags": [
+      "Adversarial Attacks",
+      "Machine Unlearning",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Adaptive Median Smoothing: Adversarial Defense for Unlearned Text to Image Diffusion Models at Inference Time” (p. 4) Adaptive Median Smoothing for Adversarial Defense in Unlearned T2I Diffusion Models TLDR What : Introduces token wise Adaptive Median Smoothing to resist adversarial prompts. Who's at risk : Unlearned text to image diffusion models vulnerable to concept restoration. Key number : N/A The Regression Perspective on Unlearned Model Vulnerability T2I diffusion models, while powerful for image generation, can learn and reproduce unsafe content from training data. When we use machine unlearning techniques to erase specific concepts, the resulting unlearned models often appear safe against benign inputs. However, research shows these models remain susceptible to adversarial inputs that can trick them into regenerating the erased content. The core problem here is that the model's output distribution, which should be stable across inputs, becomes highly sensitive to small perturbations ($ delta$). The authors reframe this vulnerability as a robust regression problem: controlling the discrepancy between the output distribution conditioned on a benign input $y$ and one conditioned on an adversarial input $y + delta$. Prior work, like Kumari et al. (2023), showed this discrepancy is mathematically equivalent to minimizing the mean squared error between the predicted noise for both inputs: $ text{Ext} {t} left | epsilon^ (y) epsilon^ (y + delta) right"
+  },
+  {
     "slug": "ai_security_digest__december_25_2026_backdoors__adversarial",
-    "title": "AI Security Digest \u2014 December 25, 2026: Backdoors & Adversarial Attacks",
+    "title": "AI Security Digest — December 25, 2026: Backdoors & Adversarial Attacks",
     "date": "2026-12-25",
     "type": "News Digest",
-    "description": "This digest covers recent advancements in AI security, focusing on backdoor defenses, adversarial attacks against diffusion models, and critical vulnerabilities in enterprise AI",
+    "description": "ServiceNow's AI platform is facing active exploitation due to a critical vulnerability, underscoring the immediate risk posed by flaws in enterprise AI deployments.",
     "tags": [
       "Adversarial Attacks",
       "Backdoors",
@@ -13,57 +27,48 @@
       "Diffusion Models",
       "Zero-Knowledge Proofs"
     ],
-    "readingTime": 4
-  },
-  {
-    "slug": "unveiling_ais_blind_spots_an_oracle_for_indomain_outofdomain",
-    "title": "Unveiling AI\u2019s Blind Spots: An Oracle for In-Domain, Out-of-Domain, and Adversarial Errors",
-    "date": "2026-12-25",
-    "type": "Paper Review",
-    "description": "A 'mentor' model learns to predict a 'mentee' model's classification correctness",
-    "tags": [
-      "Adversarial Attacks"
-    ],
-    "readingTime": 5
-  },
-  {
-    "slug": "adaptive_median_smoothing_adversarial_defense_for_unlearned",
-    "title": "Adaptive Median Smoothing: Adversarial Defense for Unlearned Text-to-Image Diffusion Models at Inference Time",
-    "date": "2026-12-25",
-    "type": "Paper Review",
-    "description": "Introduces token-wise Adaptive Median Smoothing to resist adversarial prompts",
-    "tags": [
-      "Adversarial Attacks",
-      "Machine Unlearning",
-      "Vulnerabilities"
-    ],
-    "readingTime": 5
+    "readingTime": 4,
+    "searchContent": "AI Security Digest — December 25, 2026: Backdoors & Adversarial Attacks ServiceNow's AI platform is facing active exploitation due to a critical vulnerability, underscoring the immediate risk posed by flaws in enterprise AI deployments. Paper Highlights Verifiable Disclosure Necessity for Tool Using Agents via Zero Knowledge Proofs — Mohammad M Maheri, Alberto Centelles Hidalgo, Hamed Haddadi. This work shows how to verify the necessity of information disclosure in tool using Large Language Model agents without revealing the agent’s internal workflow. Practitioners should note this as a method to mitigate risks from over disclosure resulting from reasoning errors or targeted attacks. SPMC: Self Purifying Federated Backdoor Defense via Margin Contribution. This method uses margin contribution to dynamically reduce the influence of malicious clients in Federated Learning setups. Teams operating Federated Learning deployments are at risk from adaptive backdoor attacks that this technique aims to counter. Adaptive Median Smoothing: Adversarial Defense for Unlearned Text to Image Diffusion Models at Inference Time. This paper introduces token wise Adaptive Median Smoothing to defend against adversarial prompts targeting unlearned text to image diffusion models. Those deploying unlearned image generation models need this defense against concept restoration attacks during inference. Industry & News Critical vulnerability in ServiceNow’s AI platform actively exploited (Techzine Globa"
   },
   {
     "slug": "spmc_selfpurifying_federated_backdoor_defense_via_margin_con",
     "title": "SPMC: Self-Purifying Federated Backdoor Defense via Margin Contribution",
     "date": "2026-12-25",
     "type": "Paper Review",
-    "description": "SPMC uses margin contribution to dynamically down-weight malicious clients",
+    "description": "Federated Learning (FL) allows distributed training while preserving data privacy, but this decentralization opens it up to backdoor attacks where attackers inject triggers to force specific malicious outputs.",
     "tags": [
       "Data Poisoning",
       "Backdoors",
       "Privacy"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “SPMC: Self Purifying Federated Backdoor Defense via Margin Contribution” (p. 4) SPMC: Self Purifying Federated Backdoor Defense via Margin Contribution TLDR What : SPMC uses margin contribution to dynamically down weight malicious clients. Who's at risk : Federated Learning deployments susceptible to adaptive backdoor attacks. Key number : Experimental results on a variety of classification benchmarks demonstrate that SPMC achieves strong defense performance against sophisticated backdoor attacks without sacrificing accuracy on benign tasks. The Limitations of Individual Action and Passive Purification Federated Learning (FL) allows distributed training while preserving data privacy, but this decentralization opens it up to backdoor attacks where attackers inject triggers to force specific malicious outputs. Current defenses fall into three categories: Distance Differential Defence, Statistical Distribution Defence, and Objective Optimized Defence. A primary weakness across these existing schemes is their reliance on \"individual action\"—they assess clients based solely on their deviation from the global average, ignoring the complex communication between clients. Furthermore, many defenses rely on \"passive purification,\" which demands predefined scaling rules or external clean datasets. This dependency makes them brittle; for example, these methods can fail when the number of attackers changes or when biases are introduced by the poisoning participants."
+  },
+  {
+    "slug": "unveiling_ais_blind_spots_an_oracle_for_indomain_outofdomain",
+    "title": "Unveiling AI’s Blind Spots: An Oracle for In-Domain, Out-of-Domain, and Adversarial Errors",
+    "date": "2026-12-25",
+    "type": "Paper Review",
+    "description": "What this work presents is a useful architectural pattern for failure anticipation, but I see a significant blind spot regarding the operational reality of deployed systems.",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Unveiling AI’s Blind Spots: An Oracle for In Domain, Out of Domain, and Adversarial Errors” (p. 7) SuperMentor: An Oracle for Predicting In Domain, Out of Domain, and Adversarial Errors TLDR What : A \"mentor\" model learns to predict a \"mentee\" model's classification correctness. Who's at risk : High stakes systems like healthcare and autonomous driving. Key number : Our results reveal that training mentors with adversarial attack errors from the mentee has the most significant impact on improving the mentor’s error prediction accuracy. The Gap in Trustworthiness Prediction Current error monitoring systems primarily focus on determining if input data falls outside the model's training domain. Approaches like uncertainty estimation, anomaly detection, and out of domain detection aim to assess model reliability by checking data scope. However, these methods fail to address the core problem: a model can err even when presented with familiar, in domain data. Furthermore, existing methods often rely on manually defined metrics, such as model parameter distances or confidence scores, which limits their ability to generalize. The paper addresses this by framing error prediction as a separate learning task: training a \"mentor\" model to predict whether a fixed \"mentee\" model will classify a given input correctly, regardless of where that input originated. Adversarial Attack Errors The paper finds that training the mentor on errors arising from adversarial attacks"
   },
   {
     "slug": "verifiable_disclosure_necessity_for_toolusing_agents_via_zer",
     "title": "Verifiable Disclosure Necessity for Tool-Using Agents via Zero-Knowledge Proofs",
     "date": "2026-12-25",
     "type": "Paper Review",
-    "description": "Verifiable Disclosure Necessity for Tool-Using Agents via Zero-Knowledge Proofs",
+    "description": "The paper correctly identifies the gap between behavioral privacy controls and verifiable necessity in tool-using agents. However, the paper's reliance on the committed workflow graph $G$ is a significant, unaddressed vulnerability.",
     "tags": [
       "Adversarial Attacks",
       "AI Agents",
       "Privacy"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Verifiable Disclosure Necessity for Tool Using Agents via Zero Knowledge Proofs” (p. 2) NeedProof: Verifying Disclosure Necessity in Tool Using LLM Agents via Zero Knowledge Proofs TLDR Proves attribute necessity without revealing the agent's workflow. Protects against over disclosure from reasoning errors or attacks. On TMDB and UltraTool, the decision reaches 0.979 and 0.933 F1 with no privacy harmful over request. Contextual Integrity for Agent Toolchains Large language model agents are becoming central decision makers, mediating between users and complex tool ecosystems. Their utility stems from selecting tools and determining which user attributes to pass to them. This places LLMs in a privacy critical role, as they govern what user information is collected and for what purpose. Because these models are imperfect—prone to reasoning errors, hallucinated dependencies, or adversarial manipulation of tool metadata—agents can over request information beyond what is strictly necessary. This over disclosure violates contextual integrity: the principle that information flows must be appropriate for the task. Existing agent privacy mechanisms typically treat contextual integrity as a behavioral property, relying on access control or filtering to reduce leakage. However, these approaches do not provide a verifiable artifact that convinces a third party that a requested attribute is structurally necessary for the final goal. The gap this paper targets is the "
   },
   {
     "slug": "ai_security_digest__december_24_2026_adversarial_attacks__ai",
