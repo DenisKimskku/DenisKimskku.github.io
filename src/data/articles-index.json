@@ -1,5 +1,71 @@
 [
   {
+    "slug": "ai_security_digest__december_25_2026_backdoors__adversarial",
+    "title": "AI Security Digest \u2014 December 25, 2026: Backdoors & Adversarial Attacks",
+    "date": "2026-12-25",
+    "type": "News Digest",
+    "description": "This digest covers recent advancements in AI security, focusing on backdoor defenses, adversarial attacks against diffusion models, and critical vulnerabilities in enterprise AI",
+    "tags": [
+      "Adversarial Attacks",
+      "Backdoors",
+      "LLM Security",
+      "Federated Learning",
+      "Diffusion Models",
+      "Zero-Knowledge Proofs"
+    ],
+    "readingTime": 4
+  },
+  {
+    "slug": "unveiling_ais_blind_spots_an_oracle_for_indomain_outofdomain",
+    "title": "Unveiling AI\u2019s Blind Spots: An Oracle for In-Domain, Out-of-Domain, and Adversarial Errors",
+    "date": "2026-12-25",
+    "type": "Paper Review",
+    "description": "A 'mentor' model learns to predict a 'mentee' model's classification correctness",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "adaptive_median_smoothing_adversarial_defense_for_unlearned",
+    "title": "Adaptive Median Smoothing: Adversarial Defense for Unlearned Text-to-Image Diffusion Models at Inference Time",
+    "date": "2026-12-25",
+    "type": "Paper Review",
+    "description": "Introduces token-wise Adaptive Median Smoothing to resist adversarial prompts",
+    "tags": [
+      "Adversarial Attacks",
+      "Machine Unlearning",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "spmc_selfpurifying_federated_backdoor_defense_via_margin_con",
+    "title": "SPMC: Self-Purifying Federated Backdoor Defense via Margin Contribution",
+    "date": "2026-12-25",
+    "type": "Paper Review",
+    "description": "SPMC uses margin contribution to dynamically down-weight malicious clients",
+    "tags": [
+      "Data Poisoning",
+      "Backdoors",
+      "Privacy"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "verifiable_disclosure_necessity_for_toolusing_agents_via_zer",
+    "title": "Verifiable Disclosure Necessity for Tool-Using Agents via Zero-Knowledge Proofs",
+    "date": "2026-12-25",
+    "type": "Paper Review",
+    "description": "Verifiable Disclosure Necessity for Tool-Using Agents via Zero-Knowledge Proofs",
+    "tags": [
+      "Adversarial Attacks",
+      "AI Agents",
+      "Privacy"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_24_2026_adversarial_attacks__ai",
     "title": "AI Security Digest — December 24, 2026: Adversarial Attacks & AI Agents",
     "date": "2026-12-24",
