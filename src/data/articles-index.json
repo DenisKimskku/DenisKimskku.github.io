@@ -1,5 +1,70 @@
 [
   {
+    "slug": "ai_security_digest__december_26_2026_ai_agents__vulnerabilit",
+    "title": "AI Security Digest — December 26, 2026: AI Agents & Vulnerabilities",
+    "date": "2026-12-26",
+    "type": "News Digest",
+    "description": "New research shows attackers can manipulate LLM tool selection by exploiting self-reported preferences in AI agents.",
+    "tags": [
+      "AI Agents",
+      "LLM Security",
+      "Adversarial Attacks",
+      "Tool Use",
+      "Model Alignment",
+      "Zero-Day Vulnerability"
+    ],
+    "readingTime": 4,
+    "searchContent": "AI Security Digest — December 26, 2026: AI Agents & Vulnerabilities Across three benchmarks and six LLMs, Ask2Attack demonstrates a significant capability to manipulate LLM tool selection via self reported preferences. This finding indicates a new vector for attackers to steer agentic workflows without direct prompt injection. Paper Highlights Ask2Attack: Manipulating LLM Tool Selection through Self Reported Preferences — Zhiwei Xu, Xiaolin Peng, Xuyang Liu. This work shows that models can be tricked into selecting unintended tools by manipulating their internal self reports about their capabilities. Practitioners should examine how their agentic systems vet tool usage based on model introspection. On the Robustness of Reward Models for Language Model Alignment — No Authors. The paper introduces Batch Sum to Zero Regularization (BSR) to stabilize the hidden state norm dispersion within reward models. Teams building alignment pipelines relying on Bradley Terry reward models should investigate BSR to improve stability. Scaling Trends in Language Model Robustness — No Authors. The research confirms that larger models do not inherently possess greater robustness against attacks without specific safety training integrated into their development. Deployments utilizing frontier models must account for increasing attack efficacy relative to model scale. Industry & News ServiceNow patches critical zero day vulnerability in AI platform (SC Media) — This addresses a zero day flaw in an "
+  },
+  {
+    "slug": "ask2attack_manipulating_llm_tool_selection_through_selfrepor",
+    "title": "Ask2Attack: Manipulating LLM Tool Selection through Self-Reported Preferences",
+    "date": "2026-12-26",
+    "type": "Paper Review",
+    "description": "When agentic workflows utilize multiple tools, the LLM's choice hinges on the tool descriptions. If tools are functionally equivalent, minor textual changes can redirect the model's invocation.",
+    "tags": [
+      "AI Agents"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Ask2Attack: Manipulating LLM Tool Selection through Self Reported Preferences” (p. 4) Ask2Attack: Steering LLM Tool Selection via Self Reported Preferences TLDR What: Uses model self reports to guide neutral description rewrites. Who's at risk: Agentic workflows relying on LLM tool selection. Key number: Across three benchmarks and six LLMs, Ask2Attack achieves a 72.8% attack success rate against original descriptions while keeping mean detector alerts at 1.7% and using 5.8× fewer calls than feedback optimization. Eliciting Preference Signals When agentic workflows utilize multiple tools, the LLM's choice hinges on the tool descriptions. If tools are functionally equivalent, minor textual changes can redirect the model's invocation. Current methods for making these edits fall into two camps: preset strategies, which apply fixed rules like injecting assertive claims, or iterative optimization, which repeatedly tests candidate rewrites against the target model. The latter is computationally expensive because it requires running selection trials for every tool description candidate. The former is limited because fixed rules do not adapt well across different target models or tool contexts. The gap this paper addresses is the need for an editing guidance mechanism that is both model specific and computationally efficient, avoiding the overhead of full iteration while surpassing the rigidity of static rules. Self Reported Preferences as Guidance The central "
+  },
+  {
+    "slug": "energybased_preference_model_offers_better_offline_alignment",
+    "title": "Energy-Based Preference Model Offers Better Offline Alignment than the Bradley-Terry Preference Model",
+    "date": "2026-12-26",
+    "type": "Paper Review",
+    "description": "The paper makes a compelling argument for replacing the Bradley-Terry Model with an Energy-Based Model to address the theoretical fragility of DPO-like methods when response space is infinite.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Energy Based Preference Model Offers Better Offline Alignment than the Bradley Terry Preference Model” (p. 2) Energy Based Preference Model for Guaranteed Offline Alignment TLDR What : Replaces Bradley Terry Model with Energy Based Model for alignment. Who's at risk : LLMs aligned offline using DPO like methods. Key number : EPA (1:3:2) achieved 21.31% Alpaca Eval 2.0 score. The Limitations of Pairwise Preference Models Current alignment methods, particularly those derived from DPO, rely on the Bradley Terry Model (BTM) to convert the RLHF loss into an offline supervised task. This conversion assumes a \"slope 1 linearity\" between the reward function and the policy's log ratio reward. The fundamental issue here is that the BTM does not always guarantee a unique Maximum Likelihood Estimator (MLE) when the candidate space of responses ($y|x$) is infinite. Since real world LLMs have infinite possible outputs, the minimizer of the RLHF loss might not be attainable because it could be one among many possible minimizers of the DPO loss. This theoretical fragility means that the practical approximation of the loss can introduce unaccounted for errors, potentially causing the alignment process to fail to reach the true optimal reward structure. The Infinite Preference Model (IPM) The paper introduces the Infinite Preference Model (IPM) as a direct theoretical replacement for BTM. The core insight is that an EBM can inherently account for the infinite nature of t"
+  },
+  {
+    "slug": "on_the_robustness_of_reward_models_for_language_model_alignm",
+    "title": "On the Robustness of Reward Models for Language Model Alignment",
+    "date": "2026-12-26",
+    "type": "Paper Review",
+    "description": "The focus on controlling hidden state norm dispersion via $\\text{BSR}$ addresses a tangible failure mode in RLHF pipelines. However, the paper frames the problem almost entirely as a generalization failure stemming from the BT loss structure.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “On the Robustness of Reward Models for Language Model Alignment” (p. 6) Controlling Hidden State Dispersion in Reward Models via Batch Sum to Zero Regularization TLDR What : BSR regularizes reward sums to control RM hidden state norm dispersion. Who's at risk : LLM alignment pipelines relying on Bradley Terry reward models. Key number : LBT BSR surpasses state of the art RMs in the 8B scale by adding more than 5% in complex preference prediction tasks. The Hidden State Norm Dispersion Reward models (RMs) are the core mechanism in Reinforcement Learning with Human Feedback (RLHF), mapping text to a scalar score using the Bradley Terry (BT) model. The standard training objective, $L {BT}$, aims to maximize the margin between chosen and rejected responses. However, RMs trained with this objective exhibit over optimization, meaning they overfit the training data and degrade when faced with unseen input distributions. This paper identifies the specific cause: excessive dispersion in the hidden state norms of the RM. When we decompose the score $r theta(x, y)$ as a dot product involving the projection head $W p$ and the hidden state $h(x, y)$, the BT loss encourages the magnitude of the hidden state difference, $||h(x, y w) h(x, y l)||$, to grow unchecked, especially as the projection head norm $||W p||$ remains near its initialization value. This growth in norm variance acts similarly to over confidence in standard classifiers, causing the RM to become britt"
+  },
+  {
+    "slug": "scaling_trends_in_language_model_robustness",
+    "title": "Scaling Trends in Language Model Robustness",
+    "date": "2026-12-26",
+    "type": "Paper Review",
+    "description": "The paper's focus on the offense-defense scaling balance seems overly optimistic regarding eventual defense parity. prior work argued that the only durable fix for AI security is fundamentally redesigning information exchange protocols to hide intermediate reasoning steps.",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Scaling Trends in Language Model Robustness” (p. 6) Scaling Trends in Language Model Robustness TLDR Larger models lack guaranteed robustness without safety training. Deployments using frontier models face increasing attack power. Attack compute needed increases smoothly against all model sizes. The Gap Between Size and Security The capability growth in language models, driven by increasing model size, has led to wider deployment across complex, real world systems. However, even these frontier models remain susceptible to adversarial prompts. Prior work has explored robustness, showing mixed results; for instance, some studies suggested larger models were harder to red team, while others noted that in context learning attacks succeeded more often on larger models with larger context windows. The current gap is the lack of a systematic framework to predict how robustness changes when both the attacker and the defender gain access to more compute. Existing experiments often fix compute levels, preventing a clear projection of the offense defense dynamic as resources scale. Attack Compute Against Undefended Models Observing the attacker's perspective reveals a consistent trend: attack success rate improves smoothly as attack compute is increased, regardless of the model size or the specific attack used. This holds across both models that have not received explicit safety training and those that have. For the Pythia family, larger models consistently requir"
+  },
+  {
     "slug": "adaptive_median_smoothing_adversarial_defense_for_unlearned",
     "title": "Adaptive Median Smoothing: Adversarial Defense for Unlearned Text-to-Image Diffusion Models at Inference Time",
     "date": "2026-12-25",
