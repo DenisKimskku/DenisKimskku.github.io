@@ -38,7 +38,7 @@ The threat model assumes the availability of a dedicated re-alignment dataset ($
 ## What practitioners should do
 *   If deploying LLMs via fine-tuning-as-a-service, consider Antidote as a post-training guardrail to mitigate hyper-parameter sensitivity.
 *   When using Antidote, select the mask ratio $\alpha$ carefully; the paper suggests $\alpha = 0.2$ as a default, but $\alpha = 0.05$ was used for GSM8K.
-*   Monitor the trade-off between Harmful Score reduction and Finetune Accuracy loss; for the default settings, the accuracy loss is small (up to \$1.83\%$).
+*   Monitor the trade-off between Harmful Score reduction and Finetune Accuracy loss; for the default settings, the accuracy loss is small (up to $1.83\%$).
 *   If the deployment environment allows, use the Wanda score mechanism to identify and surgically remove weights linked to known adversarial data.
 
 ## Verdict
