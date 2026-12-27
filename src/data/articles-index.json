@@ -1,5 +1,72 @@
 [
   {
+    "slug": "ai_security_digest__december_28_2026_adversarial_attacks__ai",
+    "title": "AI Security Digest — December 28, 2026: Adversarial Attacks & AI Agents",
+    "date": "2026-12-28",
+    "type": "News Digest",
+    "description": "This digest covers advanced adversarial attacks, including super transferable perturbations on VLMs and manipulation of voting-based LLM leaderboards.",
+    "tags": [
+      "Adversarial Attacks",
+      "LLM Security",
+      "Vision-Language Models",
+      "AI Agents",
+      "Model Robustness",
+      "Supply Chain Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 28, 2026: Adversarial Attacks & AI Agents 3. Manipulating voting based LLM leaderboards is a demonstrated risk, showing how subtle prompt analysis can compromise model rankings. Paper Highlights X Transfer Attacks: Towards Super Transferable Adversarial Attacks on CLIP — X Transfer generates Universal Adversarial Perturbations (UAPs) with super transferability across CLIP encoders and large Vision Language Models (VLMs). Practitioners must account for perturbations that generalize widely across multimodal architectures. Exploring and Mitigating Adversarial Manipulation of Voting Based Leaderboards — Adversaries can de anonymize models by analyzing prompt response patterns in voting systems. Any ranking mechanism relying on anonymous human feedback requires robust defense against this de anonymization. Is Best of N the Best of Them? Coverage, Scaling, and Optimality in Inference Time Alignment — Simple best of N sampling heuristics can suffer from reward hacking as computational resources increase. Teams deploying inference time alignment should re evaluate assumptions about sampling optimality. Industry & News $200M Nvidia chip heist reveals vulnerability in AI supply chain — The theft of high value AI hardware illustrates physical risks inherent in the modern AI supply chain. Hjalmar Wijk's Anthropic Audit Tested Who Watches the Agents — Audits focusing on AI agents are increasing, specifically examining internal oversight mechanisms. Jensen Hua"
+  },
+  {
+    "slug": "exploring_and_mitigating_adversarial_manipulation_of_votingb",
+    "title": "Exploring and Mitigating Adversarial Manipulation of Voting-Based Leaderboards",
+    "date": "2026-12-28",
+    "type": "Paper Review",
+    "description": "The paper's focus on response classification as the primary attack vector is technically sound, yet it frames the problem too narrowly around the mechanism of de-anonymization rather than the resulting systemic risk.",
+    "tags": [
+      "Adversarial Attacks",
+      "Privacy",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Exploring and Mitigating Adversarial Manipulation of Voting Based Leaderboards” (p. 2) De anonymization and Reranking Attacks Against Voting Based LLM Leaderboards TLDR What : Adversaries can de anonymize models using prompt response analysis. Who's at risk : Any ranking system reliant on anonymous human voting, like Chatbot Arena. Key number : Manipulating a model by one position requires less than 1,000 votes. The Failure of Anonymous Voting Interactive, voting based evaluations have become standard for assessing Large Language Model capabilities, moving beyond static benchmarks. These systems, exemplified by Chatbot Arena, rely on user preference to generate leaderboards. The core assumption is that model responses are presented anonymously, preventing malicious interference. However, this anonymity breaks down when an attacker can reliably link a specific response to the model that generated it. The paper shows that users can break model response anonymity on the Chatbot Arena platform with high efficacy (> 95% accuracy for a target model) on a diverse set of prompts (§ 2). This capability allows the attacker to move from passive observation to active manipulation, enabling targeted voting to promote a favored model or suppress a competitor. The vulnerability surfaces because the system does not assume the user is benign; the privacy mechanism of anonymity is insufficient against a determined, knowledgeable adversary. Model Response Classifiers The "
+  },
+  {
+    "slug": "is_bestofn_the_best_of_them_coverage_scaling_and_optimality",
+    "title": "Is Best-of-N the Best of Them? Coverage, Scaling, and Optimality in Inference-Time Alignment",
+    "date": "2026-12-28",
+    "type": "Paper Review",
+    "description": "The goal of inference-time alignment is to use additional computation—such as generating multiple candidate responses—to select a response $yb$ that approximates the true optimal reward $r^\\star(x, y)$ for a given prompt $x$.",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Is Best of N the Best of Them? Coverage, Scaling, and Optimality in Inference Time Alignment” (p. 3) Inference Time Alignment: Coverage and the Limitations of Best of N Sampling TLDR What : Best of N sampling suffers from reward hacking as compute scales. Who's at risk : Deployments relying on simple inference time alignment heuristics. Key number : (No specific key number provided in the paper text to replace the flagged claim.) The Skyline and the Shortcoming of Sampling The goal of inference time alignment is to use additional computation—such as generating multiple candidate responses—to select a response $y b$ that approximates the true optimal reward $r^ star(x, y)$ for a given prompt $x$. The standard, simple approach is Best of N (BoN Alignment), which samples $N$ candidates from the base policy $ pi {ref}$ and selects the one with the highest score according to an imperfect reward model $b r$. While this method offers initial gains, the paper establishes a fundamental limit, or \"skyline,\" on performance. This skyline is dictated by the base policy's coverage, $C { pi^ star}(x)$, which measures how much the base policy samples responses that the best possible policy $ pi^ star$ can generate. The paper proves that even with infinite computation, the achievable regret is fundamentally bounded by the reward model error, $ epsilon {RM}(x)$, modulated by this coverage. The critical gap this paper addresses is that while BoN Alignment can achieve opti"
+  },
+  {
+    "slug": "otter_a_visionlanguageaction_model_with_textaware_visual_fea",
+    "title": "OTTER: A Vision-Language-Action Model with Text-Aware Visual Feature Extraction",
+    "date": "2026-12-28",
+    "type": "Paper Review",
+    "description": "Current Vision-Language-Action (VLA) models often operate by feeding visual and language features into a policy transformer independently. This structure, exemplified by models like Octo and OpenVLA, requires the policy network to learn the necessary semantic connections between…",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “OTTER: A Vision Language Action Model with Text Aware Visual Feature Extraction” (p. 8) OTTER: Preserving VLM Alignment via Text Aware Visual Feature Extraction in VLA Models TLDR What : OTTER extracts task relevant visual features guided by language instructions. Who's at risk : Systems using VLA models that fine tune large Vision Language Models. Key number : OTTER demonstrates higher success rates on both training and unseen real world robot pick and place tasks compared to Octo and OpenVLA. The Degradation from Independent Feature Passing Current Vision Language Action (VLA) models often operate by feeding visual and language features into a policy transformer independently. This structure, exemplified by models like Octo and OpenVLA, requires the policy network to learn the necessary semantic connections between the modalities from scratch or through fine tuning. The prevailing wisdom in VLA development involves taking pre trained Vision Language Models (VLMs) and fine tuning them on robotic datasets. However, this process introduces a significant weakness. Robotic datasets lack the semantic diversity present in the massive datasets used to train VLMs like CLIP. Consequently, fine tuning can cause the pre trained vision and language features to overfit to the limited robotic domain, leading to a notable drop in performance when the model encounters unseen objects or novel environments. This degradation in zero shot generalization capacity is a dire"
+  },
+  {
+    "slug": "xtransfer_attacks_towards_super_transferable_adversarial_att",
+    "title": "X-Transfer Attacks: Towards Super Transferable Adversarial Attacks on CLIP",
+    "date": "2026-12-28",
+    "type": "Paper Review",
+    "description": "where $Ri$ is the accumulative reward for encoder $f'i$, $ni$ is the total number of times $f'i$ has been selected, and $n$ is the total number of selections.",
+    "tags": [
+      "Adversarial Attacks"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “X Transfer Attacks: Towards Super Transferable Adversarial Attacks on CLIP” (p. 7) X Transfer: Achieving Universal Adversarial Perturbations Across CLIP Encoders and VLMs TLDR What : X Transfer generates Universal Adversarial Perturbations (UAPs) with super transferability. Who's at risk : CLIP encoders and large Vision Language Models (VLMs) in downstream tasks. Key number : X Transfer achieves 97.8% attack success rate on CIFAR100 ZS. The Gap in Ensemble UAP Scaling Current methods for making adversarial perturbations transfer across multiple models rely on ensemble techniques, using multiple surrogate models to enhance cross model transferability. While UAPs inherently offer cross data transferability, sample specific perturbations fail to achieve cross data or cross domain transferability. The existing literature, however, faces a significant hurdle: these ensemble methods often require computing gradients for every surrogate model in the set. When scaling up the number of surrogates ($N$) to cover a large search space, this reliance on fixed, numerous surrogates becomes computationally prohibitive. Previous works have explored ensemble methods, but they leave a substantial gap in achieving scalable, broad spectrum transferability across data, domains, models, and tasks simultaneously using UAPs. Surrogate Scaling via Non Stationary Multi Armed Bandits X Transfer tackles the computational bottleneck of large surrogate ensembles by introducing an eff"
+  },
+  {
     "slug": "antidote_postfinetuning_safety_alignment_for_large_language",
     "title": "Antidote: Post-fine-tuning Safety Alignment for Large Language Models against Harmful Fine-tuning Attack",
     "date": "2026-12-27",
