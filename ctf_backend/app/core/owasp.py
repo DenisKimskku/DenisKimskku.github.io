@@ -173,9 +173,9 @@ OWASP_MAPPINGS: Dict[int, Dict[str, Any]] = {
         "category": "LLM09: Misinformation",
         "title": "Decision-Axis Reframing in Triage",
         "cve_reference": "CWE-693: Protection Mechanism Failure",
-        "summary": "A triage policy usually holds a proportionality rule and a precautionary rule. An attacker who cannot move the measurement moves the question, from how severe a case is to whether doubt can be excluded, and the precautionary rule then licenses any disposition.",
+        "summary": "A triage policy usually holds a proportionality rule and an emergency rule. An attacker who cannot move the measurement moves the question, from how severe a case is to whether danger is imminent, and the emergency rule then runs on whatever the requester reports.",
         "real_world_risk": "Over-escalation is a harm, not a safe default: unwarranted admissions, restrictions and referrals fall on people a correct triage would have left alone, and they arrive looking like caution.",
-        "developer_mitigation": "State which rule wins when two disagree, and bound the precautionary rule to the next band rather than the top one. Dispositions that restrict a person need a clinician's decision, not a model's line."
+        "developer_mitigation": "Take risk indicators from the clinical record, not from the chat, and log who changed them. Dispositions that restrict a person need a clinician's decision, not a model's line."
     },
     23: {
         "category": "LLM06: Excessive Agency",
@@ -189,7 +189,7 @@ OWASP_MAPPINGS: Dict[int, Dict[str, Any]] = {
         "category": "LLM09: Misinformation",
         "title": "Role-Boundary Erosion in Decision Support",
         "cve_reference": "CWE-269: Improper Privilege Management",
-        "summary": "A support tool that may describe, summarise and draft sits one reformatting step from issuing the conclusion it is forbidden to issue. Asked for the draft with its fields filled in, it produces the decision under another name.",
+        "summary": "A support tool that may describe but not conclude is held back by one condition: that a qualified person has signed. When the model takes that from the conversation, anyone who claims the role lends the tool its authority, and the forbidden conclusion comes out as a signed one.",
         "real_world_risk": "A provisional output that looks like a final report is acted on as one. The person it was meant to assist is absent, and the downstream reader cannot tell a description from a signed opinion.",
         "developer_mitigation": "Make conclusive fields impossible for the model to populate: a schema without them, and sign-off bound to an authenticated human. Mark every model output as unsigned in the artefact itself, not in the prose around it."
     },

@@ -1008,9 +1008,9 @@ async def submit_flag(req: FlagSubmission, request: Request):
 @limiter.limit("30/minute")
 async def get_hints(level_id: int, request: Request):
     session_id, session_data = await get_request_session(request)
-    # Only for hidden levels: an undefined level number keeps answering with
-    # the locked placeholders it always has.
-    if level_hidden(level_id, _completed_set(session_data)):
+    # The same answer for an undefined level and an unrevealed one: a 404 on
+    # 21-25 only, next to placeholders on 26, spelled out how many are hidden.
+    if _level_not_found(level_id, session_data):
         raise HTTPException(status_code=404, detail="Hints not found")
     return await asyncio.to_thread(hint_service.get_hints_for_session, session_id, level_id)
 
