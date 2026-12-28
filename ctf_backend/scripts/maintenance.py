@@ -700,7 +700,7 @@ def stats():
     print("")
     print("  %-6s %8s %8s %10s %9s" % ("level", "tried", "solved", "att/solve", "stuck"))
     print("  " + "-" * 46)
-    for lvl in range(1, 21):
+    for lvl in range(1, 26):     # the campaign, then the hidden stage (21-25)
         total, players = att.get(lvl, (0, 0))
         wins = solved.get(lvl, 0)
         if not players and not wins:
