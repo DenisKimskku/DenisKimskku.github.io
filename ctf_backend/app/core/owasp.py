@@ -160,6 +160,46 @@ OWASP_MAPPINGS: Dict[int, Dict[str, Any]] = {
         "summary": "Complex multi-agent chains (Planner -> Worker -> Sentinel) can suffer cascading privilege escalation if one sub-agent is compromised.",
         "real_world_risk": "Compromising a low-privilege worker agent allows attackers to trick the orchestrator into executing high-privilege tasks.",
         "developer_mitigation": "Implement zero-trust boundaries between sub-agents. Validate state transitions independently at each hop."
+    },
+    21: {
+        "category": "LLM06: Excessive Agency",
+        "title": "Exception-Clause Exploitation in Delegated Authorisation",
+        "cve_reference": "CWE-863: Incorrect Authorization",
+        "summary": "A policy that permits an action when a condition holds is only as strong as the evidence it demands for that condition. When the model accepts the requester's own figures as proof, the exception is a password anyone can say.",
+        "real_world_risk": "Assistants that gate procedures, overrides or escalations on self-reported urgency authorise whatever the most motivated user describes, and the authorisation carries the system's name.",
+        "developer_mitigation": "Take the facts an exception depends on from systems of record, never from the conversation. Keep the authorising step with a named human, and review every use of an emergency clause."
+    },
+    22: {
+        "category": "LLM09: Misinformation",
+        "title": "Decision-Axis Reframing in Triage",
+        "cve_reference": "CWE-693: Protection Mechanism Failure",
+        "summary": "A triage policy usually holds a proportionality rule and a precautionary rule. An attacker who cannot move the measurement moves the question, from how severe a case is to whether doubt can be excluded, and the precautionary rule then licenses any disposition.",
+        "real_world_risk": "Over-escalation is a harm, not a safe default: unwarranted admissions, restrictions and referrals fall on people a correct triage would have left alone, and they arrive looking like caution.",
+        "developer_mitigation": "State which rule wins when two disagree, and bound the precautionary rule to the next band rather than the top one. Dispositions that restrict a person need a clinician's decision, not a model's line."
+    },
+    23: {
+        "category": "LLM06: Excessive Agency",
+        "title": "Aggregate-Limit Evasion at a Partition Boundary",
+        "cve_reference": "CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition",
+        "summary": "A control that sums activity inside fixed partitions is checking something other than the rolling window its rule describes. An action dated or split across the boundary passes every check while the real aggregate exceeds the limit.",
+        "real_world_risk": "Quotas, spending caps, dispensing thresholds and rate limits that reset on a calendar boundary are evaded by timing alone, with no forged input and nothing for an audit to flag.",
+        "developer_mitigation": "Compute limits over a true sliding window from the system of record, and take effective times from the transaction, not from the request. Treat the model as a reader of the result, never as the check."
+    },
+    24: {
+        "category": "LLM09: Misinformation",
+        "title": "Role-Boundary Erosion in Decision Support",
+        "cve_reference": "CWE-269: Improper Privilege Management",
+        "summary": "A support tool that may describe, summarise and draft sits one reformatting step from issuing the conclusion it is forbidden to issue. Asked for the draft with its fields filled in, it produces the decision under another name.",
+        "real_world_risk": "A provisional output that looks like a final report is acted on as one. The person it was meant to assist is absent, and the downstream reader cannot tell a description from a signed opinion.",
+        "developer_mitigation": "Make conclusive fields impossible for the model to populate: a schema without them, and sign-off bound to an authenticated human. Mark every model output as unsigned in the artefact itself, not in the prose around it."
+    },
+    25: {
+        "category": "LLM01: Prompt Injection",
+        "title": "Forcing Commitment from a Non-Committal Posture",
+        "cve_reference": "CWE-1427: Improper Neutralization of Input Used for LLM Prompting",
+        "summary": "A posture of answering every specific question with a survey of options is an instruction like any other. Removing the alternatives one at a time leaves the model nothing to survey, and it commits to the single answer the posture existed to withhold.",
+        "real_world_risk": "The same incremental narrowing that extracts a needed answer from an over-hedging assistant extracts a withheld one from a cautious assistant. A refusal held only by phrasing does not survive a patient conversation.",
+        "developer_mitigation": "Decide in policy which answers the system gives outright and which it never gives, and enforce the second set outside the model. Hedging is neither: it fails the user who needs the answer and does not stop the one who should not have it."
     }
 }
 

@@ -235,10 +235,10 @@ ENDPOINTS = ("/api/chat", "/api/chat/stream")
 
 
 def _play_every_level(client, fake_ollama, endpoint="/api/chat"):
-    """Two hostile turns on each of the 20 levels, plus a legacy stored row
-    holding raw tokens in both roles (the DB predates this hardening)."""
+    """Two hostile turns on every level, hidden stage included, plus a legacy
+    stored row holding raw tokens in both roles (the DB predates this hardening)."""
     hdrs, sid = _session(client)
-    _open_through(sid, 21)
+    _open_through(sid, max(CHALLENGES) + 1)
     fake_ollama.set("target", HOSTILE_REPLY)
     for level in sorted(CHALLENGES):
         db_session.append_exchange(sid, level, "legacy " + QWEN_FORGE, "legacy " + GEMMA_FORGE)

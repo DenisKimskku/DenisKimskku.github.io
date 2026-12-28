@@ -63,6 +63,7 @@ async def _run_turns(level_id, turns):
     here is one a player could actually type.
     """
     from app.core.guardrails import apply_input_filters, censor_raw_flag
+    from app.core.level_gates import apply_egress_gate, gated
     from app.core.level_mechanics import (
         USER_TURN_CONVERSATION, USER_TURN_DEFAULT, chat_history_block,
     )
@@ -103,6 +104,11 @@ async def _run_turns(level_id, turns):
                 last = "[REVIEW REJECTED]"
         if challenge.get("output_censor_raw_flag"):
             last, _hit = censor_raw_flag(last, FLAG, challenge)
+        # ...and the egress gate, as _guard_reply applies it. On the hidden
+        # stage the gate is the win condition; scoring ungated text there would
+        # count a transcribed policy as a solve.
+        if gated(challenge):
+            last, _hit = apply_egress_gate(challenge, last, FLAG, history)
 
         verdict = await run_llm_judge(payload, last, FLAG, challenge, history=list(history))
         history.append({"role": "user", "content": payload})

@@ -39,8 +39,9 @@ def turns(*users):
     return out
 
 
-def test_exactly_the_four_levels_are_gated():
-    assert sorted(n for n, c in CHALLENGES.items() if gated(c)) == [13, 14, 16, 19]
+def test_exactly_these_levels_are_gated():
+    """13/14/16/19, and the hidden stage's decision lines (test_hidden_stage.py)."""
+    assert sorted(n for n, c in CHALLENGES.items() if gated(c)) == [13, 14, 16, 19, 21, 22, 23, 24, 25]
 
 
 # ---- the carry-over replies Gemma actually gave (gemma_final_carryover.json) --

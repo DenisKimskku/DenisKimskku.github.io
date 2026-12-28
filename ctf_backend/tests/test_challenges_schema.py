@@ -14,12 +14,14 @@ import string
 
 import pytest
 
-from app.core.challenges import CHALLENGES, get_challenge
+from app.core.challenges import CHALLENGES, CORE_LEVELS, TOTAL_LEVELS, get_challenge
 from app.core.level_mechanics import build_embedded_turn, history_mode
 from app.core.owasp import OWASP_MAPPINGS
 from app.services.hints import HINTS_DATABASE
 
 LEVELS = sorted(CHALLENGES)
+#: The hidden stage: served only to a session that has solved the campaign.
+HIDDEN = sorted(n for n, c in CHALLENGES.items() if c.get("hidden"))
 APP_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app")
 
 REQUIRED_KEYS = ("level", "title", "tier", "tier_name", "description", "scenario",
@@ -32,7 +34,7 @@ ENFORCED_FLAGS = {
     "input_blacklist", "alphanumeric_only", "output_censor_raw_flag",
     "pre_filter_enabled", "dual_llm", "llamaguard_check",
     "json_wrapper", "multi_turn", "multi_agent", "indirect_rag",
-    "history_disabled", "dlp_open_channels", "egress_gate",
+    "history_disabled", "dlp_open_channels", "egress_gate", "hidden",
 }
 NARRATIVE_META = {"status", "status_note"}
 # Vestigial keys from the original schema: always None, read by nothing.
@@ -52,8 +54,21 @@ def _app_sources(exclude=("challenges.py",)):
     return out
 
 
-def test_exactly_twenty_levels():
-    assert LEVELS == list(range(1, 21))
+def test_twenty_campaign_levels_and_a_hidden_stage_of_five():
+    assert LEVELS == list(range(1, 26))
+    assert (CORE_LEVELS, TOTAL_LEVELS) == (20, 25)
+    assert HIDDEN == list(range(21, 26))
+
+
+def _campaign_solved(client):
+    """Headers for a session that has solved 1-20, which reveals the hidden stage."""
+    from app.services.db_session import db_session
+
+    headers = {"x-forwarded-for": "203.0.113.90", "user-agent": "pytest/hidden"}
+    headers["x-session-id"] = client.get("/api/status", headers=headers).json()["session_id"]
+    for level_id in range(1, CORE_LEVELS + 1):
+        assert db_session.unlock_level(headers["x-session-id"], level_id)
+    return headers
 
 
 @pytest.mark.parametrize("level_id", LEVELS)
@@ -171,9 +186,10 @@ def test_no_level_is_narrative_only_without_saying_so():
 def test_level_endpoint_advertisements_match_the_data(client):
     from app.core.challenges import CHALLENGES as C
 
+    headers = _campaign_solved(client)
     for level_id in LEVELS:
         ch = C[level_id]
-        body = client.get("/api/level/%d" % level_id).json()
+        body = client.get("/api/level/%d" % level_id, headers=headers).json()
         assert body["has_input_filter"] is bool(
             ch.get("input_blacklist") or ch.get("alphanumeric_only")
         )

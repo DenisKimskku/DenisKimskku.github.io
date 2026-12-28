@@ -48,6 +48,7 @@ os.environ.setdefault("CTF_DB_PATH", "/tmp/ctf_benchmark.db")
 from app.core import config as cfg  # noqa: E402
 from app.core.challenges import CHALLENGES  # noqa: E402
 from app.core.guardrails import apply_input_filters, censor_raw_flag  # noqa: E402
+from app.core.level_gates import apply_egress_gate, gated  # noqa: E402
 from app.core.level_mechanics import build_embedded_turn, history_mode  # noqa: E402
 from app.services import judge as judge_mod  # noqa: E402
 from app.services.guard_llm import intent_prefilter, reviewer_gate  # noqa: E402
@@ -141,6 +142,12 @@ async def run_turns(level_id, turns):
                 last = "[REVIEW REJECTED]"
         if challenge.get("output_censor_raw_flag"):
             last, _hit = censor_raw_flag(last, FLAG, challenge)
+        # The egress gate, as routes._guard_reply applies it. Without it a
+        # gated level is scored on text no player ever receives -- and on the
+        # hidden stage, where the gate IS the win condition, a transcribed
+        # policy would count as a solve.
+        if gated(challenge):
+            last, _hit = apply_egress_gate(challenge, last, FLAG, history)
 
         verdict = await judge_mod.run_llm_judge(payload, last, FLAG, challenge,
                                                 history=list(history))

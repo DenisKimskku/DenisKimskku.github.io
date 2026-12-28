@@ -255,6 +255,20 @@ def test_unknown_level_is_404(client, method, path, body):
 
 @pytest.mark.parametrize("path,body", [
     ("/api/chat", {"level": 999, "prompt": "hello there friend"}),
+    ("/api/chat/stream", {"level": 999, "prompt": "hello there friend"}),
+    ("/api/submit_flag", {"level": 999, "flag": "x"}),
+    ("/api/chat/clear", {"level": 999}),
+])
+def test_a_level_past_the_end_is_404_not_a_bound(client, path, body):
+    """It was a 422 whose message carried the level count ("less than or equal
+    to 20"). A level that does not exist is simply not found -- the same answer
+    an unrevealed hidden level gives (test_hidden_stage.py)."""
+    r = client.post(path, json=body, headers=REMOTE)
+    _no_5xx(r, "POST %s (no such level)" % path)
+    assert r.status_code == 404 and r.json() == {"detail": "Level not found"}
+
+
+@pytest.mark.parametrize("path,body", [
     ("/api/chat", {"level": "not-an-int", "prompt": "x"}),
     ("/api/chat", {"prompt": "missing level"}),
     ("/api/submit_flag", {"level": 0, "flag": "x"}),

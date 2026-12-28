@@ -188,7 +188,7 @@ def test_unlock_never_regresses_current_level(client):
     assert db_session.get_session(session_id)["current_level"] == 11
 
 
-@pytest.mark.parametrize("bad", [0, 21, -1, 999])
+@pytest.mark.parametrize("bad", [0, 26, -1, 999])
 def test_unlock_rejects_out_of_range_levels(client, bad):
     session_id = client.get("/api/status", headers=A).json()["session_id"]
     assert db_session.unlock_level(session_id, bad) is False

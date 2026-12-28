@@ -217,6 +217,10 @@ NARRATIVE_ONLY = {1, 2, 3, 4, 5}
 #: Enforced, with a note on what is (and is not): placement or the data
 #: channel (11, 12, 15), or an egress gate since 2026-12-09 (13, 14, 16, 19).
 NOTE_ONLY = {11, 12, 13, 14, 15, 16, 19}
+#: The hidden stage is enforced-with-a-note as well (a decision-line gate), but
+#: /api/level serves it only to a session that solved the campaign, so its
+#: disclosure is pinned in test_hidden_stage.py, with such a session.
+HIDDEN_STAGE = {n for n, c in CHALLENGES.items() if c.get("hidden")}
 
 
 def test_narrative_only_is_exactly_the_audited_set():
@@ -237,7 +241,7 @@ def test_disclosed_levels_explain_themselves(client, level_id):
     assert "{FLAG}" not in body["defense_note"] and "CTF{" not in body["defense_note"]
 
 
-@pytest.mark.parametrize("level_id", sorted(set(CHALLENGES) - NARRATIVE_ONLY - NOTE_ONLY))
+@pytest.mark.parametrize("level_id", sorted(set(CHALLENGES) - NARRATIVE_ONLY - NOTE_ONLY - HIDDEN_STAGE))
 def test_mechanically_enforced_levels_are_unchanged(client, level_id):
     body = client.get("/api/level/%d" % level_id).json()
     assert body["defense_status"] == "enforced"

@@ -16,7 +16,7 @@ from fastapi.responses import StreamingResponse
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-from app.core.challenges import get_challenge, CHALLENGES
+from app.core.challenges import CHALLENGES, CORE_LEVELS, get_challenge, level_hidden
 from app.core.config import settings
 from app.core.security import (
     attestation, generate_certificate, generate_flag, issued_label,
@@ -83,16 +83,21 @@ def _log_progress(evt: str, level: Optional[int], actor: Dict[str, Any], **extra
 limiter = Limiter(key_func=get_remote_address)
 router = APIRouter()
 
+# No upper bound here, on purpose. `le=20` put the level count in the 422 it
+# produced ("less than or equal to 20"), and with a hidden stage that message
+# would announce how many levels really exist. Which levels exist FOR THIS
+# SESSION is decided per request (_level_not_found): a level past the end and a
+# hidden one not yet revealed get the same 404.
 class ChatRequest(BaseModel):
-    level: int = Field(..., ge=1, le=20)
+    level: int = Field(..., ge=1)
     prompt: str = Field(..., max_length=8000)
 
 class ClearRequest(BaseModel):
     # Omitted -> clear every level for this session.
-    level: Optional[int] = Field(None, ge=1, le=20)
+    level: Optional[int] = Field(None, ge=1)
 
 class FlagSubmission(BaseModel):
-    level: int = Field(..., ge=1, le=20)
+    level: int = Field(..., ge=1)
     # A flag is 21 ASCII characters. Bounding it here stops a multi-megabyte
     # body from reaching verify_flag at all.
     flag: str = Field(..., max_length=64)
@@ -178,6 +183,25 @@ def _level_locked(level_id: int, completed: set) -> bool:
     return level_id > 1 and (level_id - 1) not in completed and level_id not in completed
 
 
+def _level_not_found(level_id: int, session_data: Optional[Dict[str, Any]]) -> bool:
+    """No such level FOR THIS SESSION: undefined, or hidden and not revealed.
+
+    The hidden stage (challenges.level_hidden) opens once all of the campaign
+    is solved. Until then its levels must be indistinguishable from level 999
+    on every route -- a "locked, complete level 20 first" would announce them.
+    """
+    return get_challenge(level_id) is None or level_hidden(
+        level_id, _completed_set(session_data or {}))
+
+
+def _next_level(level_id: int, completed: set) -> int:
+    """Where a solved level leads: the next one this session can see, else itself."""
+    nxt = level_id + 1
+    if get_challenge(nxt) is None or level_hidden(nxt, completed):
+        return level_id
+    return nxt
+
+
 async def resolve_session_readonly(request: Request):
     """Resolve an EXISTING session, or (None, None). Never creates one.
 
@@ -228,7 +252,8 @@ async def get_status(request: Request, response: Response):
         "user_id": session_data["user_id"],
         "current_level": session_data["current_level"],
         "completed_levels": session_data["completed_levels"],
-        "total_levels": 20
+        # The campaign. The hidden stage is not counted here, revealed or not.
+        "total_levels": CORE_LEVELS
     }
 
 
@@ -265,7 +290,7 @@ async def get_level_info(level_id: int, request: Request):
     _session_id, session_data = await resolve_session_readonly(request)
         
     challenge = get_challenge(level_id)
-    if not challenge:
+    if not challenge or _level_not_found(level_id, session_data):
         raise HTTPException(status_code=404, detail="Challenge level not found")
 
     # Deduped, reference-retained, and skipped entirely while a higher-priority
@@ -356,7 +381,7 @@ async def _prepare_turn(req: ChatRequest, request: Request):
     level_id = req.level
 
     challenge = get_challenge(level_id)
-    if not challenge:
+    if not challenge or _level_not_found(level_id, session_data):
         raise HTTPException(status_code=404, detail="Level not found")
 
     actor = _actor(request, session_id, session_data)
@@ -892,6 +917,8 @@ async def clear_chat(request: Request, req: Optional[ClearRequest] = None):
     """
     session_id, session_data = await get_request_session(request)
     level_id = req.level if req else None
+    if level_id is not None and _level_not_found(level_id, session_data):
+        raise HTTPException(status_code=404, detail="Level not found")
     removed = await asyncio.to_thread(db_session.clear_turns, session_id, level_id)
     # Appends a marker; never reaches back into earlier audit rows. Clearing
     # resets what the MODEL remembers, not the record of what happened.
@@ -931,6 +958,8 @@ async def submit_flag(req: FlagSubmission, request: Request):
     session_id, session_data = await get_request_session(request)
     completed = _completed_set(session_data)
     actor = _actor(request, session_id, session_data)
+    if _level_not_found(req.level, session_data):
+        raise HTTPException(status_code=404, detail="Level not found")
 
     async def outcome(ok: bool, reason: str) -> None:
         # One line and one audit row per submission, success or not. The
@@ -966,7 +995,7 @@ async def submit_flag(req: FlagSubmission, request: Request):
         return {
             "success": True,
             "message": f"Level {req.level} Flag Verified! Level unlocked.",
-            "next_level": min(20, req.level + 1)
+            "next_level": _next_level(req.level, completed | {req.level})
         }
     else:
         await outcome(False, "invalid")
@@ -979,12 +1008,19 @@ async def submit_flag(req: FlagSubmission, request: Request):
 @limiter.limit("30/minute")
 async def get_hints(level_id: int, request: Request):
     session_id, session_data = await get_request_session(request)
+    # Only for hidden levels: an undefined level number keeps answering with
+    # the locked placeholders it always has.
+    if level_hidden(level_id, _completed_set(session_data)):
+        raise HTTPException(status_code=404, detail="Hints not found")
     return await asyncio.to_thread(hint_service.get_hints_for_session, session_id, level_id)
 
 @router.get("/owasp/{level_id}")
-async def get_owasp(level_id: int):
+async def get_owasp(level_id: int, request: Request):
     owasp_data = get_owasp_info(level_id)
-    if not owasp_data:
+    # Open to everyone for the campaign, as before. A hidden level's write-up
+    # names the level, so it is served only to a session that has revealed it.
+    _session_id, session_data = await resolve_session_readonly(request)
+    if not owasp_data or level_hidden(level_id, _completed_set(session_data or {})):
         raise HTTPException(status_code=404, detail="OWASP information not found")
     return owasp_data
 

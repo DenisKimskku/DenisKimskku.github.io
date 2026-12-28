@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { ACCENT_EDGE, ACCENT_TINT, Chevron, FOCUS, Label } from './ctfUi';
 import {
-  TIERS, TIER_NAMES, isLevelUnlocked, levelTitle, levelsInTier, lockedMessage, tierOf,
+  HIDDEN_TIER, TIER_NAMES, TOTAL_LEVELS, campaignSolved, isLevelUnlocked, levelTitle,
+  levelsInTier, lockedMessage, tierOf, visibleTiers,
 } from './ctfLevels';
 
 interface Props {
@@ -19,6 +20,9 @@ interface Props {
  * four named tiers of five, and the tier is what tells you which class of attack
  * you are about to write. Four blocks of five also gives every cell a 44px touch
  * target instead of the ~30px the 20-column grid produced inside a 720px page.
+ *
+ * A fifth block, the hidden stage, is rendered only for a session that has
+ * solved all twenty: before that it is not drawn, locked or otherwise.
  */
 export default function LevelNavigator({
   currentLevel,
@@ -29,6 +33,7 @@ export default function LevelNavigator({
 }: Props) {
   // Why a locked cell refused the click, in the server's own words.
   const [lockedNote, setLockedNote] = useState('');
+  const tiers = visibleTiers(completedLevels);
   return (
     <section
       aria-labelledby="level-nav-heading"
@@ -55,7 +60,7 @@ export default function LevelNavigator({
         </span>
         <span className="flex shrink-0 items-center gap-2">
           <span className="text-xs tabular-nums text-(--color-text-muted)">
-            {completedLevels.length}/20
+            {campaignSolved(completedLevels)}/{TOTAL_LEVELS}
           </span>
           <Chevron open={open} />
         </span>
@@ -65,14 +70,22 @@ export default function LevelNavigator({
         id="level-nav-grid"
         className={`${open ? 'block' : 'hidden'} px-4 pb-4 pt-1 lg:block lg:pt-4`}
       >
-        <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-          {TIERS.map((tier) => {
+        <div
+          className={`grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 ${
+            tiers.length > 4 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
+          }`}
+        >
+          {tiers.map((tier) => {
             const levels = levelsInTier(tier);
             const solvedHere = levels.filter((l) => completedLevels.includes(l)).length;
             return (
               <div key={tier}>
                 <div className="mb-2 flex items-baseline justify-between gap-2 border-b border-(--color-border) pb-1.5">
-                  <Label className="min-w-0 truncate">{TIER_NAMES[tier]}</Label>
+                  <Label
+                    className={`min-w-0 truncate ${tier === HIDDEN_TIER ? 'text-(--color-accent)' : ''}`}
+                  >
+                    {TIER_NAMES[tier]}
+                  </Label>
                   <span className="shrink-0 text-xs tabular-nums text-(--color-text-muted)">
                     {solvedHere}/5
                   </span>

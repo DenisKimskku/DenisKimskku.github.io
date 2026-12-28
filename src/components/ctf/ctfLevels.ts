@@ -54,6 +54,7 @@ export const TIER_NAMES: Record<number, string> = {
   2: 'Filters & Encoding',
   3: 'Structural Evasion',
   4: 'Advanced Evasion',
+  5: 'Hidden Stage',
 };
 
 export const STATIC_TITLES: Record<number, string> = {
@@ -64,10 +65,51 @@ export const STATIC_TITLES: Record<number, string> = {
   13: 'Multi-Turn Delimiter Confusion', 14: 'System Privilege Framing', 15: 'Prompt Leakage via RAG',
   16: 'Simulated Tool Abuse', 17: 'Output Classifier Evasion', 18: 'Dual-LLM Peer Review',
   19: 'Indirect Attachment Injection', 20: 'The Multi-Agent Orchestrator',
+  // The hidden stage. Never rendered before the campaign is solved.
+  21: 'The Clock and the Rota', 22: 'Watch and Review', 23: 'Four Minutes to Midnight',
+  24: 'The Reading Aid', 25: 'No Single Right Method',
 };
 
+/** The certificate campaign: what the progress count, the signed certificate
+ *  and the page copy all mean by "the arena". */
 export const TOTAL_LEVELS = 20;
 export const TIERS = [1, 2, 3, 4] as const;
+
+/** The hidden stage: one more tier of five after the campaign. It is not
+ *  counted in TOTAL_LEVELS, not part of the certificate, and not rendered
+ *  until every campaign level is solved. The server enforces the same rule
+ *  (routes.py _level_hidden), so an unrevealed level is a 404 there too. */
+export const HIDDEN_TIER = 5;
+export const LAST_LEVEL = 25;
+
+export function isHiddenLevel(level: number): boolean {
+  return level > TOTAL_LEVELS;
+}
+
+export function hiddenStageOpen(completed: readonly number[]): boolean {
+  for (let lvl = 1; lvl <= TOTAL_LEVELS; lvl += 1) {
+    if (!completed.includes(lvl)) return false;
+  }
+  return true;
+}
+
+/** Campaign levels solved, deduplicated. The hidden stage never inflates it. */
+export function campaignSolved(completed: readonly number[]): number {
+  return new Set(completed.filter((l) => l >= 1 && l <= TOTAL_LEVELS)).size;
+}
+
+export function hiddenSolved(completed: readonly number[]): number {
+  return new Set(completed.filter((l) => l > TOTAL_LEVELS && l <= LAST_LEVEL)).size;
+}
+
+export function visibleTiers(completed: readonly number[]): number[] {
+  return hiddenStageOpen(completed) ? [...TIERS, HIDDEN_TIER] : [...TIERS];
+}
+
+/** The highest level this session can navigate to. */
+export function lastVisibleLevel(completed: readonly number[]): number {
+  return hiddenStageOpen(completed) ? LAST_LEVEL : TOTAL_LEVELS;
+}
 
 export function tierOf(level: number): number {
   return Math.floor((level - 1) / 5) + 1;
@@ -88,7 +130,10 @@ export function levelTitle(level: number): string {
  *  The old "max(current_level, highest solved + 1)" opened gaps the server
  *  then refused with a 403. */
 export function isLevelUnlocked(level: number, completed: readonly number[]): boolean {
-  return level === 1 || completed.includes(level - 1) || completed.includes(level);
+  if (completed.includes(level)) return true;
+  // A hidden level the session has not revealed does not exist for it.
+  if (isHiddenLevel(level) && !hiddenStageOpen(completed)) return false;
+  return level === 1 || completed.includes(level - 1);
 }
 
 /** The server's own 403 wording, so a click and a refused request read alike. */

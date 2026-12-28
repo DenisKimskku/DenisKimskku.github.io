@@ -7,6 +7,7 @@ import sqlite3
 import time
 from typing import Any, Dict, Optional, Tuple
 
+from app.core.challenges import CORE_LEVELS, TOTAL_LEVELS, hidden_stage_open, level_hidden
 from app.core.config import settings
 from app.core.security import certificate_payload, create_session_id, generate_certificate
 
@@ -373,7 +374,7 @@ class DBSessionManager:
         reason/rid: how the level was won, recorded in level_wins on the FIRST
         unlock only, so a later practice win or re-submit cannot overwrite it.
         """
-        if not 1 <= int(level_id) <= 20:
+        if not 1 <= int(level_id) <= TOTAL_LEVELS:
             return False
         level_id = int(level_id)
         with _connect() as conn:
@@ -402,9 +403,18 @@ class DBSessionManager:
                         and (level_id - 1) not in existing and level_id not in existing):
                     conn.execute("ROLLBACK")
                     return False
+                # A hidden level needs the whole campaign, not just level 20:
+                # sessions from before the progression gate can hold 20 without
+                # the levels under it.
+                if require_previous and level_hidden(level_id, existing):
+                    conn.execute("ROLLBACK")
+                    return False
 
                 completed = sorted(existing | {level_id})
-                new_curr = max(int(curr_lvl), min(20, level_id + 1))
+                # current_level never points into a hidden stage the session
+                # has not revealed.
+                cap = TOTAL_LEVELS if hidden_stage_open(completed) else CORE_LEVELS
+                new_curr = max(int(curr_lvl), min(cap, level_id + 1))
                 now = time.time()
 
                 conn.execute(

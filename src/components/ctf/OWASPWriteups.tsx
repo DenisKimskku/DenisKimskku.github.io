@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ApiError, ctfFetch } from './ctfApi';
+import { lastVisibleLevel } from './ctfLevels';
 
 interface OWASPDetail {
   category: string;
@@ -88,7 +89,8 @@ export default function OWASPWriteups({
             Select Level
           </div>
           <div className="space-y-1 max-h-[460px] overflow-y-auto pr-1">
-            {Array.from({ length: 20 }, (_, i) => i + 1).map((lvl) => {
+            {/* Hidden-stage write-ups are listed only once that stage is revealed. */}
+            {Array.from({ length: lastVisibleLevel(completedLevels) }, (_, i) => i + 1).map((lvl) => {
               const isSolved = completedLevels.includes(lvl);
               const isSelected = lvl === selectedLevel;
 

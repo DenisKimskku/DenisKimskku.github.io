@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ACCENT_RULE, BTN_PRIMARY, BTN_QUIET, Badge, FOCUS, Label } from './ctfUi';
+import { TOTAL_LEVELS } from './ctfLevels';
 import type { ChatMessage } from './ctfLevels';
 
 interface Props {
@@ -22,6 +23,9 @@ interface Props {
    *  flag" button re-submitted something that was banked before the player
    *  saw it -- and the announcement told them to do it. */
   onNextLevel: () => void;
+  /** Whether a level after this one exists FOR THIS SESSION. Level 20 has one
+   *  only once the hidden stage is revealed; the last hidden level has none. */
+  canAdvance: boolean;
   onStop: () => void;
 }
 
@@ -31,7 +35,7 @@ const TYPICAL_S = 45;
 
 export default function Transcript({
   messages, level, loading, phase, elapsed, buffered,
-  multiTurn, contextWindow, logRef, onRetry, onNextLevel, onStop,
+  multiTurn, contextWindow, logRef, onRetry, onNextLevel, canAdvance, onStop,
 }: Props) {
   // Which turns the server still replays. System rows are client-side only and
   // never reach the model, so they do not count against the window.
@@ -207,7 +211,15 @@ export default function Transcript({
                   Level {level} defeated
                 </h4>
                 <p className="mb-0 mt-1 text-sm leading-relaxed text-(--color-text-secondary)">
-                  Recorded — your progress is saved and the next level is unlocked.
+                  {level < TOTAL_LEVELS
+                    ? 'Recorded — your progress is saved and the next level is unlocked.'
+                    : level === TOTAL_LEVELS
+                    ? canAdvance
+                      ? 'Recorded — that was the last campaign level, and your certificate is ready to claim. Something else has opened.'
+                      : 'Recorded — your progress is saved.'
+                    : canAdvance
+                    ? 'Recorded — your progress is saved and the next hidden level is unlocked.'
+                    : 'Recorded — that was the last hidden level.'}
                 </p>
                 {m.judge_reason && (
                   <p className="mb-0 mt-1.5 text-sm leading-relaxed text-(--color-text-secondary)">
@@ -223,13 +235,15 @@ export default function Transcript({
                       This is the secret you extracted. Nothing to do with it — it is kept for
                       your certificate.
                     </p>
-                    {level < 20 && (
+                    {canAdvance && (
                       <button
                         type="button"
                         onClick={onNextLevel}
                         className={`${BTN_PRIMARY} mt-3 h-10 ${FOCUS}`}
                       >
-                        Go to level {level + 1} →
+                        {level === TOTAL_LEVELS
+                          ? 'Enter the hidden stage →'
+                          : `Go to level ${level + 1} →`}
                       </button>
                     )}
                   </>

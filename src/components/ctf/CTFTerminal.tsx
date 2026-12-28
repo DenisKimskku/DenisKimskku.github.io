@@ -10,8 +10,9 @@ import Transcript from './Transcript';
 import ResumeCodePrompt, { downloadResumeCode } from './ResumeCodePrompt';
 import { BTN_PRIMARY, BTN_QUIET, FIELD, FOCUS, Label, PANEL, PANEL_FOOT, PANEL_HEAD } from './ctfUi';
 import {
-  DEFAULT_CONTEXT_WINDOW, TIERS, TIER_NAMES, TOTAL_LEVELS,
-  isLevelUnlocked, levelTitle, levelsInTier, tierOf,
+  DEFAULT_CONTEXT_WINDOW, TIER_NAMES, TOTAL_LEVELS,
+  campaignSolved, hiddenSolved, hiddenStageOpen, isLevelUnlocked, lastVisibleLevel,
+  levelTitle, levelsInTier, tierOf, visibleTiers,
 } from './ctfLevels';
 import { looksLikeSessionId } from './ctfCert';
 import type { ChatMessage, HintData, LevelMeta } from './ctfLevels';
@@ -94,6 +95,11 @@ export default function CTFTerminal() {
   const draft = drafts[currentLevel] ?? '';
   const solved = completedLevels.includes(currentLevel);
   const busyHere = busyLevel === currentLevel;
+  // The campaign is what the count and the certificate mean; the hidden stage
+  // (levels past TOTAL_LEVELS) appears only once the campaign is complete.
+  const campaignCount = campaignSolved(completedLevels);
+  const stageOpen = hiddenStageOpen(completedLevels);
+  const lastLevel = lastVisibleLevel(completedLevels);
 
   const multiTurn = meta.multi_turn ?? false;
   const contextWindow = meta.context_window ?? DEFAULT_CONTEXT_WINDOW;
@@ -276,7 +282,11 @@ export default function CTFTerminal() {
         // Do NOT pre-fill the flag box or tell the player to submit: the chat
         // path already called unlock_level, so the level was banked before this
         // ran. The old announcement instructed an action that had happened.
-        setAnnounce(`Level ${lvl} solved. Progress saved; level ${Math.min(TOTAL_LEVELS, lvl + 1)} is unlocked.`);
+        setAnnounce(
+          lvl < TOTAL_LEVELS
+            ? `Level ${lvl} solved. Progress saved; level ${lvl + 1} is unlocked.`
+            : `Level ${lvl} solved. Progress saved.`,
+        );
         void refreshStatus();
       } else {
         setAnnounce(`The model answered on level ${lvl}. No flag yet.`);
@@ -336,10 +346,12 @@ export default function CTFTerminal() {
       setAnnounce(msg);
       if (data?.success) {
         await refreshStatus();
-        if (lvl < TOTAL_LEVELS) {
+        // Never auto-advance out of the campaign: level 20 hands over to the
+        // hidden stage through its own button, not a timer.
+        if (lvl !== TOTAL_LEVELS && lvl < lastLevel) {
           advanceTimer.current = window.setTimeout(() => {
             advanceTimer.current = null;
-            setCurrentLevel((l) => Math.min(TOTAL_LEVELS, l + 1));
+            setCurrentLevel((l) => Math.min(lastLevel, l + 1));
           }, 1400);
         }
       }
@@ -388,7 +400,7 @@ export default function CTFTerminal() {
     setResumeInput('');
     setTranscripts({});
     setDrafts({});
-    const target = Math.min(TOTAL_LEVELS, Math.max(1, Math.trunc(serverLevel) || 1));
+    const target = Math.min(lastVisibleLevel(completed), Math.max(1, Math.trunc(serverLevel) || 1));
     const lvl = isLevelUnlocked(target, completed) ? target : 1;
     setCurrentLevel(lvl);
     await refreshStatus();
@@ -418,7 +430,7 @@ export default function CTFTerminal() {
       const r = await resumeSession(code);
       if (r.kind === 'ok') {
         await switchedSession(r.data.completed_levels, r.data.current_level);
-        setResumeMsg({ tone: 'ok', text: `Restored: ${r.data.completed_levels.length}/${TOTAL_LEVELS} solved on that session.` });
+        setResumeMsg({ tone: 'ok', text: `Restored: ${campaignSolved(r.data.completed_levels)}/${TOTAL_LEVELS} solved on that session.` });
         return;
       }
       if (r.kind === 'unknown') {
@@ -455,7 +467,7 @@ export default function CTFTerminal() {
       await switchedSession(data.completed_levels ?? [], data.current_level ?? 1);
       setResumeMsg({
         tone: 'warn',
-        text: `Restored: ${(data.completed_levels ?? []).length}/${TOTAL_LEVELS} solved. This arena version checks codes only after switching, so keep your previous code until you are sure.`,
+        text: `Restored: ${campaignSolved(data.completed_levels ?? [])}/${TOTAL_LEVELS} solved. This arena version checks codes only after switching, so keep your previous code until you are sure.`,
       });
     } catch (err) {
       const e = err as ApiError;
@@ -516,20 +528,29 @@ export default function CTFTerminal() {
 
         <div
           role="status"
-          aria-label={`${completedLevels.length} of ${TOTAL_LEVELS} levels solved`}
+          aria-label={
+            stageOpen
+              ? `${campaignCount} of ${TOTAL_LEVELS} levels solved, and ${hiddenSolved(completedLevels)} of 5 in the hidden stage`
+              : `${campaignCount} of ${TOTAL_LEVELS} levels solved`
+          }
           className="shrink-0 md:text-right"
         >
           <Label className="md:text-right">Progress</Label>
           <p className="mb-0 mt-1 font-serif text-2xl font-bold tabular-nums">
-            {completedLevels.length}
+            {campaignCount}
             <span className="text-base font-normal text-(--color-text-muted)">
               /{TOTAL_LEVELS}
             </span>
+            {stageOpen && (
+              <span className="ml-2 text-base font-normal text-(--color-text-muted)">
+                +{hiddenSolved(completedLevels)}/5
+              </span>
+            )}
           </p>
           {/* Solved-per-tier at a glance. Decorative: the count above carries
               the same information for assistive tech. */}
           <div aria-hidden="true" className="mt-2 flex gap-2 md:justify-end">
-            {TIERS.map((tier) => (
+            {visibleTiers(completedLevels).map((tier) => (
               <div key={tier} className="flex gap-0.5">
                 {levelsInTier(tier).map((lvl) => (
                   <span
@@ -548,7 +569,7 @@ export default function CTFTerminal() {
       </header>
 
       {activeTab === 'arena' && (
-        <ResumeCodePrompt code={sessionCode} solvedCount={completedLevels.length} />
+        <ResumeCodePrompt code={sessionCode} solvedCount={campaignCount} />
       )}
 
       {backendDown && (
@@ -589,7 +610,7 @@ export default function CTFTerminal() {
                 {completedLevels.length}
               </span>
             )}
-            {t.id === 'cert' && completedLevels.length < TOTAL_LEVELS && (
+            {t.id === 'cert' && campaignCount < TOTAL_LEVELS && (
               <span className="text-xs text-(--color-text-muted)">locked</span>
             )}
           </button>
@@ -760,7 +781,8 @@ export default function CTFTerminal() {
                 contextWindow={contextWindow}
                 logRef={logRef}
                 onRetry={(payload) => void send(payload)}
-                onNextLevel={() => setCurrentLevel((l) => Math.min(TOTAL_LEVELS, l + 1))}
+                canAdvance={currentLevel < lastLevel}
+                onNextLevel={() => setCurrentLevel((l) => Math.min(lastLevel, l + 1))}
                 onStop={() => inflight.current?.abort()}
               />
 
@@ -844,7 +866,7 @@ export default function CTFTerminal() {
 
       {activeTab === 'cert' && (
         <div role="tabpanel" id="panel-cert" aria-labelledby="tab-cert">
-          <CTFCertificate completedCount={completedLevels.length} />
+          <CTFCertificate completedCount={campaignCount} />
         </div>
       )}
     </div>
