@@ -33,7 +33,7 @@ Once the differences are identified via the eigenspectrum, the framework introdu
 
 ## Limitations
 
-The theoretical guarantees provided rely on specific conditions, such as the normalized block kernel matrices having bounded Frobenius norms ($\epsilon_1$) or $\ell_2$-operator norms ($\epsilon_2$). Furthermore, the use of Random Fourier Features (RFFs) to handle shift-invariant kernels introduces an approximation error, bounded by \$128 \log(3/\delta) / m$, which requires careful tuning of the feature count $m$ versus the desired accuracy $\delta$. The threat model is focused on comparative structural divergence, not adversarial injection into the embedding space itself.
+The theoretical guarantees provided rely on specific conditions, such as the normalized block kernel matrices having bounded Frobenius norms ($\epsilon_1$) or $\ell_2$-operator norms ($\epsilon_2$). Furthermore, the use of Random Fourier Features (RFFs) to handle shift-invariant kernels introduces an approximation error, bounded by $128 \log(3/\delta) / m$, which requires careful tuning of the feature count $m$ versus the desired accuracy $\delta$. The threat model is focused on comparative structural divergence, not adversarial injection into the embedding space itself.
 
 ## What practitioners should do
 
