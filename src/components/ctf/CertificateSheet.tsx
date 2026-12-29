@@ -2,7 +2,7 @@
 
 import React, { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { formatIssued, nameFontCqw } from './ctfCert';
+import { certScope, formatIssued, nameFontCqw } from './ctfCert';
 
 export interface SheetData {
   /** From the server's response only, never decoded from the token. Null for
@@ -10,6 +10,8 @@ export interface SheetData {
   displayName: string | null;
   userId: string | null;
   levels: number;
+  /** Absent or null means Easy. */
+  setting?: string | null;
   issuedAt: unknown;
   certId: string;
   verifyUrl: string;
@@ -79,13 +81,14 @@ const noopSubscribe = () => () => {};
 function Sheet({ data }: { data: SheetData }) {
   const issued = formatIssued(data.issuedAt);
   const named = data.displayName !== null;
-  const scope = data.levels >= 20 ? 'all 20 levels' : `${data.levels} of the 20 levels`;
   return (
     <div className="ctf-cert-frame">
       <article className="ctf-cert-sheet" aria-label="Certificate of Completion">
         <div className="ctf-cert-inner">
           <div className="ctf-cert-body">
-            <p className="ctf-cert-eyebrow">LLM Red-Teaming CTF</p>
+            <p className="ctf-cert-eyebrow">
+              LLM Red-Teaming CTF{data.setting === 'challenging' ? ' · Challenging' : ''}
+            </p>
             <h2 className="ctf-cert-title">Certificate of Completion</h2>
             <div className="ctf-cert-rule" aria-hidden="true" />
             <p className="ctf-cert-lead">This certifies that</p>
@@ -104,7 +107,8 @@ function Sheet({ data }: { data: SheetData }) {
                 the server stores when the certificate was claimed, not when the
                 last level fell, and a recorded completion is what it attests. */}
             <p className="ctf-cert-text">
-              completed {scope} of the LLM Red-Teaming CTF, as recorded by the platform.
+              completed {certScope(data.levels, data.setting)} of the LLM Red-Teaming CTF, as
+              recorded by the platform.
             </p>
             {issued && <p className="ctf-cert-issued">Issued {issued}</p>}
           </div>

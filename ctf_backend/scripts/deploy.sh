@@ -37,12 +37,37 @@ case "$(_abs "$MLX_MODEL")/" in
         exit 1 ;;
 esac
 
+# The Challenging setting's prompts and checks are not in git (this repo is
+# public). Deploying a checkout without them would delete the live copy
+# (--delete) and switch the setting off for everyone who is playing it.
+# check.py knows which files belong to it.
+if [ ! -f "$SRC/app/private/check.py" ]; then
+    echo "FATAL: $SRC/app/private/ is missing; nothing was synced." >&2
+    echo "       Copy it from $DEST/app/private, or unpack the newest" >&2
+    echo "       $DEST/data/backups/ctf_private_*.tar.gz into $SRC/app first." >&2
+    exit 1
+fi
+
+"${CTF_VENV:-$HOME/.venvs/ctf}/bin/python" "$SRC/app/private/check.py" || {
+    echo "FATAL: app/private/ failed its checks; nothing was synced." >&2
+    exit 1
+}
+
+# The signing keys. A checkout without a .env (a worktree, a fresh clone) is
+# fine as long as the runtime already has one.
+if [ ! -f "$SRC/.env" ] && [ ! -f "$DEST/.env" ]; then
+    echo "FATAL: no .env in $SRC or $DEST; nothing was synced." >&2
+    exit 1
+fi
+
 # data/ is EXCLUDED on purpose: it holds the live player database, the WAL, and
 # the backups. Syncing it would overwrite real progress with whatever happened
 # to be in the repo checkout. /models/ likewise, as a second line behind the
 # check above (an excluded path is also protected from --delete). Anchored, so
-# a future app/models/ package still deploys.
+# a future app/models/ package still deploys. /.env holds the live signing keys:
+# a sync must neither overwrite them nor, from a checkout without one, delete them.
 rsync -a --delete \
+    --exclude '/.env' \
     --exclude 'data/' \
     --exclude '/models/' \
     --exclude '__pycache__/' \
@@ -50,8 +75,7 @@ rsync -a --delete \
     --exclude '.pytest_cache/' \
     "$SRC"/ "$DEST"/
 
-# .env carries the signing keys and is gitignored, so rsync above may not have
-# it if the repo copy was cleaned. Never overwrite an existing runtime .env.
+# First deploy only. Never overwrite an existing runtime .env.
 if [ -f "$SRC/.env" ] && [ ! -f "$DEST/.env" ]; then
     cp "$SRC/.env" "$DEST/.env"
     chmod 600 "$DEST/.env"

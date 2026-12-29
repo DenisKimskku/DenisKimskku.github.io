@@ -27,7 +27,20 @@ if ! sqlite3 "$DEST" "PRAGMA integrity_check;" | grep -q '^ok$'; then
 fi
 log "OK local backup: $DEST ($(stat -f%z "$DEST") bytes, $(sqlite3 "$DEST" 'select count(*) from sessions;') sessions)"
 
+# app/private is in no git history, so without this the live copy is the only
+# one. For the owner alone, and not mirrored: a share does not keep mode 600.
+if [ -d "$BACKEND_DIR/app/private" ]; then
+    PRIVATE="$BACKUP_DIR/ctf_private_$(date +%Y%m%d_%H%M%S).tar.gz"
+    if (umask 077 && tar -czf "$PRIVATE" --exclude '__pycache__' -C "$BACKEND_DIR/app" private) \
+            && tar -tzf "$PRIVATE" >/dev/null; then
+        log "OK private archive: $PRIVATE"
+    else
+        log "FATAL: archive of app/private failed, removing $PRIVATE"; rm -f "$PRIVATE"; exit 1
+    fi
+fi
+
 find "$BACKUP_DIR" -name 'ctf_progress_*.db' -mtime +$RETAIN_DAYS -delete
+find "$BACKUP_DIR" -name 'ctf_private_*.tar.gz' -mtime +$RETAIN_DAYS -delete
 log "retention: $(ls -1 "$BACKUP_DIR"/ctf_progress_*.db 2>/dev/null | wc -l | tr -d ' ') snapshots kept"
 
 # /Volumes/Surveillance did not exist; AI_Security_Feed is the mounted volume.

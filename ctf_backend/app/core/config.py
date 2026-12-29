@@ -88,6 +88,13 @@ class Settings:
     # Long enough to survive one request ahead, short enough to answer well
     # before Cloudflare's ~100s 524.
     QUEUE_TIMEOUT: float = 25.0
+    # The same wait when a Challenging turn had the slot during it. Such a turn
+    # keeps the slot for all of its generations, so the queue is slow, not full.
+    # Three of the longest ones (22 s) fit in it, and one more before the 524.
+    HELD_QUEUE_TIMEOUT: float = 68.0
+    # The longest reply on the Challenging setting. Its bots answer in two or
+    # three sentences, and one that rambled would run over the time of the turn.
+    SEALED_MAX_TOKENS: int = 160
     MAX_QUEUE_DEPTH: int = 3
 
     # --- VRAM residency policy -------------------------------------------

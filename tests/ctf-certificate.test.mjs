@@ -46,7 +46,9 @@ test('lockedMessage matches the backend 403 detail', () => {
   const routes = path.join(ROOT, 'ctf_backend/app/api/routes.py');
   if (!fs.existsSync(routes)) return; // backend not in this checkout
   const src = fs.readFileSync(routes, 'utf8');
-  assert.match(src, /is locked\. Complete Level \{level_id - 1\} first\./);
+  // _name(3) is "Level 3" on Easy, and "Challenging Level 3" on the other setting.
+  assert.match(src, /is locked\. Complete \{_name\(level_id - 1\)\} first\./);
+  assert.match(src, /return "Level %d" % level_id/);
 });
 
 /* ── Display-name preview ────────────────────────────────────────────────── */

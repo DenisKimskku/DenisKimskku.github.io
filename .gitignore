@@ -89,3 +89,7 @@ public/atlas/
 
 # wrangler's local state/cache
 .wrangler/
+
+# The Challenging setting's prompts and checks. This repository is public;
+# deploy.sh refuses to run without them.
+ctf_backend/app/private/

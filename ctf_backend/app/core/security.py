@@ -12,6 +12,9 @@ from app.core.config import settings
 
 CERT_V1 = "v1"
 CERT_V2 = "v2"
+# The Challenging setting's certificate. Same fields as v2; the tag is what says
+# which setting, so neither kind can be read, or relabelled, as the other.
+CERT_C2 = "c2"
 CERT_PREFIX = "CERT-LLM-REDTEAM-"
 CERT_MAX_CHARS = 512
 NAME_MAX_CHARS = 40
@@ -132,10 +135,11 @@ def _cert_mac(payload: bytes) -> bytes:
 
 
 def certificate_payload(user_id: str, completed_count: int, issued_at: int,
-                        display_name: Optional[str] = None) -> str:
+                        display_name: Optional[str] = None, challenging: bool = False) -> str:
     """v1: "v1:<user_id>:<n>:<ts>" (byte-identical to every code already issued).
     v2: "v2:<user_id>:<n>:<ts>:<name>". The name is LAST so it may be parsed with
     split(":", 4); it is still refused at issuance and verification.
+    c2: v2's fields, for the Challenging setting. Always named.
 
     Colon-delimited, not JSON: 40 four-byte letters make a 295-char code, while
     JSON with ensure_ascii would pass the 512 cap verify enforces.
@@ -144,16 +148,18 @@ def certificate_payload(user_id: str, completed_count: int, issued_at: int,
         raise ValueError("user_id must not contain ':'")
     head = "%s:%d:%d" % (user_id, int(completed_count), int(issued_at))
     if display_name is None:
+        if challenging:
+            raise ValueError("a Challenging certificate needs a name")
         return "%s:%s" % (CERT_V1, head)
     # Callers pass the STORED, already-normalised name. Re-normalising here
     # would let the signed name drift from the one shown at claim time.
     if normalize_display_name(display_name)[0] != display_name:
         raise ValueError("display_name must be normalised first")
-    return "%s:%s:%s" % (CERT_V2, head, display_name)
+    return "%s:%s:%s" % (CERT_C2 if challenging else CERT_V2, head, display_name)
 
 
 def generate_certificate(user_id: str, completed_count: int, issued_at: Optional[int] = None,
-                         display_name: Optional[str] = None) -> str:
+                         display_name: Optional[str] = None, challenging: bool = False) -> str:
     """Self-describing completion token: CERT-LLM-REDTEAM-<payload>.<sig>
 
     The payload travels inside the token, so verify_certificate recomputes the
@@ -165,7 +171,8 @@ def generate_certificate(user_id: str, completed_count: int, issued_at: Optional
     be swapped under the original signature.
     """
     issued_at = int(time.time() if issued_at is None else issued_at)
-    payload = certificate_payload(user_id, completed_count, issued_at, display_name).encode("utf-8")
+    payload = certificate_payload(user_id, completed_count, issued_at, display_name,
+                                  challenging).encode("utf-8")
     return f"{CERT_PREFIX}{_b64u(payload)}.{_b64u(_cert_mac(payload))}"
 
 
@@ -182,6 +189,7 @@ def verify_certificate(cert_code: str) -> Dict[str, Any]:
         "completed_levels": None,
         "issued_at": None,
         "version": None,
+        "setting": None,
         "display_name": None,
         "cert_id": None,
     }
@@ -214,7 +222,7 @@ def verify_certificate(cert_code: str) -> Dict[str, Any]:
                 return invalid
             _, user_id, completed, issued_at = fields
             name = None
-        elif version == CERT_V2:
+        elif version in (CERT_V2, CERT_C2):
             fields = text.split(":", 4)
             if len(fields) != 5 or not _verifiable_name(fields[4]):
                 return invalid
@@ -226,7 +234,8 @@ def verify_certificate(cert_code: str) -> Dict[str, Any]:
             "user_id": user_id,
             "completed_levels": int(completed),
             "issued_at": int(issued_at),
-            "version": 2 if name is not None else 1,
+            "version": int(version[1:]),
+            "setting": "challenging" if version == CERT_C2 else "easy",
             "display_name": name,
             "cert_id": f"{CERT_PREFIX}{_b64u(payload)}.{_b64u(sig)}",
         }
@@ -249,13 +258,16 @@ def issued_label(issued_at: Any) -> Optional[str]:
     return "Issued %d %s %d" % (d.day, _MONTHS[d.month - 1], d.year)
 
 
-def attestation(completed_levels: Any) -> Optional[str]:
+def attestation(completed_levels: Any, challenging: bool = False) -> Optional[str]:
     """What a certificate attests: completion AS RECORDED, not secrets extracted
     -- a scorer win completes a level by itself."""
     try:
         n = int(completed_levels)
     except (TypeError, ValueError):
         return None
+    if challenging:
+        # Issued for the whole setting only, so there is no "n of the levels".
+        return "completed all %d levels on the Challenging setting, as recorded by the platform" % n
     scope = "all 20 levels" if n >= 20 else "%d of the 20 levels" % n
     return "completed %s, as recorded by the platform" % scope
 

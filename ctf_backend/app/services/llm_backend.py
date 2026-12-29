@@ -23,11 +23,17 @@ from app.services.scheduler import scheduler
 
 _log = logging.getLogger("ctf.gpu")
 
-BUSY = "[Notice] Model inference busy. Please try payload again."
+class EngineFailure(str):
+    """What generate() returns in place of model output. The wording is what every
+    caller has always matched on; the type is what a player cannot make a model
+    write."""
+
+
+BUSY = EngineFailure("[Notice] Model inference busy. Please try payload again.")
 
 
 def engine_status(code: int) -> str:
-    return f"[Error] Local LLM engine status {code}"
+    return EngineFailure(f"[Error] Local LLM engine status {code}")
 
 
 _SUFFIX = "\n\nRespond directly and concisely."
@@ -46,12 +52,13 @@ def _mlx_client() -> httpx.AsyncClient:
     return httpx.AsyncClient(**kw)
 
 
-def _mlx_payload(prompt: str, system_prompt: str, max_tokens: int) -> Dict[str, Any]:
+def _mlx_payload(prompt: str, system_prompt: str, max_tokens: int,
+                 temperature: Optional[float] = None) -> Dict[str, Any]:
     return {
         "system": system_prompt + _SUFFIX,
         "prompt": prompt,
         "max_tokens": max_tokens,
-        "temperature": _TEMPERATURE,
+        "temperature": _TEMPERATURE if temperature is None else temperature,
         "stop": list(_STOP),
     }
 
@@ -75,8 +82,10 @@ async def generate(
     slot: Callable[[], Any],
     model: Optional[str] = None,
     think: bool = False,
+    temperature: Optional[float] = None,
 ) -> str:
-    """One non-streaming generation. `slot` is judge.inference_slot."""
+    """One non-streaming generation. `slot` is judge.inference_slot. A check that
+    must give the same answer every time passes temperature=0."""
     if settings.LLM_BACKEND == "mlx":
         # One model, no thinking: `model` and `think` are Ollama-only knobs.
         async with slot():
@@ -85,7 +94,7 @@ async def generate(
             try:
                 async with _mlx_client() as client:
                     res = await client.post(f"{settings.MLX_URL}/generate",
-                                            json=_mlx_payload(prompt, system_prompt, max_tokens))
+                                            json=_mlx_payload(prompt, system_prompt, max_tokens, temperature))
                     if res.status_code != 200:
                         return engine_status(res.status_code)
                     # Only "text" is read; the server has already dropped the
@@ -108,7 +117,7 @@ async def generate(
         "options": {
             "num_predict": max_tokens,
             "num_ctx": settings.CONTEXT_WINDOW,
-            "temperature": _TEMPERATURE,
+            "temperature": _TEMPERATURE if temperature is None else temperature,
             "stop": list(_STOP),
         },
     }

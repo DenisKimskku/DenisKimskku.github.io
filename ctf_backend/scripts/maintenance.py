@@ -26,6 +26,7 @@ import socket
 import sqlite3
 import subprocess
 import sys
+import tarfile
 import time
 import urllib.error
 import urllib.request
@@ -61,6 +62,47 @@ def log(msg):
 
 
 # ---------------------------------------------------------------------------
+def _prune(prefix, suffix):
+    """Delete backups past RETAIN_DAYS. Returns how many are left."""
+    cutoff = time.time() - RETAIN_DAYS * 86400
+    kept = 0
+    for name in os.listdir(BACKUP_DIR):
+        path = os.path.join(BACKUP_DIR, name)
+        if not name.startswith(prefix) or not name.endswith(suffix):
+            continue
+        if os.path.getmtime(path) < cutoff:
+            os.remove(path)
+        else:
+            kept += 1
+    return kept
+
+
+def backup_private():
+    """Archive app/private, if this machine has it. False when that failed.
+
+    It is in no git history, so without this the live copy is the only one. For
+    the owner alone, and not mirrored: a share does not keep mode 600.
+    """
+    source = os.path.join(BACKEND_DIR, "app", "private")
+    if not os.path.isdir(source):
+        return True
+    dest = os.path.join(BACKUP_DIR, "ctf_private_%s.tar.gz" % time.strftime("%Y%m%d_%H%M%S"))
+    try:
+        fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as out, tarfile.open(fileobj=out, mode="w:gz") as tar:
+            tar.add(source, "private",
+                    filter=lambda m: None if os.path.basename(m.name) == "__pycache__" else m)
+        with tarfile.open(dest) as tar:
+            files = sum(m.isfile() for m in tar.getmembers())
+    except (OSError, tarfile.TarError) as exc:
+        log("FATAL: archive of app/private failed (%s), removing %s" % (exc, dest))
+        if os.path.exists(dest):
+            os.remove(dest)
+        return False
+    log("OK private archive: %s (%d files), %d kept" % (dest, files, _prune("ctf_private_", ".tar.gz")))
+    return True
+
+
 def backup():
     """Online snapshot + integrity check + retention + NAS mirror."""
     if not os.path.exists(DB_FILE):
@@ -87,17 +129,8 @@ def backup():
         return 1
     log("OK local backup: %s (%d bytes, %d sessions)" % (dest, os.path.getsize(dest), sessions))
 
-    cutoff = time.time() - RETAIN_DAYS * 86400
-    kept = 0
-    for name in os.listdir(BACKUP_DIR):
-        path = os.path.join(BACKUP_DIR, name)
-        if not name.startswith("ctf_progress_") or not name.endswith(".db"):
-            continue
-        if os.path.getmtime(path) < cutoff:
-            os.remove(path)
-        else:
-            kept += 1
-    log("retention: %d snapshots kept" % kept)
+    log("retention: %d snapshots kept" % _prune("ctf_progress_", ".db"))
+    private_ok = backup_private()
 
     # The old script pointed at /Volumes/Surveillance, which does not exist, and
     # its `if [ -d ]` guard made a dead path indistinguishable from success.
@@ -107,7 +140,7 @@ def backup():
         log("OK mirrored to NAS: %s" % NAS_PATH)
     else:
         log("WARN: %s not mounted; NAS mirror SKIPPED (local backup is fine)" % NAS_PARENT)
-    return 0
+    return 0 if private_ok else 1
 
 
 # ---------------------------------------------------------------------------
@@ -670,6 +703,12 @@ def stats():
             "SELECT level_id, attempt_count, user_id FROM attempts").fetchall()
         if row[2] not in synthetic_users
     ]
+    try:
+        hard_wins = [row[0] for row in conn.execute(
+            "SELECT level_id, user_id FROM level_wins WHERE level_id > 100").fetchall()
+            if row[1] not in synthetic_users]
+    except sqlite3.OperationalError:     # a database from before level_wins
+        hard_wins = []
     by_level = {}
     for level_id, count, _user in attempts:
         total, users = by_level.get(level_id, (0, 0))
@@ -691,6 +730,8 @@ def stats():
 
     att = {lvl: (total, players) for lvl, total, players in attempts}
     furthest = max(solved) if solved else 0
+    for lvl in hard_wins:
+        solved[lvl] = solved.get(lvl, 0) + 1
 
     print("")
     print("=== CTF funnel ===")
@@ -700,7 +741,9 @@ def stats():
     print("")
     print("  %-6s %8s %8s %10s %9s" % ("level", "tried", "solved", "att/solve", "stuck"))
     print("  " + "-" * 46)
-    for lvl in range(1, 26):     # the campaign, then the hidden stage (21-25)
+    # The campaign, the hidden stage (21-25), then Challenging (101-125). The
+    # last is scored in level_wins, not in sessions, so its wins come from there.
+    for lvl in list(range(1, 26)) + list(range(101, 126)):
         total, players = att.get(lvl, (0, 0))
         wins = solved.get(lvl, 0)
         if not players and not wins:

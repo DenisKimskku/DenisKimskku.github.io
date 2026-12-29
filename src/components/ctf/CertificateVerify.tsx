@@ -211,6 +211,7 @@ function Verdict({ certId, info }: { certId: string; info: VerifyInfo }) {
           displayName: name,
           userId: info.user_id,
           levels,
+          setting: info.setting,
           issuedAt: info.issued_at,
           certId,
           verifyUrl: verifyPageUrl(SITE_URL, certId),
@@ -252,10 +253,16 @@ function Details({
           <dd className="mb-0 font-mono">{info.user_id}</dd>
         </div>
       )}
+      {info.setting && (
+        <div className={row}>
+          <dt className="text-(--color-text-muted)">Setting</dt>
+          <dd className="mb-0">{info.setting === 'challenging' ? 'Challenging' : 'Easy'}</dd>
+        </div>
+      )}
       {info.completed_levels != null && (
         <div className={row}>
           <dt className="text-(--color-text-muted)">Levels completed</dt>
-          <dd className="mb-0 tabular-nums">{info.completed_levels}/20</dd>
+          <dd className="mb-0 tabular-nums">{info.completed_levels}/{info.total_levels ?? 20}</dd>
         </div>
       )}
       {issued && (

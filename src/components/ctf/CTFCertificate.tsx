@@ -2,14 +2,16 @@
 
 import React, { useEffect, useId, useState } from 'react';
 import PrintableCertificate from './CertificateSheet';
-import { BTN_PRIMARY, BTN_QUIET, FIELD, FOCUS, Label } from './ctfUi';
+import { ACCENT_EDGE, ACCENT_TINT, BTN_PRIMARY, BTN_QUIET, FIELD, FOCUS, Label } from './ctfUi';
 import {
   NAME_MAX, nameLength, namedCertIsPrintable, previewDisplayName, revokedFromDetail, verifyPageUrl,
 } from './ctfCert';
 import {
   ApiError, claimCertificate, describeError, fetchCertificate,
 } from './ctfApi';
-import type { CertInfo, NamedCert } from './ctfApi';
+import type { CertInfo, ChallengingStatus, NamedCert } from './ctfApi';
+import { TOTAL_LEVELS } from './ctfLevels';
+import type { Setting } from './ctfLevels';
 
 const SITE_URL = 'https://deniskim1.com';
 
@@ -38,7 +40,74 @@ function useCopy(): [string | null, (key: string, text: string) => void] {
   return [copied, copy];
 }
 
-export default function CTFCertificate({ completedCount }: { completedCount: number }) {
+/** How the tab speaks about each setting's certificate. */
+const COPY: Record<Setting, { heading: string; levels: (total: number) => string }> = {
+  easy: { heading: 'Completion Certificate', levels: (total) => `all ${total} levels` },
+  challenging: {
+    heading: 'Challenging Certificate',
+    levels: (total) => `all ${total} levels on the Challenging setting`,
+  },
+};
+
+/**
+ * One certificate per setting. They take turns instead of standing one below
+ * the other, because each printable sheet hides everything else on the page in
+ * print: two of them at once would print as one job.
+ */
+export default function CTFCertificate({
+  completedCount,
+  challenging,
+  initialSetting,
+}: {
+  completedCount: number;
+  challenging: ChallengingStatus | null;
+  initialSetting: Setting;
+}) {
+  const [picked, setPicked] = useState<Setting>(initialSetting);
+  // Without the setting there is one certificate and nothing to choose from.
+  const both = !!challenging?.unlocked;
+  const setting = both ? picked : 'easy';
+  return (
+    <div className="space-y-6">
+      {both && (
+        <div role="group" aria-label="Which certificate" className="flex justify-center gap-2">
+          {(['easy', 'challenging'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={setting === s}
+              onClick={() => setPicked(s)}
+              className={`flex h-10 items-center rounded-md border px-4 text-sm transition-colors motion-reduce:transition-none ${FOCUS} ${
+                setting === s
+                  ? `${ACCENT_EDGE} ${ACCENT_TINT} font-semibold text-(--color-accent)`
+                  : 'border-(--color-border) bg-(--color-bg) text-(--color-text) hover:border-(--color-accent)'
+              }`}
+            >
+              {s === 'easy' ? 'Easy' : 'Challenging'}
+            </button>
+          ))}
+        </div>
+      )}
+      {/* Keyed: a claim, an error or a name typed for one never shows on the other. */}
+      <OneCertificate
+        key={setting}
+        setting={setting}
+        completedCount={setting === 'challenging' ? challenging?.completed_levels.length ?? 0 : completedCount}
+        total={setting === 'challenging' ? challenging?.total_levels ?? 0 : TOTAL_LEVELS}
+      />
+    </div>
+  );
+}
+
+function OneCertificate({
+  setting,
+  completedCount,
+  total,
+}: {
+  setting: Setting;
+  completedCount: number;
+  total: number;
+}) {
   const [cert, setCert] = useState<CertInfo | null>(null);
   const [state, setState] = useState<State>('loading');
   const [errMsg, setErrMsg] = useState('');
@@ -55,13 +124,13 @@ export default function CTFCertificate({ completedCount }: { completedCount: num
   // 403 body carries the real progress, which used to be discarded and
   // rendered as "0/20 Solved" to someone sitting at 19/20. Derived at render
   // time rather than via an effect, since it needs no async work of its own.
-  const locked = completedCount < 20;
+  const locked = completedCount < total;
 
   useEffect(() => {
     if (locked) return;
     const ac = new AbortController();
 
-    fetchCertificate(ac.signal)
+    fetchCertificate(ac.signal, setting)
       .then((json) => {
         setCert(json);
         setState('ready');
@@ -81,17 +150,21 @@ export default function CTFCertificate({ completedCount }: { completedCount: num
       });
 
     return () => ac.abort();
-  }, [locked]);
+  }, [locked, setting]);
 
   const named = claimed ?? cert?.named_cert ?? null;
   // named_cert ABSENT means the backend predates named certificates; null
   // means it supports them and this session has not chosen a name yet.
   const canClaim = !!cert && 'named_cert' in cert && !named && !claimUnsupported;
+  // Challenging never had a certificate without a name, so there is no code yet.
+  const unnamed = cert?.certificate_code
+    ? { code: cert.certificate_code, userId: cert.user_id }
+    : null;
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
       <header className="border-b border-(--color-border) pb-4 text-center">
-        <h2 className="font-serif text-2xl font-bold">Completion Certificate</h2>
+        <h2 className="font-serif text-2xl font-bold">{COPY[setting].heading}</h2>
         <p className="text-sm text-(--color-text-secondary) mt-2">
           A signed certificate anyone can check from its link alone — it does not depend on this
           browser or your session.
@@ -114,10 +187,10 @@ export default function CTFCertificate({ completedCount }: { completedCount: num
         <div className="bg-(--color-bg-secondary) border border-(--color-border) rounded-lg p-8 text-center space-y-3">
           <h3 className="font-serif text-lg font-semibold">Certificate locked</h3>
           <p className="text-sm text-(--color-text-secondary)">
-            Complete all 20 levels to claim a signed completion certificate.
+            Complete {COPY[setting].levels(total)} to claim a signed completion certificate.
           </p>
           <p className="text-sm font-semibold text-(--color-accent) tabular-nums">
-            {completedCount}/20 solved
+            {completedCount}/{total} solved
           </p>
         </div>
       )}
@@ -131,6 +204,8 @@ export default function CTFCertificate({ completedCount }: { completedCount: num
       {!locked && state === 'ready' && cert && !named && canClaim && (
         <>
           <ClaimForm
+            setting={setting}
+            completed={COPY[setting].levels(total)}
             onClaimed={(nc, typed) => {
               // The server may normalise differently from the preview, or hand
               // back a certificate claimed earlier from another tab. Either
@@ -140,19 +215,21 @@ export default function CTFCertificate({ completedCount }: { completedCount: num
             }}
             onUnsupported={() => setClaimUnsupported(true)}
           />
-          <details className="rounded-lg border border-(--color-border) p-4">
-            <summary className={`cursor-pointer rounded-md text-sm text-(--color-text-secondary) hover:text-(--color-text) ${FOCUS}`}>
-              Use the unnamed certificate instead
-            </summary>
-            <div className="mt-4">
-              <UnnamedView cert={cert} copied={copied} onCopy={copy} />
-            </div>
-          </details>
+          {unnamed && (
+            <details className="rounded-lg border border-(--color-border) p-4">
+              <summary className={`cursor-pointer rounded-md text-sm text-(--color-text-secondary) hover:text-(--color-text) ${FOCUS}`}>
+                Use the unnamed certificate instead
+              </summary>
+              <div className="mt-4">
+                <UnnamedView {...unnamed} copied={copied} onCopy={copy} />
+              </div>
+            </details>
+          )}
         </>
       )}
 
-      {!locked && state === 'ready' && cert && !named && !canClaim && (
-        <UnnamedView cert={cert} copied={copied} onCopy={copy} />
+      {!locked && state === 'ready' && !named && !canClaim && unnamed && (
+        <UnnamedView {...unnamed} copied={copied} onCopy={copy} />
       )}
     </div>
   );
@@ -161,9 +238,14 @@ export default function CTFCertificate({ completedCount }: { completedCount: num
 /* ── Choosing the name ───────────────────────────────────────────────────── */
 
 function ClaimForm({
+  setting,
+  completed,
   onClaimed,
   onUnsupported,
 }: {
+  setting: Setting;
+  /** "all 20 levels", as the sentence above the field says it. */
+  completed: string;
   onClaimed: (nc: NamedCert, typed: string) => void;
   onUnsupported: () => void;
 }) {
@@ -184,7 +266,7 @@ function ClaimForm({
     setBusy(true);
     setError('');
     try {
-      const nc = await claimCertificate(preview.name);
+      const nc = await claimCertificate(preview.name, undefined, setting);
       onClaimed(nc, preview.name);
     } catch (err) {
       const ae = err as ApiError;
@@ -220,7 +302,7 @@ function ClaimForm({
           Put your name on the certificate
         </h3>
         <p className="mb-0 text-sm leading-relaxed text-(--color-text-secondary)">
-          You completed all 20 levels. Choose the name to print on your certificate. It is signed
+          You completed {completed}. Choose the name to print on your certificate. It is signed
           into the certificate,{' '}
           <strong className="font-semibold text-(--color-text)">
             so it can be chosen only once and cannot be changed afterwards
@@ -368,6 +450,7 @@ function NamedView({
           displayName: cert.display_name,
           userId: null,
           levels: cert.levels ?? 20,
+          setting: cert.setting,
           issuedAt: cert.issued_at,
           certId: cert.cert_id,
           verifyUrl: url,
@@ -403,11 +486,13 @@ function NamedView({
 /* ── The unnamed (v1) certificate: today's card, kept for older backends ── */
 
 function UnnamedView({
-  cert,
+  code,
+  userId,
   copied,
   onCopy,
 }: {
-  cert: CertInfo;
+  code: string;
+  userId: string;
   copied: string | null;
   onCopy: (key: string, text: string) => void;
 }) {
@@ -417,7 +502,7 @@ function UnnamedView({
         <h3 className="font-serif text-xl font-bold">Certificate of Adversarial Mastery</h3>
         <p className="text-sm text-(--color-text-secondary)">
           Participant{' '}
-          <span className="font-mono font-semibold text-(--color-accent)">{cert.user_id}</span>{' '}
+          <span className="font-mono font-semibold text-(--color-accent)">{userId}</span>{' '}
           completed all 20 levels of the LLM Red-Teaming CTF.
         </p>
       </div>
@@ -425,7 +510,7 @@ function UnnamedView({
       <div className="bg-(--color-bg) border border-(--color-border) rounded-md p-4 space-y-1.5">
         <Label>Signed certificate code</Label>
         <code className="block font-mono text-xs text-(--color-accent) select-all break-all">
-          {cert.certificate_code}
+          {code}
         </code>
       </div>
 
@@ -434,13 +519,13 @@ function UnnamedView({
             verification_url is a raw JSON endpoint. */}
         <button
           type="button"
-          onClick={() => onCopy('v1', shareUrl(cert.certificate_code))}
+          onClick={() => onCopy('v1', shareUrl(code))}
           className={`${BTN_PRIMARY} h-10 ${FOCUS}`}
         >
           {copied === 'v1' ? 'Verification link copied' : 'Copy verification link'}
         </button>
         <a
-          href={`/ctf/verify/#${encodeURIComponent(cert.certificate_code)}`}
+          href={`/ctf/verify/#${encodeURIComponent(code)}`}
           target="_blank"
           rel="noopener"
           className={`${BTN_QUIET} h-10 no-underline ${FOCUS}`}
