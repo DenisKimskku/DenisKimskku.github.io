@@ -8,13 +8,13 @@ import time
 import uuid
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.api.routes import limiter, router
+from app.api.routes import is_admin, limiter, router
 from app.core.config import settings
 
 app = FastAPI(
@@ -140,7 +140,7 @@ async def root():
 
 
 @app.get("/health")
-async def health():
+async def health(request: Request):
     """Side-effect-free dependency check.
 
     /api/status was never a health check: it calls get_or_create_session, which
@@ -180,7 +180,9 @@ async def health():
         out["checks"]["ollama"] = {"ok": False, "error": str(exc)}
         out["status"] = "degraded"
 
-    out["checks"]["inference_slots_free"] = inference_semaphore._value
+    # Operator only: whether the model is busy is not the public's to watch.
+    if is_admin(request):
+        out["checks"]["inference_slots_free"] = inference_semaphore._value
     return out
 
 

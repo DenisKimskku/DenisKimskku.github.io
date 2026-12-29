@@ -206,6 +206,13 @@ async def test_target_call_uses_bounded_context(fake_ollama):
     assert opts["num_predict"] == settings.MAX_TOKENS
 
 
+async def test_a_check_can_fix_the_temperature(fake_ollama):
+    """0 must not be mistaken for "not given"."""
+    await query_ollama("a prompt", "a system prompt")
+    await query_ollama("a prompt", "a system prompt", temperature=0.0)
+    assert [c["payload"]["options"]["temperature"] for c in fake_ollama.target_calls] == [0.6, 0.0]
+
+
 async def test_keep_alive_comes_from_the_scheduler(fake_ollama):
     """It must never be a hardcoded literal: judge.py used to send "24h" while
     scheduler.py sent "5m", and the two fought over one global Ollama setting.

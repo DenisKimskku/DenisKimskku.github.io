@@ -3,11 +3,14 @@
 import React, { useState } from 'react';
 import { ACCENT_EDGE, ACCENT_TINT, Chevron, FOCUS, Label } from './ctfUi';
 import {
-  HIDDEN_TIER, TIER_NAMES, TOTAL_LEVELS, campaignSolved, isLevelUnlocked, levelTitle,
-  levelsInTier, lockedMessage, tierOf, visibleTiers,
+  HIDDEN_TIER, TIER_NAMES, TOTAL_LEVELS, campaignSolved, isUnlockedOn, levelTitle,
+  levelsInTier, lockedMessage, tierOf, tiersOn,
 } from './ctfLevels';
+import type { Setting } from './ctfLevels';
 
 interface Props {
+  setting: Setting;
+  /** Plain numbers on either setting: level 3 of Challenging is 3 here. */
   currentLevel: number;
   completedLevels: number[];
   onSelect: (level: number) => void;
@@ -22,9 +25,11 @@ interface Props {
  * target instead of the ~30px the 20-column grid produced inside a 720px page.
  *
  * A fifth block, the hidden stage, is rendered only for a session that has
- * solved all twenty: before that it is not drawn, locked or otherwise.
+ * solved all twenty: before that it is not drawn, locked or otherwise. Whoever
+ * can open Challenging has solved all twenty, so that map draws all five.
  */
 export default function LevelNavigator({
+  setting,
   currentLevel,
   completedLevels,
   onSelect,
@@ -33,14 +38,15 @@ export default function LevelNavigator({
 }: Props) {
   // Why a locked cell refused the click, in the server's own words.
   const [lockedNote, setLockedNote] = useState('');
-  const tiers = visibleTiers(completedLevels);
+  const hard = setting === 'challenging';
+  const tiers = tiersOn(setting, completedLevels);
   return (
     <section
       aria-labelledby="level-nav-heading"
       className="rounded-lg border border-(--color-border) bg-(--color-bg-secondary)"
     >
       <h2 id="level-nav-heading" className="sr-only">
-        Challenge levels
+        {hard ? 'Challenging levels' : 'Challenge levels'}
       </h2>
 
       {/* Below lg the 20-cell map would push the console off the first screen,
@@ -53,14 +59,16 @@ export default function LevelNavigator({
         className={`flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left lg:hidden ${FOCUS}`}
       >
         <span className="min-w-0">
-          <Label>All levels</Label>
+          <Label>{hard ? 'All Challenging levels' : 'All levels'}</Label>
           <span className="mt-0.5 block truncate text-sm text-(--color-text)">
             Level {currentLevel} · {levelTitle(currentLevel)}
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-2">
           <span className="text-xs tabular-nums text-(--color-text-muted)">
-            {campaignSolved(completedLevels)}/{TOTAL_LEVELS}
+            {hard
+              ? `${completedLevels.length}/${tiers.length * 5}`
+              : `${campaignSolved(completedLevels)}/${TOTAL_LEVELS}`}
           </span>
           <Chevron open={open} />
         </span>
@@ -93,7 +101,7 @@ export default function LevelNavigator({
                 <div className="grid grid-cols-5 gap-1.5">
                   {levels.map((lvl) => {
                     const solved = completedLevels.includes(lvl);
-                    const unlocked = isLevelUnlocked(lvl, completedLevels);
+                    const unlocked = isUnlockedOn(setting, lvl, completedLevels);
                     const selected = lvl === currentLevel;
                     const state = solved ? ', solved' : unlocked ? '' : ', locked';
                     return (
@@ -145,8 +153,8 @@ export default function LevelNavigator({
           {lockedNote}
         </p>
         <p className="mb-0 mt-4 text-xs leading-5 text-(--color-text-muted)">
-          You are on tier {tierOf(currentLevel)}. Levels unlock in order; solving one opens the next
-          and unlocks its OWASP post-mortem.
+          You are on tier {tierOf(currentLevel)}. Levels unlock in order; solving one opens the
+          next{hard ? '.' : ' and unlocks its OWASP post-mortem.'}
         </p>
       </div>
     </section>

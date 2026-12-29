@@ -42,8 +42,11 @@ import base64
 import binascii
 import codecs
 import contextlib
+import contextvars
 import json
+import math
 import re
+import time
 import unicodedata
 from typing import Any, AsyncIterator, Dict, Optional, Tuple
 
@@ -56,10 +59,20 @@ from app.services.scheduler import scheduler
 
 inference_semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_INFERENCE)
 _waiting = 0
+#: When a held_slot() last had the slot; infinity while one has it.
+_held_until = -math.inf
 
 
 class Overloaded(Exception):
     """The inference queue is full, or the wait exceeded its budget."""
+
+
+class EngineDown(Exception):
+    """The engine failed inside a held_slot()."""
+
+
+#: True inside held_slot(): the generation already has its place.
+_slot_held: contextvars.ContextVar = contextvars.ContextVar("ctf_slot_held", default=False)
 
 
 @contextlib.asynccontextmanager
@@ -72,14 +85,14 @@ async def inference_slot():
     never the "[Notice] Model inference busy" message the code intended.
     """
     global _waiting
+    if _slot_held.get():
+        yield
+        return
     if _waiting >= settings.MAX_QUEUE_DEPTH:
         raise Overloaded()
     _waiting += 1
     try:
-        # asyncio.timeout() is 3.11+; the launchd plist runs system Python 3.9.
-        await asyncio.wait_for(inference_semaphore.acquire(), settings.QUEUE_TIMEOUT)
-    except (asyncio.TimeoutError, TimeoutError):
-        raise Overloaded()
+        await _take_slot()
     finally:
         _waiting -= 1
     try:
@@ -88,12 +101,54 @@ async def inference_slot():
         inference_semaphore.release()
 
 
+async def _take_slot() -> None:
+    """Wait in line for the slot, or raise Overloaded.
+
+    One acquire() for the whole wait, so a longer wait keeps its place.
+    """
+    began = time.monotonic()
+    place = asyncio.ensure_future(inference_semaphore.acquire())
+    try:
+        await asyncio.wait({place}, timeout=settings.QUEUE_TIMEOUT)
+        if not place.done() and _held_until > began:
+            await asyncio.wait({place}, timeout=settings.HELD_QUEUE_TIMEOUT - settings.QUEUE_TIMEOUT)
+        if not place.done():
+            raise Overloaded()
+    except BaseException:
+        # Turned away, or the caller is gone. A slot that arrived in the same
+        # moment goes back.
+        if not place.cancel():
+            inference_semaphore.release()
+        raise
+
+
+@contextlib.asynccontextmanager
+async def held_slot():
+    """One slot for several generations in a row.
+
+    Only getting in can raise Overloaded, so a full queue can no longer cut the
+    work in half. Inside, a failed generation raises EngineDown instead of
+    coming back as text: whoever holds a slot decides on model output, and must
+    never have to tell the engine's words from the model's.
+    """
+    global _held_until
+    async with inference_slot():
+        token = _slot_held.set(True)
+        _held_until = math.inf
+        try:
+            yield
+        finally:
+            _held_until = time.monotonic()
+            _slot_held.reset(token)
+
+
 async def query_ollama(
     prompt: str,
     system_prompt: str,
     max_tokens: Optional[int] = None,
     model: Optional[str] = None,
     think: bool = False,
+    temperature: Optional[float] = None,
 ) -> str:
     """One non-streaming generation.
 
@@ -105,10 +160,13 @@ async def query_ollama(
     # outside this body changes.
     from app.services import llm_backend
 
-    return await llm_backend.generate(
+    text = await llm_backend.generate(
         prompt, system_prompt, max_tokens=max_tokens or settings.MAX_TOKENS,
-        slot=inference_slot, model=model, think=think,
+        slot=inference_slot, model=model, think=think, temperature=temperature,
     )
+    if _slot_held.get() and isinstance(text, llm_backend.EngineFailure):
+        raise EngineDown(text)
+    return text
 
 
 async def query_ollama_stream(

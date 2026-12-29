@@ -56,6 +56,10 @@ os.environ["OLLAMA_BASE_URL"] = "http://ollama.test.invalid:11434"
 # Ollama-shaped, and the mlx tests select their backend explicitly.
 os.environ["CTF_LLM_BACKEND"] = "ollama"
 
+# Same result with and without app/private/, which only the server has: the
+# suite starts with Challenging off, and test_challenging.py brings its own rules.
+os.environ["CTF_CHALLENGING"] = "off"
+
 _PROD_DATA_DIR = os.path.abspath(os.path.join(_BACKEND_ROOT, "data"))
 _real_sqlite_connect = sqlite3.connect
 

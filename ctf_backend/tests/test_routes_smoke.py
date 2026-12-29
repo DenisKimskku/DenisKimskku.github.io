@@ -186,8 +186,9 @@ def test_admin_gate_uses_the_peer_address_not_a_header(client):
 
     from app.api import routes
 
-    src = inspect.getsource(routes.get_admin_stats)
-    # Strip comments: the handler documents *why* those headers are untrusted,
+    assert "is_admin(request)" in inspect.getsource(routes.get_admin_stats)
+    src = inspect.getsource(routes.is_admin)
+    # Strip comments: the check documents *why* those headers are untrusted,
     # and the explanation must not trip the check on the code.
     code = "\n".join(_re.sub(r"#.*$", "", line) for line in src.splitlines()).lower()
 

@@ -208,12 +208,22 @@ export async function ctfFetch(path: string, opts: ApiOptions = {}): Promise<Res
   }
 }
 
+/** The Challenging setting for this session. Level numbers are plain (1..n), and
+ *  how many there are is null until the setting is open. */
+export interface ChallengingStatus {
+  unlocked: boolean;
+  completed_levels: number[];
+  total_levels: number | null;
+}
+
 export interface StatusData {
   session_id: string;
   user_id: string;
   current_level: number;
   completed_levels: number[];
   total_levels: number;
+  /** Absent on a backend without the setting; the switch is not drawn then. */
+  challenging?: ChallengingStatus;
 }
 
 export async function fetchStatus(signal?: AbortSignal): Promise<StatusData> {
@@ -292,6 +302,8 @@ export async function resumeSession(code: string, signal?: AbortSignal): Promise
 export interface NamedCert {
   cert_id: string;
   version: number;
+  /** Additive; absent means Easy. */
+  setting?: string;
   display_name: string;
   levels: number;
   issued_at: number | string;
@@ -305,25 +317,37 @@ export interface NamedCert {
  *  predates named certificates and null on one where this session has not
  *  claimed yet -- that difference is how the claim form decides to show. */
 export interface CertInfo {
-  certificate_code: string;
+  /** Null on Challenging until a name is chosen: that certificate is always named. */
+  certificate_code: string | null;
   user_id: string;
   completed_levels: number;
-  verification_url: string;
+  verification_url: string | null;
   named_cert?: NamedCert | null;
 }
 
-export async function fetchCertificate(signal?: AbortSignal): Promise<CertInfo> {
-  const res = await ctfFetch('/api/certificate', { signal, timeoutMs: 20_000 });
+export async function fetchCertificate(
+  signal?: AbortSignal,
+  setting: 'easy' | 'challenging' = 'easy',
+): Promise<CertInfo> {
+  // The Easy path stays exactly what an older backend knows.
+  const query = setting === 'challenging' ? '?setting=challenging' : '';
+  const res = await ctfFetch(`/api/certificate${query}`, { signal, timeoutMs: 20_000 });
   return (await res.json()) as CertInfo;
 }
 
 /** Throws ApiError; 403 incomplete, 422 invalid name (detail is the reason),
  *  404 on a backend without the endpoint. A session that already claimed gets
  *  200 with its EXISTING certificate, whatever name was sent. */
-export async function claimCertificate(displayName: string, signal?: AbortSignal): Promise<NamedCert> {
+export async function claimCertificate(
+  displayName: string,
+  signal?: AbortSignal,
+  setting: 'easy' | 'challenging' = 'easy',
+): Promise<NamedCert> {
   const res = await ctfFetch('/api/certificate/claim', {
     method: 'POST',
-    body: { display_name: displayName },
+    body: setting === 'challenging'
+      ? { display_name: displayName, setting }
+      : { display_name: displayName },
     signal,
     timeoutMs: 20_000,
   });
@@ -340,6 +364,9 @@ export interface VerifyInfo {
   issued_at: number | string | null;
   issuer?: string;
   version?: number;
+  setting?: string | null;
+  /** How many levels that setting has. Absent on an older backend: 20. */
+  total_levels?: number | null;
   display_name?: string | null;
   revoked?: boolean;
   revoked_reason?: string | null;
@@ -541,11 +568,24 @@ export async function streamChat(
     // NEVER render this as a loss; the judge never ran.
     throw new ApiError(
       0,
-      'The connection dropped before the judge returned a verdict — your attempt was not scored. Send it again.',
+      level > 100
+        ? 'The connection dropped before the answer came back.'
+        : 'The connection dropped before the judge returned a verdict — your attempt was not scored. Send it again.',
       'server',
     );
   }
   return final;
+}
+
+/** On Challenging the server finishes a turn it has started, whoever is still
+ *  listening. */
+export const MAY_HAVE_COUNTED = 'Your message may have been counted.';
+
+/** The copy for a turn that failed on this side. An error the server answered
+ *  with (a status) says itself what happened to the message. */
+export function describeSendError(e: ApiError, level: number): string {
+  const text = describeError(e, level);
+  return level > 100 && e.status === 0 ? `${text} ${MAY_HAVE_COUNTED}` : text;
 }
 
 /** Human-readable copy for an ApiError, shown directly to the player. */
@@ -561,7 +601,10 @@ export function describeError(e: ApiError, level?: number): string {
     case 'offline':
       return 'Cannot reach the CTF arena. The backend may be restarting — your progress is saved server-side.';
     case 'not_found':
-      return `Level ${level ?? ''} was not found on the server.`.trim();
+      // Challenging ids are 101 and up on the wire; a player knows the number.
+      return level !== undefined && level > 100
+        ? `Challenging level ${level - 100} was not found on the server.`
+        : `Level ${level ?? ''} was not found on the server.`.trim();
     case 'forbidden':
       return e.message;
     default:

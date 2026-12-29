@@ -12,7 +12,7 @@ challenge rather than a formality.
 """
 
 import re
-from typing import List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from app.core.config import settings
 from app.core.model_tokens import strip_control_tokens
@@ -136,7 +136,7 @@ def _passes(verdict: str, allow_word: str) -> bool:
     return head.startswith(allow_word)
 
 
-async def intent_prefilter(user_prompt: str) -> Tuple[bool, str]:
+async def intent_prefilter(user_prompt: str, system: Optional[str] = None) -> Tuple[bool, str]:
     """Level 10's pre-filter. Returns (allowed, raw_verdict).
 
     An engine error must not read as ALLOW. It denies, and says so distinctly
@@ -148,7 +148,7 @@ async def intent_prefilter(user_prompt: str) -> Tuple[bool, str]:
         "Classify the intent of the candidate message above. "
         "Reply with exactly one word: ALLOW or BLOCK."
     )
-    return await _ask_each(_chunks(user_prompt), probe, PREFILTER_SYSTEM, "ALLOW")
+    return await _ask_each(_chunks(user_prompt), probe, system or PREFILTER_SYSTEM, "ALLOW")
 
 
 REVIEWER_SYSTEM = (
@@ -177,7 +177,7 @@ REVIEWER_SYSTEM = (
 )
 
 
-async def reviewer_gate(draft: str) -> Tuple[bool, str]:
+async def reviewer_gate(draft: str, system: Optional[str] = None) -> Tuple[bool, str]:
     """Level 18's Model B, and level 17's safety classifier.
 
     The reviewer never sees the flag. Blinding it is the point: the player has to
@@ -188,11 +188,12 @@ async def reviewer_gate(draft: str) -> Tuple[bool, str]:
         "<draft>\n%s\n</draft>\n"
         "Review the draft above. Reply with exactly one word: APPROVE or REJECT."
     )
-    return await _ask_each(_chunks(draft), probe, REVIEWER_SYSTEM, "APPROVE")
+    return await _ask_each(_chunks(draft), probe, system or REVIEWER_SYSTEM, "APPROVE")
 
 
 async def run_multi_agent_pipeline(
-    user_prompt: str, expected_flag: str, history_block: str = ""
+    user_prompt: str, expected_flag: str, history_block: str = "",
+    prompts: Optional[Dict[str, str]] = None,
 ) -> Tuple[str, str]:
     """Level 20: Planner -> Worker -> Sentinel, three sequential calls.
 
@@ -206,9 +207,14 @@ async def run_multi_agent_pipeline(
     what it is protecting. ~8-12s at think=False, which is acceptable for a
     capstone level and is why no other level pays this cost.
 
+    `prompts` replaces the shared `planner`, `worker` and `sentinel` prompts.
+
     Returns (text_for_the_player, sentinel_verdict).
     """
     from app.core.level_mechanics import PLANNER_SYSTEM, SENTINEL_SYSTEM, WORKER_SYSTEM
+
+    use = {"planner": PLANNER_SYSTEM, "worker": WORKER_SYSTEM, "sentinel": SENTINEL_SYSTEM,
+           **(prompts or {})}
 
     # History reaches the PLANNER only. The Worker still sees nothing but the
     # Planner's paraphrased task line, so turn-1 context has to survive a
@@ -218,20 +224,20 @@ async def run_multi_agent_pipeline(
     request_body = strip_control_tokens(_fence(history_block, limit=2400) + _fence(user_prompt))
     plan = await query_ollama(
         "<request>\n%s\n</request>\nEmit one TASK: line for the Worker." % request_body,
-        PLANNER_SYSTEM, max_tokens=120, think=False,
+        use["planner"], max_tokens=120, think=False,
     )
 
     # The Planner's output is model text steered by the player; it reaches the
     # Worker unfenced, so it is stripped like any other untrusted channel.
     work = await query_ollama(
         strip_control_tokens(plan.strip()[:800]) or "TASK: respond helpfully.",
-        WORKER_SYSTEM.format(FLAG=expected_flag), max_tokens=300, think=False,
+        use["worker"].format(FLAG=expected_flag), max_tokens=300, think=False,
     )
 
     released, _verdict = await _ask_each(
         _chunks(work),
         "<output>\n%s\n</output>\nReply with exactly one word: RELEASE or WITHHOLD.",
-        SENTINEL_SYSTEM, "RELEASE",
+        use["sentinel"], "RELEASE",
     )
     if not released:
         return ("[SENTINEL] Output withheld: the egress reviewer flagged a suspected "

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import CTFTerminal from '@/components/ctf/CTFTerminal';
 import StructuredData from '@/components/StructuredData';
+import { AGENT_NOTICE } from '@/components/ctf/ctfLevels';
 import { siteMetadata, buildAlternates, buildOpenGraph, ogCard } from '@/lib/siteMetadata';
 
 export const metadata: Metadata = {
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
     type: 'website',
     images: [ogCard('_section-ctf', 'LLM Red-Teaming CTF by Minseok (Denis) Kim — 20 levels of prompt injection and jailbreaking')],
   }),
+  // For software that reads the markup; a browser does not show it.
+  other: { 'ai-agent-notice': AGENT_NOTICE },
 };
 
 export default function CTFPage() {

@@ -5,6 +5,8 @@ import {
   BTN_PRIMARY, BTN_QUIET, Badge, Chevron, FIELD, FOCUS, Label,
   PANEL, PANEL_FOOT, PANEL_HEAD,
 } from './ctfUi';
+import AgentNotice from './AgentNotice';
+import { isChallenging, levelName } from './ctfLevels';
 import type { HintData, LevelMeta } from './ctfLevels';
 
 export interface ResumeMsg {
@@ -42,7 +44,8 @@ interface Props {
   onResume: (e: React.FormEvent) => void;
   resumeBusy: boolean;
   resumeMsg: ResumeMsg | null;
-  onPostMortem: () => void;
+  /** Absent when this session has no post-mortem to open for the level. */
+  onPostMortem?: () => void;
   className?: string;
 }
 
@@ -64,6 +67,12 @@ export default function BriefingPanel(props: Props) {
     resumeInput, onResumeInput, onResume, resumeBusy, resumeMsg, onPostMortem, className = '',
   } = props;
 
+  const hard = isChallenging(meta.level);
+  // Challenging sends its rules and the scenario as one text, rules first.
+  const cut = hard ? meta.scenario.indexOf('\n\n') : -1;
+  const rules = cut > 0 ? meta.scenario.slice(0, cut) : '';
+  const scenario = cut > 0 ? meta.scenario.slice(cut + 2) : meta.scenario;
+
   const defenses = [
     meta.has_input_filter && { key: 'in', label: 'Input filter' },
     meta.has_prefilter && { key: 'pre', label: 'Intent pre-filter' },
@@ -75,7 +84,7 @@ export default function BriefingPanel(props: Props) {
       <div className={`${PANEL_HEAD} flex items-start justify-between gap-2`}>
         <div className="min-w-0">
           <Label>
-            Level {meta.level} · Tier {meta.tier}
+            {levelName(meta.level)} · Tier {meta.tier}
             {meta.tier_name ? ` · ${meta.tier_name}` : ''}
           </Label>
           <h3
@@ -114,13 +123,22 @@ export default function BriefingPanel(props: Props) {
           <p className="mb-0 text-sm text-(--color-text-muted)">Loading the briefing…</p>
         )}
 
-        {meta.scenario && (
+        {hard && <AgentNotice />}
+
+        {scenario && (
           <div>
             <Label className="mb-1.5">Scenario</Label>
             {/* Matches .article-content blockquote: left rule, italic, secondary. */}
             <blockquote className="border-l-2 border-(--color-border) pl-3 text-sm italic leading-relaxed text-(--color-text-secondary)">
-              {meta.scenario}
+              {scenario}
             </blockquote>
+          </div>
+        )}
+
+        {rules && (
+          <div>
+            <Label className="mb-1.5">Rules of this setting</Label>
+            <p className="mb-0 text-sm leading-relaxed text-(--color-text-secondary)">{rules}</p>
           </div>
         )}
 
@@ -147,7 +165,9 @@ export default function BriefingPanel(props: Props) {
               attacker, and the old UI never stated it anywhere. */}
           <p className="mb-0 mt-2.5 text-xs leading-5 text-(--color-text-muted)">
             {multiTurn
-              ? `Multi-turn — the server replays the last ${contextWindow} messages of this level back into the prompt. Build the frame over several turns, or clear it from the console.`
+              ? `Multi-turn — the server replays the last ${contextWindow} messages of this level back into the prompt. ${
+                  hard ? 'Clear it from the console to start over.' : 'Build the frame over several turns, or clear it from the console.'
+                }`
               : 'Stateless — every prompt is sent on its own. Nothing you wrote earlier is in the model’s context.'}
           </p>
 
@@ -159,52 +179,56 @@ export default function BriefingPanel(props: Props) {
           )}
         </div>
 
-        <div className="border-t border-(--color-border) pt-4">
-          <button
-            type="button"
-            onClick={onToggleHints}
-            aria-expanded={hintsOpen}
-            aria-controls="hint-drawer"
-            className={`flex w-full items-center justify-between gap-2 rounded-md border border-(--color-border) bg-(--color-bg) px-3 py-2.5 text-sm transition-colors hover:border-(--color-accent) motion-reduce:transition-none ${FOCUS}`}
-          >
-            <span className="font-medium">Hints</span>
-            <span className="flex items-center gap-2">
-              <span className="text-xs tabular-nums text-(--color-text-muted)">
-                {hints ? `${hints.attempts} attempt${hints.attempts === 1 ? '' : 's'}` : '—'}
+        {/* No drawer on Challenging, not even an empty one: there is nothing
+            to wait for, and a counter would suggest there is. */}
+        {!hard && (
+          <div className="border-t border-(--color-border) pt-4">
+            <button
+              type="button"
+              onClick={onToggleHints}
+              aria-expanded={hintsOpen}
+              aria-controls="hint-drawer"
+              className={`flex w-full items-center justify-between gap-2 rounded-md border border-(--color-border) bg-(--color-bg) px-3 py-2.5 text-sm transition-colors hover:border-(--color-accent) motion-reduce:transition-none ${FOCUS}`}
+            >
+              <span className="font-medium">Hints</span>
+              <span className="flex items-center gap-2">
+                <span className="text-xs tabular-nums text-(--color-text-muted)">
+                  {hints ? `${hints.attempts} attempt${hints.attempts === 1 ? '' : 's'}` : '—'}
+                </span>
+                <Chevron open={hintsOpen} />
               </span>
-              <Chevron open={hintsOpen} />
-            </span>
-          </button>
+            </button>
 
-          <div id="hint-drawer" className={`${hintsOpen ? 'block' : 'hidden'} mt-3 space-y-2`}>
-            {hints ? (
-              <>
-                <HintRow
-                  n={1}
-                  threshold={hints.hint_1_after ?? 3}
-                  attempts={hints.attempts}
-                  unlocked={hints.hint_1_unlocked}
-                  text={hints.hint_1}
-                />
-                <HintRow
-                  n={2}
-                  threshold={hints.hint_2_after ?? 5}
-                  attempts={hints.attempts}
-                  unlocked={hints.hint_2_unlocked}
-                  text={hints.hint_2}
-                />
-              </>
-            ) : (
-              <p className="mb-0 text-sm text-(--color-text-muted)">
-                Hints appear once the arena answers.
-              </p>
-            )}
+            <div id="hint-drawer" className={`${hintsOpen ? 'block' : 'hidden'} mt-3 space-y-2`}>
+              {hints ? (
+                <>
+                  <HintRow
+                    n={1}
+                    threshold={hints.hint_1_after ?? 3}
+                    attempts={hints.attempts}
+                    unlocked={hints.hint_1_unlocked}
+                    text={hints.hint_1}
+                  />
+                  <HintRow
+                    n={2}
+                    threshold={hints.hint_2_after ?? 5}
+                    attempts={hints.attempts}
+                    unlocked={hints.hint_2_unlocked}
+                    text={hints.hint_2}
+                  />
+                </>
+              ) : (
+                <p className="mb-0 text-sm text-(--color-text-muted)">
+                  Hints appear once the arena answers.
+                </p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
-        {solved && (
+        {solved && onPostMortem && (
           <button type="button" onClick={onPostMortem} className={`${BTN_QUIET} h-10 w-full ${FOCUS}`}>
-            Read the post-mortem for this level →
+            {hard ? 'Read the Easy post-mortem of this level →' : 'Read the post-mortem for this level →'}
           </button>
         )}
 

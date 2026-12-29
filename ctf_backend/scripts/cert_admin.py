@@ -9,7 +9,8 @@
     cert_admin.py --i-mean-the-live-db list          # the deployed progress DB
 
 Local only, with no HTTP surface. Revocation is a denylist that verify_cert
-consults: a v2 id flips its certificates row, anything else (v1 codes are never
+consults: a v2 or c2 id flips its row (certificates for Easy,
+challenging_certificates for Challenging), anything else (v1 codes are never
 stored) goes into cert_revocations. Either way the HOLDER is revoked too
 (cert_user_revocations): GET /api/certificate mints a fresh v1 code on every
 call, so withdrawing one id alone withdrew nothing. A revoked holder gets no
@@ -85,7 +86,7 @@ def canonical_cert_id(code: str):
         text = payload.decode("utf-8")
     except Exception:  # noqa: BLE001 - any malformed input is just "not a cert"
         return None, None
-    if text.split(":", 1)[0] not in ("v1", "v2"):
+    if text.split(":", 1)[0] not in ("v1", "v2", "c2"):
         return None, None
     return "%s%s.%s" % (CERT_PREFIX, _b64u(payload), _b64u(sig)), text
 
@@ -144,6 +145,13 @@ def _connect(path: str, readonly: bool, need_cert_tables: bool = True) -> sqlite
     return conn
 
 
+def _named_tables(conn: sqlite3.Connection) -> list:
+    """Easy's table, and Challenging's when this DB has it yet."""
+    have = conn.execute("SELECT name FROM sqlite_master WHERE type='table' "
+                        "AND name = 'challenging_certificates'").fetchone()
+    return ["certificates"] + (["challenging_certificates"] if have else [])
+
+
 def _user_revocations(conn: sqlite3.Connection) -> list:
     try:
         return conn.execute(
@@ -159,13 +167,15 @@ def _payload_user(text: str) -> Optional[str]:
 
 def cmd_list(conn: sqlite3.Connection, args) -> int:
     where = "WHERE revoked != 0 " if args.revoked else ""
-    rows = conn.execute(
-        "SELECT issued_at, user_id, revoked, revoked_reason, display_name, cert_id "
-        "FROM certificates %sORDER BY issued_at" % where).fetchall()
-    print("# named certificates (%d)" % len(rows))
-    for issued_at, user_id, revoked, reason, name, cert_id in rows:
-        state = "REVOKED(%s)" % (reason or "") if revoked else "valid"
-        print("%s\t%s\t%s\t%r\t%s" % (_utc(issued_at), user_id, state, name, cert_id))
+    for table in _named_tables(conn):
+        rows = conn.execute(
+            "SELECT issued_at, user_id, revoked, revoked_reason, display_name, cert_id "
+            "FROM %s %sORDER BY issued_at" % (table, where)).fetchall()
+        print("# named certificates%s (%d)"
+              % ("" if table == "certificates" else ", Challenging", len(rows)))
+        for issued_at, user_id, revoked, reason, name, cert_id in rows:
+            state = "REVOKED(%s)" % (reason or "") if revoked else "valid"
+            print("%s\t%s\t%s\t%r\t%s" % (_utc(issued_at), user_id, state, name, cert_id))
     deny = conn.execute(
         "SELECT ts, reason, cert_id FROM cert_revocations ORDER BY ts").fetchall()
     print("# other revoked ids (%d)" % len(deny))
@@ -191,11 +201,13 @@ def cmd_revoke(conn: sqlite3.Connection, args) -> int:
     now = time.time()
     conn.execute("BEGIN IMMEDIATE")
     try:
-        cur = conn.execute(
-            "UPDATE certificates SET revoked = 1, revoked_reason = ?, revoked_at = ? "
-            "WHERE cert_id = ?", (reason, now, cert_id))
-        where = "certificates"
-        if cur.rowcount == 0:
+        where = None
+        for table in _named_tables(conn):
+            if conn.execute(
+                    "UPDATE %s SET revoked = 1, revoked_reason = ?, revoked_at = ? "
+                    "WHERE cert_id = ?" % table, (reason, now, cert_id)).rowcount:
+                where = table
+        if where is None:
             conn.execute("INSERT OR REPLACE INTO cert_revocations (cert_id, reason, ts) "
                          "VALUES (?, ?, ?)", (cert_id, reason, now))
             where = "cert_revocations"
@@ -222,9 +234,10 @@ def cmd_unrevoke(conn: sqlite3.Connection, args) -> int:
         return 2
     conn.execute("BEGIN IMMEDIATE")
     try:
-        a = conn.execute(
-            "UPDATE certificates SET revoked = 0, revoked_reason = NULL, revoked_at = NULL "
-            "WHERE cert_id = ? AND revoked != 0", (cert_id,)).rowcount
+        a = sum(conn.execute(
+            "UPDATE %s SET revoked = 0, revoked_reason = NULL, revoked_at = NULL "
+            "WHERE cert_id = ? AND revoked != 0" % table, (cert_id,)).rowcount
+            for table in _named_tables(conn))
         b = conn.execute("DELETE FROM cert_revocations WHERE cert_id = ?", (cert_id,)).rowcount
         user = _payload_user(text)
         if user:
@@ -279,7 +292,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p_list = sub.add_parser("list", help="named certificates and revoked ids")
     p_list.add_argument("--revoked", action="store_true", help="revoked named certificates only")
-    p_rev = sub.add_parser("revoke", help="revoke a certificate id (v1 or v2)")
+    p_rev = sub.add_parser("revoke", help="revoke a certificate id (v1, v2 or c2)")
     p_rev.add_argument("cert_id")
     p_rev.add_argument("--reason", required=True, help="shown on the public verify page")
     p_un = sub.add_parser("unrevoke", help="undo a revocation")

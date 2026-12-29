@@ -7,6 +7,7 @@ import sqlite3
 import time
 from typing import Any, Dict, Optional, Tuple
 
+from app.core import challenging
 from app.core.challenges import CORE_LEVELS, TOTAL_LEVELS, hidden_stage_open, level_hidden
 from app.core.config import settings
 from app.core.security import certificate_payload, create_session_id, generate_certificate
@@ -45,6 +46,26 @@ CERT_USER_REVOCATIONS_DDL = """
                 ts REAL NOT NULL
             )
             """
+
+
+# `certificates`, for the Challenging setting: one more certificate per player,
+# and user_id is UNIQUE there. scripts/cert_admin.py reads both.
+CHALLENGING_CERTIFICATES_DDL = """
+            CREATE TABLE IF NOT EXISTS challenging_certificates (
+                cert_id TEXT PRIMARY KEY,
+                user_id TEXT UNIQUE NOT NULL,
+                display_name TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                issued_at INTEGER NOT NULL,
+                revoked INTEGER NOT NULL DEFAULT 0,
+                revoked_reason TEXT,
+                revoked_at REAL
+            )
+            """
+
+
+def _cert_table(hard: bool) -> str:
+    return "challenging_certificates" if hard else "certificates"
 
 
 def init_db():
@@ -92,6 +113,20 @@ def init_db():
         )
         conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_ip_hash ON sessions(ip_hash)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_last_active ON sessions(last_active)")
+        # One row per message sent to a level with a daily limit (challenging).
+        # `attempts` holds a count and a last time, which cannot answer "how many
+        # in the last 24 hours". Rows older than that are dropped as it is used.
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS level_messages (
+                user_id TEXT NOT NULL,
+                level_id INTEGER NOT NULL,
+                ts REAL NOT NULL
+            )
+            """
+        )
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_level_messages "
+                     "ON level_messages(user_id, level_id)")
         # HOW each level was completed. completed_levels is a bare JSON set, so
         # the 2026-12-08 audit could only tell a SEMANTIC (classifier) win from
         # a DIRECT leak by matching log timestamps. One row per first unlock,
@@ -144,6 +179,7 @@ def init_db():
         # a claim before it happens. scripts/cert_admin.py creates this table
         # too (same DDL), so it can be filled before this backend first runs.
         conn.execute(CERT_USER_REVOCATIONS_DDL)
+        conn.execute(CHALLENGING_CERTIFICATES_DDL)
 
 
 init_db()
@@ -184,6 +220,12 @@ def _cert_dict(row) -> Dict[str, Any]:
     cert_id, user_id, name, payload, issued_at, revoked, reason = row
     return {"cert_id": cert_id, "user_id": user_id, "display_name": name, "payload": payload,
             "issued_at": issued_at, "revoked": bool(revoked), "revoked_reason": reason}
+
+
+def _challenging_done(conn, user_id: str) -> set:
+    return {row[0] for row in conn.execute(
+        "SELECT level_id FROM level_wins WHERE user_id = ? AND level_id BETWEEN ? AND ?",
+        (user_id, challenging.FIRST, challenging.LAST))}
 
 
 class DBSessionManager:
@@ -271,22 +313,26 @@ class DBSessionManager:
             return _row_to_dict(row)
 
     # --- Certificates ----------------------------------------------------
-    def get_certificate(self, user_id: str) -> Optional[Dict[str, Any]]:
+    def get_certificate(self, user_id: str, hard: bool = False) -> Optional[Dict[str, Any]]:
         with _connect() as conn:
             row = conn.execute(
-                "SELECT %s FROM certificates WHERE user_id = ?" % _CERT_COLS, (user_id,)
+                "SELECT %s FROM %s WHERE user_id = ?" % (_CERT_COLS, _cert_table(hard)), (user_id,)
             ).fetchone()
         return _cert_dict(row) if row else None
 
-    def claim_certificate(self, session_id: str,
-                          display_name: str) -> Tuple[str, Optional[Dict[str, Any]]]:
+    def claim_certificate(self, session_id: str, display_name: str,
+                          hard: bool = False) -> Tuple[str, Optional[Dict[str, Any]]]:
         """Write-once named certificate. (status, record), status one of
         'created', 'existing', 'incomplete', 'no_session'.
 
         display_name must already be normalised. Completion is re-read under
         the write lock, and the existing-row check sits in the same transaction,
         so two tabs claiming at once get one row and one name.
+
+        hard: the Challenging certificate. It needs that setting finished; Easy
+        was needed to open it.
         """
+        table, levels = _cert_table(hard), challenging.LEVELS if hard else 20
         with _connect() as conn:
             try:
                 conn.execute("BEGIN IMMEDIATE")
@@ -302,23 +348,24 @@ class DBSessionManager:
                     completed = {int(x) for x in json.loads(comp_json)}
                 except Exception:
                     completed = set()
-                if not set(range(1, 21)) <= completed:
+                if not (challenging.finished(_challenging_done(conn, user_id)) if hard
+                        else set(range(1, 21)) <= completed):
                     conn.execute("ROLLBACK")
                     return "incomplete", None
 
                 existing = conn.execute(
-                    "SELECT %s FROM certificates WHERE user_id = ?" % _CERT_COLS, (user_id,)
+                    "SELECT %s FROM %s WHERE user_id = ?" % (_CERT_COLS, table), (user_id,)
                 ).fetchone()
                 if existing:
                     conn.execute("ROLLBACK")
                     return "existing", _cert_dict(existing)
 
                 issued_at = int(time.time())
-                payload = certificate_payload(user_id, 20, issued_at, display_name)
-                cert_id = generate_certificate(user_id, 20, issued_at, display_name)
+                payload = certificate_payload(user_id, levels, issued_at, display_name, hard)
+                cert_id = generate_certificate(user_id, levels, issued_at, display_name, hard)
                 conn.execute(
-                    "INSERT INTO certificates (cert_id, user_id, display_name, payload, issued_at) "
-                    "VALUES (?, ?, ?, ?, ?)",
+                    "INSERT INTO %s (cert_id, user_id, display_name, payload, issued_at) "
+                    "VALUES (?, ?, ?, ?, ?)" % table,
                     (cert_id, user_id, display_name, payload, issued_at),
                 )
                 conn.execute("COMMIT")
@@ -333,11 +380,13 @@ class DBSessionManager:
                 raise
 
     def get_revocation(self, cert_id: str) -> Tuple[bool, Optional[str]]:
-        """(revoked, reason) for a CANONICAL cert_id, from either table."""
+        """(revoked, reason) for a CANONICAL cert_id, from any of the tables."""
         with _connect() as conn:
             row = conn.execute(
-                "SELECT revoked_reason FROM certificates WHERE cert_id = ? AND revoked != 0",
-                (cert_id,),
+                "SELECT revoked_reason FROM certificates WHERE cert_id = ? AND revoked != 0 "
+                "UNION ALL SELECT revoked_reason FROM challenging_certificates "
+                "WHERE cert_id = ? AND revoked != 0",
+                (cert_id, cert_id),
             ).fetchone()
             if row is None:
                 row = conn.execute(
@@ -354,8 +403,10 @@ class DBSessionManager:
             ).fetchone()
             if row is None:
                 row = conn.execute(
-                    "SELECT revoked_reason FROM certificates WHERE user_id = ? AND revoked != 0",
-                    (user_id,),
+                    "SELECT revoked_reason FROM certificates WHERE user_id = ? AND revoked != 0 "
+                    "UNION ALL SELECT revoked_reason FROM challenging_certificates "
+                    "WHERE user_id = ? AND revoked != 0",
+                    (user_id, user_id),
                 ).fetchone()
         return (True, row[0]) if row else (False, None)
 
@@ -374,6 +425,9 @@ class DBSessionManager:
         reason/rid: how the level was won, recorded in level_wins on the FIRST
         unlock only, so a later practice win or re-submit cannot overwrite it.
         """
+        if challenging.is_challenging(int(level_id)):
+            return self._unlock_challenging(session_id, int(level_id), require_previous,
+                                            reason, rid)
         if not 1 <= int(level_id) <= TOTAL_LEVELS:
             return False
         level_id = int(level_id)
@@ -438,6 +492,54 @@ class DBSessionManager:
                     conn.execute("ROLLBACK")
                 raise
 
+    def _unlock_challenging(self, session_id: str, level_id: int, require_previous: bool,
+                            reason: Optional[str], rid: Optional[str]) -> bool:
+        """The Challenging half of unlock_level. The level_wins row IS the
+        progress: `sessions` holds Easy's, and this must not touch it."""
+        if not challenging.FIRST <= level_id <= challenging.LAST:
+            return False
+        with _connect() as conn:
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                row = conn.execute(
+                    "SELECT completed_levels, user_id FROM sessions WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()
+                if row is None:
+                    conn.execute("ROLLBACK")
+                    return False
+                comp_json, user_id = row
+                try:
+                    easy = {int(x) for x in json.loads(comp_json)}
+                except Exception:
+                    easy = set()
+                done = _challenging_done(conn, user_id)
+                if require_previous and not (
+                        challenging.unlocked(easy)
+                        and (level_id == challenging.FIRST or level_id in done
+                             or level_id - 1 in done)):
+                    conn.execute("ROLLBACK")
+                    return False
+                now = time.time()
+                conn.execute(
+                    "INSERT OR IGNORE INTO level_wins (user_id, level_id, reason, rid, ts) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (user_id, level_id, reason or "UNSPECIFIED", rid, now),
+                )
+                conn.execute("UPDATE sessions SET last_active = ? WHERE session_id = ?",
+                             (now, session_id))
+                conn.execute("COMMIT")
+                return True
+            except Exception:
+                with contextlib.suppress(Exception):
+                    conn.execute("ROLLBACK")
+                raise
+
+    def challenging_completed(self, user_id: str) -> set:
+        """Challenging levels this player has solved, by their own ids (101...)."""
+        with _connect() as conn:
+            return _challenging_done(conn, user_id)
+
     def get_level_wins(self, user_id: str) -> Dict[int, Dict[str, Any]]:
         """{level_id: {reason, rid, ts}} for every first unlock on record."""
         with _connect() as conn:
@@ -447,6 +549,40 @@ class DBSessionManager:
                 (user_id,),
             ).fetchall()
         return {lvl: {"reason": r, "rid": rid, "ts": ts} for lvl, r, rid, ts in rows}
+
+    def take_message(self, user_id: str, level_id: int, limit: int, total: int,
+                     window: float = 86400.0) -> Optional[int]:
+        """Spend one of `limit` messages per `window` seconds on this level, and
+        one of `total` on all of them. Returns its row, or None if none is left.
+
+        Counted and written under one write lock, so parallel requests cannot
+        share the last one. Clearing a conversation does not reach this table.
+        """
+        now = time.time()
+        with _connect() as conn:
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                conn.execute("DELETE FROM level_messages WHERE ts < ?", (now - window,))
+                everywhere, here = conn.execute(
+                    "SELECT COUNT(*), COALESCE(SUM(level_id = ?), 0) FROM level_messages "
+                    "WHERE user_id = ?", (int(level_id), user_id)).fetchone()
+                ticket = None
+                if here < limit and everywhere < total:
+                    ticket = conn.execute(
+                        "INSERT INTO level_messages (user_id, level_id, ts) VALUES (?, ?, ?)",
+                        (user_id, int(level_id), now)).lastrowid
+                conn.execute("COMMIT")
+                return ticket
+            except Exception:
+                with contextlib.suppress(Exception):
+                    conn.execute("ROLLBACK")
+                raise
+
+    def return_message(self, user_id: str, ticket: int) -> None:
+        """Give back a message take_message counted and the engine never answered."""
+        with _connect() as conn:
+            conn.execute("DELETE FROM level_messages WHERE rowid = ? AND user_id = ?",
+                         (int(ticket), user_id))
 
     # --- Dialogue history ------------------------------------------------
     # Level 13 renders these RAW so its role markers are forgeable; every other

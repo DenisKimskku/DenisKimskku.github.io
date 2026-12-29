@@ -83,6 +83,13 @@ export function nameFontCqw(name: string): number {
   return Math.max(2.8, Math.min(5.6, 72 / Math.max(em, 1)));
 }
 
+/** What a certificate says was completed. An older backend sends no setting,
+ *  which means Easy. */
+export function certScope(levels: number, setting?: string | null): string {
+  if (setting === 'challenging') return `all ${levels} levels on the Challenging setting`;
+  return levels >= 20 ? 'all 20 levels' : `${levels} of the 20 levels`;
+}
+
 /** Certificate ids are opaque here: the v2 format belongs to the server. Only
  *  the charset and the server's 512 cap are checked, so nothing that could
  *  change the request path ('/', '?', '#', '%') is ever sent. */

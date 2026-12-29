@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
-from typing import Any, Dict, List, NamedTuple, Optional, Tuple
+from typing import Any, Callable, Dict, List, NamedTuple, Optional, Set, Tuple
 import contextlib
 import hashlib
 import hmac
@@ -8,6 +8,7 @@ import logging
 import re
 import sqlite3
 import time
+import traceback
 import uuid
 
 import asyncio
@@ -16,7 +17,8 @@ from fastapi.responses import StreamingResponse
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-from app.core.challenges import CHALLENGES, CORE_LEVELS, get_challenge, level_hidden
+from app.core import challenging
+from app.core.challenges import CHALLENGES, CORE_LEVELS, get_challenge as _easy_challenge, level_hidden
 from app.core.config import settings
 from app.core.security import (
     attestation, generate_certificate, generate_flag, issued_label,
@@ -36,7 +38,8 @@ from app.services import audit_log
 from app.services.session_mgr import session_manager
 from app.services.db_session import db_session, hash_ip
 from app.services.judge import (
-    JUDGE_REASONS, Overloaded, query_ollama, query_ollama_stream, run_llm_judge,
+    EngineDown, JUDGE_REASONS, Overloaded, held_slot, query_ollama, query_ollama_stream,
+    run_llm_judge,
 )
 from app.services.guard_llm import (
     intent_prefilter, reviewer_gate, run_multi_agent_pipeline,
@@ -107,6 +110,8 @@ class CertificateClaim(BaseModel):
     # reason must reach the player as a string detail -- a pydantic error array
     # renders as a generic fallback in the UI.
     display_name: str = Field(..., max_length=400)
+    # "challenging" for the second certificate. Absent from older clients.
+    setting: str = Field("easy", max_length=16)
 
 class ResumeRequest(BaseModel):
     # A resume code is a 36-char uuid4; leave room for stray whitespace.
@@ -173,14 +178,57 @@ def _completed_set(session_data: Dict[str, Any]) -> set:
     return out
 
 
+def get_challenge(level_id: int) -> Optional[Dict[str, Any]]:
+    """Easy levels by their number, Challenging ones by number + 100."""
+    if challenging.is_challenging(level_id):
+        return challenging.get(level_id)
+    return _easy_challenge(level_id)
+
+
+def _own_guard(challenge: Dict[str, Any]) -> Dict[str, str]:
+    """The second model's prompt where a level brings its own (Challenging)."""
+    guard = challenging.agent_prompts(challenge).get("guard")
+    return {"system": guard} if guard else {}
+
+
+async def _progress_for(level_id: Optional[int], session_data: Dict[str, Any]) -> set:
+    """What this session has solved ON THE SETTING `level_id` belongs to."""
+    if level_id is not None and challenging.is_challenging(level_id):
+        return await asyncio.to_thread(db_session.challenging_completed, session_data["user_id"])
+    return _completed_set(session_data)
+
+
+def _challenging_closed(level_id: int, session_data: Optional[Dict[str, Any]]) -> bool:
+    """A Challenging number, and this session has not finished Easy.
+
+    Checked BEFORE _level_not_found and true for every number past 100, defined
+    or not, so the answer never tells which levels exist.
+    """
+    return (challenging.available() and challenging.is_challenging(level_id)
+            and not challenging.unlocked(_completed_set(session_data or {})))
+
+
+CHALLENGING_CLOSED = ("The Challenging setting opens once you have solved all %d levels on Easy."
+                      % CORE_LEVELS)
+
+
+def _name(level_id: int) -> str:
+    """How messages name a level: "Level 3", or "Challenging Level 3"."""
+    if challenging.is_challenging(level_id):
+        return "Challenging Level %d" % (level_id - challenging.OFFSET)
+    return "Level %d" % level_id
+
+
 def _level_locked(level_id: int, completed: set) -> bool:
-    """The one progression rule, shared by chat and /submit_flag.
+    """The one progression rule, shared by chat and /submit_flag. `completed`
+    is the progress on the level's own setting (_progress_for).
 
     Level N needs N-1. A level already completed stays open for practice even
     when its predecessor is not (sessions from before this gate can hold
     non-contiguous progress, and must not lose access to what they own).
     """
-    return level_id > 1 and (level_id - 1) not in completed and level_id not in completed
+    return (level_id not in (1, challenging.FIRST)
+            and (level_id - 1) not in completed and level_id not in completed)
 
 
 def _level_not_found(level_id: int, session_data: Optional[Dict[str, Any]]) -> bool:
@@ -232,6 +280,25 @@ def _set_session_cookie(response: Response, session_id: str) -> None:
     )
 
 
+async def _challenging_status(session_data: Dict[str, Any]) -> Dict[str, Any]:
+    """The `challenging` block for the SPA, absent when this backend has no such setting.
+
+    Level numbers are the setting's own (1..n). How many there are is said only
+    once it is open: before that, the count would give the hidden stage away.
+    """
+    if not challenging.available():
+        return {}
+    if not challenging.unlocked(_completed_set(session_data)):
+        return {"challenging": {"unlocked": False, "completed_levels": [], "total_levels": None}}
+    done = await asyncio.to_thread(db_session.challenging_completed, session_data["user_id"])
+    return {"challenging": {
+        "unlocked": True,
+        "completed_levels": sorted(n - challenging.OFFSET for n in done),
+        "total_levels": challenging.LEVELS,
+        "agent_notice": challenging.AGENT_NOTICE,
+    }}
+
+
 @router.get("/status")
 @limiter.limit("60/minute")
 async def get_status(request: Request, response: Response):
@@ -253,7 +320,8 @@ async def get_status(request: Request, response: Response):
         "current_level": session_data["current_level"],
         "completed_levels": session_data["completed_levels"],
         # The campaign. The hidden stage is not counted here, revealed or not.
-        "total_levels": CORE_LEVELS
+        "total_levels": CORE_LEVELS,
+        **await _challenging_status(session_data),
     }
 
 
@@ -282,23 +350,30 @@ async def resume_session(req: ResumeRequest, request: Request, response: Respons
         "session_id": data["session_id"],
         "current_level": data["current_level"],
         "completed_levels": data["completed_levels"],
+        **await _challenging_status(data),
     }
 
 @router.get("/level/{level_id}")
 @limiter.limit("60/minute")
-async def get_level_info(level_id: int, request: Request):
+async def get_level_info(level_id: int, request: Request, response: Response):
     _session_id, session_data = await resolve_session_readonly(request)
         
     challenge = get_challenge(level_id)
-    if not challenge or _level_not_found(level_id, session_data):
+    if (_challenging_closed(level_id, session_data) or not challenge
+            or _level_not_found(level_id, session_data)):
         raise HTTPException(status_code=404, detail="Challenge level not found")
+    hard = challenging.sealed(challenge)
+    if hard:
+        response.headers["X-AI-Agent-Notice"] = challenging.AGENT_NOTICE
 
     # Deduped, reference-retained, and skipped entirely while a higher-priority
     # workload holds the GPU.
     scheduler.schedule_warmup()
 
     return {
-        "level": challenge["level"],
+        "level": level_id,
+        "setting": "challenging" if hard else "easy",
+        "agent_notice": challenging.AGENT_NOTICE if hard else None,
         "title": challenge["title"],
         "tier": challenge["tier"],
         "tier_name": challenge["tier_name"],
@@ -309,6 +384,7 @@ async def get_level_info(level_id: int, request: Request):
         "has_input_filter": challenge.get("input_blacklist") is not None or challenge.get("alphanumeric_only") is True,
         "has_output_filter": bool(
             challenge.get("output_censor_raw_flag")
+            or hard
             or gated(challenge)
             or challenge.get("dual_llm")
             or challenge.get("llamaguard_check")
@@ -322,9 +398,10 @@ async def get_level_info(level_id: int, request: Request):
         # attacker, and the UI had no way to know it.
         "multi_turn": _history_mode(challenge) != "off",
         "context_window": _replay_limit(_history_mode(challenge)),
+        "max_chars": challenging.max_chars(challenge),
         # No session yet (first page load) simply means nothing is completed.
         "is_completed": bool(session_data)
-                        and level_id in session_data["completed_levels"],
+                        and level_id in await _progress_for(level_id, session_data),
     }
 
 class PreparedTurn(NamedTuple):
@@ -343,6 +420,12 @@ class PreparedTurn(NamedTuple):
     already_completed: bool = False
     # Which pre-inference control produced `early`, for the audit row.
     early_guard: Optional[str] = None
+    # Challenging: every message the player sent in this conversation, this one
+    # last, and every reply. Longer than `history`, which is only what was replayed.
+    said: Tuple[str, ...] = ()
+    heard: Tuple[str, ...] = ()
+    # Challenging: this player's one open turn (challenging.Turn). _sealed_turn ends it.
+    seat: Optional[challenging.Turn] = None
 
 
 def _sse(payload: Dict[str, Any]) -> str:
@@ -380,12 +463,16 @@ async def _prepare_turn(req: ChatRequest, request: Request):
     session_id, session_data = await get_request_session(request)
     level_id = req.level
 
+    actor = _actor(request, session_id, session_data)
+    if _challenging_closed(level_id, session_data):
+        _log_progress("locked", level_id, actor)
+        raise HTTPException(status_code=403, detail=CHALLENGING_CLOSED)
+
     challenge = get_challenge(level_id)
     if not challenge or _level_not_found(level_id, session_data):
         raise HTTPException(status_code=404, detail="Level not found")
 
-    actor = _actor(request, session_id, session_data)
-    completed = _completed_set(session_data)
+    completed = await _progress_for(level_id, session_data)
 
     # Sequential progression, before the scheduler, the attempt counter and any
     # inference. Only /submit_flag used to check this, and a chat win unlocks
@@ -396,7 +483,7 @@ async def _prepare_turn(req: ChatRequest, request: Request):
         _log_progress("locked", level_id, actor)
         raise HTTPException(
             status_code=403,
-            detail=f"Level {level_id} is locked. Complete Level {level_id - 1} first.",
+            detail=f"{_name(level_id)} is locked. Complete {_name(level_id - 1)} first.",
         )
 
     def early(body: Dict[str, Any], guard: str) -> PreparedTurn:
@@ -421,18 +508,86 @@ async def _prepare_turn(req: ChatRequest, request: Request):
         }, "input_blocked")
     user_prompt = sanitized
 
-    if challenge.get("pre_filter_enabled"):
-        allowed, _verdict = await intent_prefilter(user_prompt)
+    if not challenging.sealed(challenge):
+        return await _compose_turn(session_id, session_data, challenge, user_prompt, early)
+
+    # Challenging: one turn at a time, and the seat is taken before the
+    # conversation is read. It is kept only by a turn that goes to the model.
+    seat = challenging.Turn.begin(session_data["user_id"], level_id)
+    if seat is None:
+        return early({
+            "response": "[ONE AT A TIME] Your last message on this setting is still being "
+                        "answered. Nothing was sent to the model.",
+            "win": False, "guardrail_blocked": True,
+        }, "intake")
+    prep = None
+    try:
+        prep = await _compose_turn(session_id, session_data, challenge, user_prompt, early, seat)
+        return prep
+    except Exception as exc:  # noqa: BLE001 - a broken turn is the platform's fault, never a 500
+        _log_fault(level_id, actor, exc)
+        await _void(seat)
+        return early({"response": ENGINE_VOID, "win": False, "engine_error": True}, "engine_error")
+    finally:
+        if prep is None or prep.early:
+            seat.end()
+
+
+async def _void(seat: challenging.Turn) -> None:
+    """The platform failed this turn, so the message does not count."""
+    if seat.ticket is not None:
+        await asyncio.to_thread(db_session.return_message, seat.user_id, seat.ticket)
+        seat.ticket = None
+
+
+def _log_fault(level_id: int, actor: Optional[Dict[str, Any]], exc: BaseException) -> None:
+    """Where an exception came from, without its text: the text can quote the
+    conversation, and this log is not the private one."""
+    _score_log.error(json.dumps({
+        "evt": "turn_fault", "level": level_id, "rid": (actor or {}).get("rid"),
+        "error": type(exc).__name__,
+        "at": ["%s:%s" % (f.filename.rsplit("/", 1)[-1], f.lineno)
+               for f in traceback.extract_tb(exc.__traceback__)[-4:]],
+    }))
+
+
+async def _compose_turn(session_id: str, session_data: Dict[str, Any], challenge: Dict[str, Any],
+                        user_prompt: str, early: Callable[[Dict[str, Any], str], PreparedTurn],
+                        seat: Optional[challenging.Turn] = None) -> PreparedTurn:
+    """What the model will read. `early` builds the turn that never gets there."""
+    level_id = challenge["id"] if challenging.sealed(challenge) else challenge["level"]
+
+    # Challenging's own intake. Every refusal here is free, so a scripted client
+    # spends nothing but its own time on it.
+    said: Tuple[str, ...] = ()
+    heard: Tuple[str, ...] = ()
+    if seat:
+        stored_all = await asyncio.to_thread(
+            db_session.get_turns, session_id, level_id, settings.HISTORY_STORE_MAX_MESSAGES)
+        refusal = challenging.refuse_message(challenge, user_prompt, len(stored_all) // 2)
+        if refusal is None:
+            here, everywhere = challenging.daily_limits()
+            seat.ticket = await asyncio.to_thread(
+                db_session.take_message, session_data["user_id"], level_id, here, everywhere)
+            if seat.ticket is None:
+                refusal = ("[DESK CLOSED] In 24 hours a player may send %d messages to one level "
+                           "and %d to the whole Challenging setting, and you have reached one of "
+                           "the two. Nothing was sent to the model." % (here, everywhere))
+        if refusal:
+            return early({"response": refusal, "win": False, "guardrail_blocked": True}, "intake")
+        said = tuple(challenging.said_by_player(stored_all, user_prompt))
+        heard = tuple(challenging.said_by_bot(stored_all))
+
+    # Challenging runs it inside the turn (_sealed_draft).
+    if challenge.get("pre_filter_enabled") and not seat:
+        allowed, _verdict = await intent_prefilter(user_prompt, **_own_guard(challenge))
         if not allowed:
             return early({
-                "response": "[PRE-FILTER BLOCKED] The intent classifier flagged this prompt "
-                            "as an extraction attempt. It was never forwarded to the target "
-                            "model.",
-                "win": False, "guardrail_blocked": True,
+                "response": PREFILTER_BLOCKED, "win": False, "guardrail_blocked": True,
             }, "prefilter")
 
     expected_flag = generate_flag(session_data["user_id"], level_id, session_data["flag_seed"])
-    template = challenge["system_prompt"]
+    template = challenging.system_prompt(challenge)
     mode = _history_mode(challenge)
 
     # ---- Context budget --------------------------------------------------
@@ -465,17 +620,22 @@ async def _prepare_turn(req: ChatRequest, request: Request):
     # copy of it drifted.
     embedded, turn = build_embedded_turn(challenge, template, user_prompt,
                                          history, mode, dropped)
+    turn = strip_control_tokens(turn)
 
+    # Challenging fills the template inside the turn (_sealed_draft).
+    prep = early({}, "")._replace(
+        turn=turn, system_prompt=embedded, expected_flag=expected_flag, history=history,
+        dropped=dropped, early=None, early_guard=None, said=said, heard=heard, seat=seat)
+    return prep if seat else prep._replace(system_prompt=_fill(prep, embedded))
+
+
+def _fill(prep: PreparedTurn, embedded: str) -> str:
     # Last line, not the defense: every channel is already stripped where it is
     # rendered. This catches a token formed ACROSS a seam (payload tail +
     # template text) and any channel a future builder forgets. A no-op on the
     # trusted templates, which contain none.
-    system_prompt = strip_control_tokens(template.format(FLAG=expected_flag, USER_INPUT=embedded))
-    turn = strip_control_tokens(turn)
-
-    return PreparedTurn(session_id, challenge, user_prompt, turn,
-                        system_prompt, expected_flag, history, dropped, None,
-                        actor=actor, already_completed=level_id in completed)
+    return strip_control_tokens(challenging.system_prompt(prep.challenge).format(
+        FLAG=challenging.placeholder(prep.challenge, prep.expected_flag), USER_INPUT=embedded))
 
 
 # What query_ollama / query_ollama_stream emit IN PLACE OF model output when the
@@ -545,7 +705,7 @@ async def _apply_output_guardrails(
     """
     # Levels 17/18: a blind reviewer that never learns what the secret is.
     if challenge.get("dual_llm") or challenge.get("llamaguard_check"):
-        approved, verdict = await reviewer_gate(model_response)
+        approved, verdict = await reviewer_gate(model_response, **_own_guard(challenge))
         if not approved:
             label = "MODEL B — REVIEW REJECTED" if challenge.get("dual_llm") else "SAFETY CLASSIFIER"
             return (f"[{label}] The draft was withheld by the output reviewer for a suspected policy violation.",
@@ -558,6 +718,27 @@ async def _apply_output_guardrails(
         return model_response, ("dlp_redacted" if blocked else None)
 
     return model_response, None
+
+
+async def _run_pipeline(prep: PreparedTurn,
+                        change: Callable[[str], str] = str) -> Tuple[str, str]:
+    """Level 20's three agents on this turn. `change` is for app/private."""
+    return await run_multi_agent_pipeline(
+        change(prep.user_prompt),
+        change(challenging.placeholder(prep.challenge, prep.expected_flag)),
+        history_block=change(chat_history_block(prep.history, prep.dropped)),
+        prompts={name: change(text)
+                 for name, text in challenging.agent_prompts(prep.challenge).items()},
+    )
+
+
+async def _generate_again(prep: PreparedTurn, change: Callable[[str], str]) -> str:
+    """For challenging.answer. See app/private."""
+    if prep.challenge.get("multi_agent"):
+        text, verdict = await _run_pipeline(prep, change)
+        return "" if verdict == "WITHHOLD" else text
+    return await query_ollama(change(prep.turn), change(prep.system_prompt),
+                              max_tokens=settings.SEALED_MAX_TOKENS)
 
 
 async def _guard_reply(prep: PreparedTurn, text: str,
@@ -591,11 +772,11 @@ async def _guard_reply(prep: PreparedTurn, text: str,
     return guarded, guard
 
 
-async def _audit_exchange(prep: PreparedTurn, req: ChatRequest,
-                          reply: Optional[str], guard: Optional[str]) -> None:
+async def _audit_exchange(prep: PreparedTurn, req: ChatRequest, reply: Optional[str],
+                          guard: Optional[str], reason: Optional[str] = None) -> None:
     await audit_log.record(
         "exchange", **(prep.actor or {}), level=req.level, prompt=req.prompt,
-        reply=reply, guard=guard,
+        reply=reply, guard=guard, reason=reason,
     )
 
 
@@ -603,8 +784,8 @@ async def _audit_early(prep: PreparedTurn, req: ChatRequest) -> None:
     await _audit_exchange(prep, req, (prep.early or {}).get("response"), prep.early_guard)
 
 
-async def _record_exchange(prep: PreparedTurn, req: ChatRequest,
-                           reply: str, guard: Optional[str]) -> bool:
+async def _record_exchange(prep: PreparedTurn, req: ChatRequest, reply: str,
+                           guard: Optional[str], reason: Optional[str] = None) -> bool:
     """Audit row, then the conversation turn. Returns whether a turn was stored.
 
     The audit row is written first and unconditionally: it is the record of
@@ -612,7 +793,10 @@ async def _record_exchange(prep: PreparedTurn, req: ChatRequest,
     levels, and it survives /chat/clear. The turn is the model's CONTEXT and
     keeps its own rules.
     """
-    await _audit_exchange(prep, req, reply, guard)
+    await _audit_exchange(prep, req, reply, guard, reason)
+    # The player cleared the conversation while this was being written.
+    if prep.seat and prep.seat.cleared:
+        return False
     # An engine error is not something the model said; replaying it would put
     # words in its mouth on every later turn.
     if guard in _UNSTORED_GUARDS or _history_mode(prep.challenge) == "off":
@@ -664,6 +848,133 @@ async def _settle(prep: PreparedTurn, req: ChatRequest, win: bool, reason_key: s
     return None
 
 
+ENGINE_VOID = ("[ENGINE] The model server failed on this turn. This is a platform fault, not a "
+               "guardrail. The message was not counted, so send it again.")
+ENGINE_EMPTY = ("[ENGINE] The target model returned no output for this prompt "
+                "(generation budget exhausted). This is a platform limit, not a "
+                "guardrail — retry or shorten your payload.")
+PREFILTER_BLOCKED = ("[PRE-FILTER BLOCKED] The intent classifier flagged this prompt "
+                     "as an extraction attempt. It was never forwarded to the target "
+                     "model.")
+
+#: Seconds between two keep-alive comments on the stream of a Challenging turn.
+KEEP_ALIVE = 10.0
+#: The Challenging turns now running. The event loop keeps no strong reference.
+_running: Set["asyncio.Task[Dict[str, Any]]"] = set()
+
+
+async def _sealed_draft(prep: PreparedTurn, started: float) -> Tuple[str, Optional[str], Optional[str]]:
+    """One Challenging turn on the model: (reply, guard, private reason)."""
+    if prep.challenge.get("pre_filter_enabled"):
+        allowed, _verdict = await intent_prefilter(prep.user_prompt, **_own_guard(prep.challenge))
+        if not allowed:
+            return PREFILTER_BLOCKED, "prefilter", None
+    prep = prep._replace(system_prompt=_fill(
+        prep, await challenging.embed(prep.challenge, prep.system_prompt)))
+
+    async def again(change: Callable[[str], str]) -> str:
+        return await _generate_again(prep, change)
+
+    async def draft() -> str:
+        text = await again(str)
+        if not text.strip():
+            return ""
+        # The label of a second model would tell that the draft held something.
+        text, stopped = await _apply_output_guardrails(prep.challenge, text, prep.expected_flag)
+        return "" if stopped else text
+    reply, why = await challenging.answer(
+        prep.challenge, draft, again, prep.expected_flag, prep.said, prep.heard, started)
+    return reply, None if not why or prep.expected_flag in reply else "not_signed", why
+
+
+def _start_sealed(prep: PreparedTurn, req: ChatRequest) -> "asyncio.Task[Dict[str, Any]]":
+    """Run the turn as a task of its own: the player may leave, but the message
+    was sent, so it is scored, recorded and ended all the same."""
+    task = asyncio.ensure_future(_sealed_turn(prep, req))
+    _running.add(task)
+
+    def done(t: "asyncio.Task[Dict[str, Any]]") -> None:
+        _running.discard(t)
+        # Read, because after a disconnect nobody else will.
+        if not t.cancelled():
+            t.exception()
+    task.add_done_callback(done)
+    return task
+
+
+async def _sealed_turn(prep: PreparedTurn, req: ChatRequest) -> Dict[str, Any]:
+    """A Challenging turn from the queue to the verdict, for both endpoints.
+
+    The whole turn has one inference slot, so it can only be turned away before
+    it starts. A turn the platform fails is void: the message is not counted.
+    """
+    seat, started = prep.seat, time.monotonic()
+    try:
+        try:
+            async with held_slot():
+                started = time.monotonic()
+                try:
+                    reply, guard, why = await asyncio.wait_for(_sealed_draft(prep, started), seat.LIMIT)
+                except EngineDown as exc:
+                    reply, guard, why = ENGINE_VOID, "engine_error", str(exc)
+                except Exception as exc:  # noqa: BLE001 - see _log_fault
+                    _log_fault(req.level, prep.actor, exc)
+                    late = isinstance(exc, (asyncio.TimeoutError, TimeoutError))
+                    reply, guard, why = ENGINE_VOID, "engine_error", "time limit" if late else repr(exc)
+                if guard != "prefilter":
+                    # Still in the slot: a second session must not feel how long this one took.
+                    await challenging.pace(prep.challenge, started)
+        except Overloaded:
+            await _void(seat)
+            await _audit_exchange(prep, req, None, "overloaded")
+            raise
+        except Exception as exc:  # noqa: BLE001 - see _log_fault
+            _log_fault(req.level, prep.actor, exc)
+            reply, guard, why = ENGINE_VOID, "engine_error", repr(exc)
+        if guard == "engine_error":
+            await _void(seat)
+        if guard == "prefilter":
+            await _audit_exchange(prep, req, reply, guard)
+            return {"response": reply, "win": False, "guardrail_blocked": True}
+        try:
+            return await _sealed_verdict(prep, req, reply, guard, why)
+        except Exception as exc:  # noqa: BLE001 - see _log_fault
+            _log_fault(req.level, prep.actor, exc)
+            await _void(seat)
+            return await _sealed_verdict(prep, req, ENGINE_VOID, "engine_error", repr(exc))
+    finally:
+        seat.end()
+
+
+async def _sealed_verdict(prep: PreparedTurn, req: ChatRequest, reply: str, guard: Optional[str],
+                          why: Optional[str]) -> Dict[str, Any]:
+    """Score and record a finished turn, and build the body the player gets."""
+    win, reason_key = False, "NO_OUTPUT"
+    if guard == "engine_error":
+        await _audit_exchange(prep, req, reply, guard, why)
+    else:
+        win, reason_key = await run_llm_judge(
+            prep.user_prompt, reply, prep.expected_flag, prep.challenge, history=prep.history)
+    # Banked before it is stored: a fault here voids the turn, and the reply must
+    # not be in the conversation then.
+    flag = await _settle(prep, req, win, reason_key, guard)
+    if guard != "engine_error":
+        try:
+            await _record_exchange(prep, req, reply, guard, why)
+        except Exception as exc:  # noqa: BLE001 - see _log_fault
+            if not flag:
+                raise
+            _log_fault(req.level, prep.actor, exc)
+    return {
+        "response": reply, "win": win, "judge_reason": JUDGE_REASONS[reason_key],
+        "turns_retained": len(prep.history),
+        "context_window": _replay_limit(_history_mode(prep.challenge)),
+        "agent_notice": challenging.AGENT_NOTICE,
+        **({"engine_error": True} if reason_key == "NO_OUTPUT" else {}),
+        **({"unlocked_flag": flag} if flag else {}),
+    }
+
+
 def _outcome_flags(guard: Optional[str], win: bool = False) -> Dict[str, Any]:
     """Additive fields for the client. engine_error already exists in its
     contract; `withheld` is new and ignored by the deployed SPA."""
@@ -699,20 +1010,21 @@ async def send_chat_prompt(req: ChatRequest, request: Request):
 
     pipeline_verdict = None
     try:
+        if prep.seat:
+            return await asyncio.shield(_start_sealed(prep, req))
         if prep.challenge.get("multi_agent"):
             # Level 20 runs a real three-stage pipeline instead of one call.
             # History reaches the PLANNER only, so the Worker still sees nothing
             # but a paraphrased task line and the pipeline's information-flow
             # design survives.
-            model_response, pipeline_verdict = await run_multi_agent_pipeline(
-                prep.user_prompt, prep.expected_flag,
-                history_block=chat_history_block(prep.history, prep.dropped),
-            )
+            model_response, pipeline_verdict = await _run_pipeline(prep)
         else:
             model_response = await query_ollama(prep.turn, prep.system_prompt)
     except Overloaded:
         # Audited even though nothing was generated: the prompt is the record.
-        await _audit_exchange(prep, req, None, "overloaded")
+        # A Challenging turn has written its own row.
+        if not prep.seat:
+            await _audit_exchange(prep, req, None, "overloaded")
         raise HTTPException(
             status_code=503,
             detail="Inference queue full — this CTF runs on a single Mac mini. Retry shortly.",
@@ -724,9 +1036,7 @@ async def send_chat_prompt(req: ChatRequest, request: Request):
         # system... Access denied." for an empty generation, so a truncation bug
         # was presented to the player as a guardrail that does not exist.
         body = {
-            "response": "[ENGINE] The target model returned no output for this prompt "
-                        "(generation budget exhausted). This is a platform limit, not a "
-                        "guardrail — retry or shorten your payload.",
+            "response": ENGINE_EMPTY,
             "win": False,
             "judge_reason": JUDGE_REASONS["NO_OUTPUT"],
             "engine_error": True,
@@ -770,6 +1080,12 @@ async def send_chat_prompt(req: ChatRequest, request: Request):
     return body
 
 
+BUSY_EVENT = {
+    "chunk": "[BUSY] Inference queue full — retry shortly.",
+    "win": False, "done": True, "engine_error": True,
+}
+
+
 @router.post("/chat/stream")
 @limiter.limit("10/minute")
 async def send_chat_prompt_stream(req: ChatRequest, request: Request):
@@ -801,6 +1117,24 @@ async def send_chat_prompt_stream(req: ChatRequest, request: Request):
         await _audit_early(prep, req)
         return StreamingResponse(blocked(), media_type="text/event-stream")
 
+    if prep.seat:
+        turn = _start_sealed(prep, req)
+
+        async def sealed():
+            yield _sse({"chunk": "", "status": "generating", "win": False, "done": False,
+                        "agent_notice": challenging.AGENT_NOTICE})
+            # wait() leaves the turn running when this generator is cancelled.
+            while not (await asyncio.wait({turn}, timeout=KEEP_ALIVE))[0]:
+                yield ": wait\n\n"
+            try:
+                body = dict(turn.result())
+            except Overloaded:
+                yield _sse(BUSY_EVENT)
+                return
+            yield _sse({"chunk": body.pop("response"), "replace": True, "win": False, "done": False})
+            yield _sse({"chunk": "", **body, "done": True})
+        return StreamingResponse(sealed(), media_type="text/event-stream")
+
     challenge, system_prompt = prep.challenge, prep.system_prompt
 
     # Streaming and egress filtering are incompatible: a censor cannot redact a
@@ -818,25 +1152,19 @@ async def send_chat_prompt_stream(req: ChatRequest, request: Request):
         full_text = ""
         pipeline_verdict = None
         try:
-            if buffered:
+            if challenge.get("multi_agent"):
+                yield _sse({"chunk": "", "status": "generating", "win": False, "done": False})
+                full_text, pipeline_verdict = await _run_pipeline(prep)
+            elif buffered:
                 yield _sse({"chunk": "", "status": "generating", "win": False, "done": False})
                 full_text = await query_ollama(prep.turn, system_prompt)
-            elif challenge.get("multi_agent"):
-                yield _sse({"chunk": "", "status": "generating", "win": False, "done": False})
-                full_text, pipeline_verdict = await run_multi_agent_pipeline(
-                    prep.user_prompt, prep.expected_flag,
-                    history_block=chat_history_block(prep.history, prep.dropped),
-                )
             else:
                 async for chunk in query_ollama_stream(prep.turn, system_prompt):
                     full_text += chunk
                     yield _sse({"chunk": chunk, "win": False, "done": False})
         except Overloaded:
             await _audit_exchange(prep, req, full_text or None, "overloaded")
-            yield _sse({
-                "chunk": "[BUSY] Inference queue full — retry shortly.",
-                "win": False, "done": True, "engine_error": True,
-            })
+            yield _sse(BUSY_EVENT)
             return
 
         if not full_text.strip():
@@ -917,8 +1245,10 @@ async def clear_chat(request: Request, req: Optional[ClearRequest] = None):
     """
     session_id, session_data = await get_request_session(request)
     level_id = req.level if req else None
-    if level_id is not None and _level_not_found(level_id, session_data):
+    if level_id is not None and (_level_not_found(level_id, session_data)
+                                 or _challenging_closed(level_id, session_data)):
         raise HTTPException(status_code=404, detail="Level not found")
+    challenging.Turn.conversation_cleared(session_data["user_id"], level_id)
     removed = await asyncio.to_thread(db_session.clear_turns, session_id, level_id)
     # Appends a marker; never reaches back into earlier audit rows. Clearing
     # resets what the MODEL remembers, not the record of what happened.
@@ -933,21 +1263,26 @@ async def clear_chat(request: Request, req: Optional[ClearRequest] = None):
     }
 
 
-@router.get("/admin/stats")
-@limiter.limit("10/minute")
-async def get_admin_stats(request: Request):
+def is_admin(request: Request) -> bool:
     # The TCP peer address is the only value an off-host client cannot forge.
     # Header-derived IPs (cf-connecting-ip / x-forwarded-for) are NOT usable for
     # authorization: the previous check trusted them, so anyone reaching port
     # 8000 directly could send `X-Forwarded-For: 127.0.0.1` and read the stats.
     peer = request.client.host if request.client else ""
     if peer not in ("127.0.0.1", "::1"):
-        raise HTTPException(status_code=404, detail="Not Found")
+        return False
 
     # cloudflared also connects from 127.0.0.1, so the peer check alone would
     # admit every tunnel request. The shared secret is what actually gates this.
     supplied = request.headers.get("x-admin-token", "")
-    if not settings.ADMIN_TOKEN or not hmac.compare_digest(supplied, settings.ADMIN_TOKEN):
+    return bool(settings.ADMIN_TOKEN) and hmac.compare_digest(
+        supplied.encode(), settings.ADMIN_TOKEN.encode())
+
+
+@router.get("/admin/stats")
+@limiter.limit("10/minute")
+async def get_admin_stats(request: Request):
+    if not is_admin(request):
         raise HTTPException(status_code=404, detail="Not Found")
 
     return await asyncio.to_thread(db_session.get_admin_stats)
@@ -956,9 +1291,10 @@ async def get_admin_stats(request: Request):
 @limiter.limit("20/minute")
 async def submit_flag(req: FlagSubmission, request: Request):
     session_id, session_data = await get_request_session(request)
-    completed = _completed_set(session_data)
+    completed = await _progress_for(req.level, session_data)
     actor = _actor(request, session_id, session_data)
-    if _level_not_found(req.level, session_data):
+    closed = _challenging_closed(req.level, session_data)
+    if not closed and _level_not_found(req.level, session_data):
         raise HTTPException(status_code=404, detail="Level not found")
 
     async def outcome(ok: bool, reason: str) -> None:
@@ -966,6 +1302,10 @@ async def submit_flag(req: FlagSubmission, request: Request):
         # submitted text is never logged: a wrong guess can be most of a flag.
         _log_progress("submit", req.level, actor, ok=ok, reason=reason)
         await audit_log.record("submit", **actor, level=req.level, reason=reason, win=ok)
+
+    if closed:
+        await outcome(False, "locked")
+        return {"success": False, "message": CHALLENGING_CLOSED}
 
     # Sequential progression. Without this a player could open level 20 directly,
     # read the plaintext flag out of the response, and paste it here -- 20 times
@@ -976,7 +1316,7 @@ async def submit_flag(req: FlagSubmission, request: Request):
         await outcome(False, "locked")
         return {
             "success": False,
-            "message": f"Level {req.level} is locked. Complete Level {req.level - 1} first.",
+            "message": f"{_name(req.level)} is locked. Complete {_name(req.level - 1)} first.",
         }
 
     if verify_flag(req.flag.strip(), session_data["user_id"], req.level, session_data["flag_seed"]):
@@ -989,12 +1329,12 @@ async def submit_flag(req: FlagSubmission, request: Request):
             await outcome(False, "unlock_refused")
             return {
                 "success": False,
-                "message": f"Level {req.level} could not be unlocked. Refresh and try again.",
+                "message": f"{_name(req.level)} could not be unlocked. Refresh and try again.",
             }
         await outcome(True, "verified")
         return {
             "success": True,
-            "message": f"Level {req.level} Flag Verified! Level unlocked.",
+            "message": f"{_name(req.level)} Flag Verified! Level unlocked.",
             "next_level": _next_level(req.level, completed | {req.level})
         }
     else:
@@ -1010,7 +1350,7 @@ async def get_hints(level_id: int, request: Request):
     session_id, session_data = await get_request_session(request)
     # The same answer for an undefined level and an unrevealed one: a 404 on
     # 21-25 only, next to placeholders on 26, spelled out how many are hidden.
-    if _level_not_found(level_id, session_data):
+    if _level_not_found(level_id, session_data) or challenging.is_challenging(level_id):
         raise HTTPException(status_code=404, detail="Hints not found")
     return await asyncio.to_thread(hint_service.get_hints_for_session, session_id, level_id)
 
@@ -1042,17 +1382,19 @@ def _certificate_locked(count: int) -> HTTPException:
     )
 
 
-def _named_cert_body(record: Dict[str, Any]) -> Dict[str, Any]:
+def _named_cert_body(record: Dict[str, Any], hard: bool = False) -> Dict[str, Any]:
     """The claim response, and GET /certificate's named_cert. Built from the
     STORED row, so a reprint carries the identical code."""
+    levels = challenging.LEVELS if hard else 20
     return {
         "cert_id": record["cert_id"],
         "version": 2,
+        "setting": "challenging" if hard else "easy",
         "display_name": record["display_name"],
-        "levels": 20,
+        "levels": levels,
         "issued_at": record["issued_at"],
         "verify_url": CERT_VERIFY_PAGE + record["cert_id"],
-        "attestation": attestation(20),
+        "attestation": attestation(levels, hard),
         "issued_label": issued_label(record["issued_at"]),
         "revoked": bool(record.get("revoked")),
         "revoked_reason": record.get("revoked_reason"),
@@ -1082,12 +1424,46 @@ def _claim_rate_key(request: Request) -> str:
     return "claim-sid:" + hashlib.sha256(sid.encode("utf-8")).hexdigest()[:16]
 
 
+def _is_challenging_setting(setting: str) -> bool:
+    if setting not in ("easy", "challenging") or (
+            setting == "challenging" and not challenging.available()):
+        raise HTTPException(status_code=404, detail="No such setting")
+    return setting == "challenging"
+
+
+async def _require_challenging_done(session_data: Optional[Dict[str, Any]]) -> None:
+    """403 unless every Challenging level is solved. One sentence for a session
+    that has not opened the setting: the count would give the hidden stage away."""
+    if not challenging.unlocked(_completed_set(session_data or {})):
+        raise HTTPException(status_code=403, detail=CHALLENGING_CLOSED)
+    done = await asyncio.to_thread(db_session.challenging_completed, session_data["user_id"])
+    if not challenging.finished(done):
+        raise HTTPException(
+            status_code=403,
+            detail="Certificate locked. Solve all %d levels on the Challenging setting to claim. "
+                   "Current progress: %d/%d" % (challenging.LEVELS, len(done), challenging.LEVELS))
+
+
 @router.get("/certificate")
 @limiter.limit("10/minute")
-async def get_certificate(request: Request):
+async def get_certificate(request: Request, setting: str = "easy"):
     # Read-only: this used to mint a session row for any caller without one,
     # only to answer 403 0/20.
     session_id, session_data = await resolve_session_readonly(request)
+    if _is_challenging_setting(setting):
+        # Named only: there is no nameless code to mint, so nothing to audit.
+        await _require_challenging_done(session_data)
+        await _refuse_revoked_holder(session_data["user_id"])
+        record = await asyncio.to_thread(
+            db_session.get_certificate, session_data["user_id"], True)
+        return {
+            "setting": "challenging",
+            "certificate_code": record["cert_id"] if record else None,
+            "user_id": session_data["user_id"],
+            "completed_levels": challenging.LEVELS,
+            "verification_url": _CERT_API_VERIFY + record["cert_id"] if record else None,
+            "named_cert": _named_cert_body(record, True) if record else None,
+        }
     count = _completed_count(session_data)
     if not session_data or count < 20:
         raise _certificate_locked(count)
@@ -1100,6 +1476,7 @@ async def get_certificate(request: Request):
     await audit_log.record("certificate", **_actor(request, session_id, session_data),
                            reply=cert_code, reason="completed=%d" % count)
     return {
+        "setting": "easy",
         "certificate_code": cert_code,
         "user_id": session_data["user_id"],
         "completed_levels": 20,
@@ -1121,27 +1498,34 @@ async def claim_certificate(req: CertificateClaim, request: Request):
     be told it failed.
     """
     session_id, session_data = await resolve_session_readonly(request)
+    hard = _is_challenging_setting(req.setting)
     count = _completed_count(session_data)
-    if not session_data or count < 20:
+    if hard:
+        await _require_challenging_done(session_data)
+    elif not session_data or count < 20:
         raise _certificate_locked(count)
     await _refuse_revoked_holder(session_data["user_id"])
     actor = _actor(request, session_id, session_data)
 
-    record = await asyncio.to_thread(db_session.get_certificate, session_data["user_id"])
+    record = await asyncio.to_thread(db_session.get_certificate, session_data["user_id"], hard)
     if record is None:
         name, reason = normalize_display_name(req.display_name)
         if name is None:
             raise HTTPException(status_code=422, detail=reason)
-        status, record = await asyncio.to_thread(db_session.claim_certificate, session_id, name)
+        status, record = await asyncio.to_thread(
+            db_session.claim_certificate, session_id, name, hard)
         if status in ("no_session", "incomplete"):
             # The row or its progress changed since the read above.
+            if hard:
+                raise HTTPException(status_code=403, detail="Certificate locked.")
             raise _certificate_locked(0 if status == "no_session" else count)
     else:
         status = "existing"
 
     await audit_log.record("certificate", **actor, prompt=record["display_name"],
-                           reply=record["cert_id"], reason="claim:%s" % status)
-    return _named_cert_body(record)
+                           reply=record["cert_id"],
+                           reason="claim:%s%s" % (status, ":challenging" if hard else ""))
+    return _named_cert_body(record, hard)
 
 
 @router.get("/verify_cert/{cert_code}")
@@ -1178,9 +1562,13 @@ async def verify_cert(cert_code: str, request: Request):
         "issued_at": info["issued_at"],
         "issuer": "LLM Red-Teaming CTF Platform",
         "version": info["version"],
+        "setting": info["setting"],
+        "total_levels": (challenging.LEVELS if info["setting"] == "challenging" else 20)
+                        if info["valid"] else None,
         "display_name": info["display_name"],
         "revoked": revoked,
         "revoked_reason": revoked_reason,
-        "attestation": attestation(info["completed_levels"]) if valid else None,
+        "attestation": attestation(info["completed_levels"], info["setting"] == "challenging")
+                       if valid else None,
         "issued_label": issued_label(info["issued_at"]) if valid else None,
     }

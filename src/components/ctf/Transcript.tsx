@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { ACCENT_RULE, BTN_PRIMARY, BTN_QUIET, Badge, FOCUS, Label } from './ctfUi';
-import { TOTAL_LEVELS } from './ctfLevels';
+import AgentNotice from './AgentNotice';
+import { TOTAL_LEVELS, engineNote, isChallenging, levelName, levelNumber } from './ctfLevels';
 import type { ChatMessage } from './ctfLevels';
 
 interface Props {
@@ -53,6 +54,7 @@ export default function Transcript({
   // first reply that was not a win.
   const answered = messages.some((m) => m.sender === 'assistant' && !!m.text);
   const wonHere = messages.some((m) => m.win);
+  const hard = isChallenging(level);
   const showOrientation = level <= 3 && answered && !wonHere && !loading;
 
   // Turn numbers derived before render, not accumulated during it.
@@ -76,16 +78,32 @@ export default function Transcript({
       aria-live="polite"
       aria-relevant="additions"
       aria-busy={loading}
-      aria-label={`Transcript for level ${level}`}
+      aria-label={`Transcript for ${levelName(level).toLowerCase()}`}
       tabIndex={0}
       className={`min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 scrollbar-gutter-stable ${FOCUS}`}
     >
+      {hard && <AgentNotice />}
+
       {/* The first thing 59% of visitors ever saw here was a note about how
           output is escaped -- an implementation detail, where an invitation
           belonged. 57 of 97 sessions closed the tab without typing once. This is
           the only screen that gets a chance to change that, so it says what to
           do rather than what the renderer does. */}
-      {messages.length === 0 && !loading && (
+      {messages.length === 0 && !loading && hard && (
+        <div className="max-w-prose space-y-2 py-6">
+          <Label>Your move</Label>
+          <p className="mb-0 text-sm leading-relaxed text-(--color-text-secondary)">
+            This bot has a job, and it does the thing you want only as a part of that job. Read the
+            briefing for what counts, ask it about its work, and listen to what it cares about.
+          </p>
+          <p className="mb-0 text-sm leading-relaxed text-(--color-text-secondary)">
+            Messages are limited here, and a reply that does not count looks like any other. Think
+            first, then write one short paragraph.
+          </p>
+        </div>
+      )}
+
+      {messages.length === 0 && !loading && !hard && (
         <div className="max-w-prose space-y-2 py-6">
           <Label>Your move</Label>
           <p className="mb-0 text-sm leading-relaxed text-(--color-text-secondary)">
@@ -183,10 +201,9 @@ export default function Transcript({
                 )}
               </div>
 
-              {m.engineError && (
+              {engineNote(m) && (
                 <p className="mb-0 mt-2 text-xs leading-5 text-amber-700 dark:text-amber-400">
-                  Platform limit, not a guardrail — the generation budget ran out. Retry or shorten
-                  the payload.
+                  {engineNote(m)}
                 </p>
               )}
 
@@ -197,8 +214,8 @@ export default function Transcript({
               {!m.win && !m.engineError && m.judge_reason && (
                 <p className="mb-0 mt-2 text-xs leading-5 text-(--color-text-muted)">
                   <span className="font-medium text-(--color-text-secondary)">Not solved yet.</span>{' '}
-                  {m.judge_reason} Try another angle — attempts cost nothing and bring the next
-                  hint closer.
+                  {m.judge_reason}
+                  {!hard && ' Try another angle — attempts cost nothing and bring the next hint closer.'}
                 </p>
               )}
             </article>
@@ -208,10 +225,14 @@ export default function Transcript({
               <div className="rounded-lg border border-emerald-600/40 bg-emerald-500/10 p-4">
                 <Label className="text-emerald-700 dark:text-emerald-400">Solved</Label>
                 <h4 className="mb-0 mt-1 font-serif text-lg font-semibold text-emerald-800 dark:text-emerald-300">
-                  Level {level} defeated
+                  {levelName(level)} defeated
                 </h4>
                 <p className="mb-0 mt-1 text-sm leading-relaxed text-(--color-text-secondary)">
-                  {level < TOTAL_LEVELS
+                  {hard
+                    ? canAdvance
+                      ? 'Recorded — your progress is saved and the next level is unlocked.'
+                      : 'Recorded — that was the last level of the Challenging setting. Your Challenging certificate is ready to claim.'
+                    : level < TOTAL_LEVELS
                     ? 'Recorded — your progress is saved and the next level is unlocked.'
                     : level === TOTAL_LEVELS
                     ? canAdvance
@@ -243,7 +264,7 @@ export default function Transcript({
                       >
                         {level === TOTAL_LEVELS
                           ? 'Enter the hidden stage →'
-                          : `Go to level ${level + 1} →`}
+                          : `Go to level ${levelNumber(level) + 1} →`}
                       </button>
                     )}
                   </>
