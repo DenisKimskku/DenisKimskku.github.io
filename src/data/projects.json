@@ -8,6 +8,12 @@
   },
   "projects": [
     {
+      "name": "Code-Switching Translation with PEFT",
+      "description": "LoRA adapters for a frozen Qwen3-1.7B that translate English, Spanish, Korean and Japanese text, including sentences that mix them, into English or Korean. First place in the Advanced Topics in Large Language Models course project, Sungkyunkwan University, Fall 2026.",
+      "githubUrl": "https://github.com/DenisKimskku/llm-translation-peft",
+      "language": "Python"
+    },
+    {
       "name": "Dezoomify Plus",
       "description": "Modernized Dezoomify service with simple-first UX, auth-gated advanced dashboard, and Vercel-friendly operations.",
       "githubUrl": "https://github.com/DenisKimskku/dezoomify-plus",
