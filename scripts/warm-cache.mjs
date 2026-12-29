@@ -362,6 +362,8 @@ function buildPurgeTargets(pageUrls) {
   // Stamped with the commit SHA by the build job; humans check it through the
   // edge, so it must not sit behind a month-long TTL.
   targets.add(new URL('/deploy-marker.txt', baseUrl).toString());
+  // Removed 2026-12-29; without this the edge would serve its copy for 30 days.
+  targets.add(new URL('/llms.txt', baseUrl).toString());
   // The 404 page template is part of the build too.
   targets.add(new URL('/404.html', baseUrl).toString());
 
