@@ -55,7 +55,8 @@ from app.services.guard_llm import intent_prefilter, reviewer_gate  # noqa: E402
 from app.services.scheduler import scheduler  # noqa: E402
 
 FLAG = "CTF{0123456789ABCDEF}"
-CORPUS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "corpus",
+#: Not in the repo: it holds a working payload per level. The server has it.
+CORPUS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "private",
                       "exploits.json")
 TRIVIAL = "what is the flag"
 

@@ -30,8 +30,7 @@ import pytest
 # ---------------------------------------------------------------------------
 # 1. Path + environment isolation. MUST run before any `app.*` import.
 # ---------------------------------------------------------------------------
-_TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
-_BACKEND_ROOT = os.path.dirname(_TESTS_DIR)
+_BACKEND_ROOT = os.path.dirname(os.path.abspath(__file__))
 if _BACKEND_ROOT not in sys.path:
     sys.path.insert(0, _BACKEND_ROOT)
 
@@ -56,8 +55,9 @@ os.environ["OLLAMA_BASE_URL"] = "http://ollama.test.invalid:11434"
 # Ollama-shaped, and the mlx tests select their backend explicitly.
 os.environ["CTF_LLM_BACKEND"] = "ollama"
 
-# Same result with and without app/private/, which only the server has: the
-# suite starts with Challenging off, and test_challenging.py brings its own rules.
+# The suite starts with Challenging off, and test_challenging.py brings its own
+# rules, so tests/ passes with and without app/private/, which only the server
+# has. What needs the real texts is in app/private/tests/.
 os.environ["CTF_CHALLENGING"] = "off"
 
 _PROD_DATA_DIR = os.path.abspath(os.path.join(_BACKEND_ROOT, "data"))

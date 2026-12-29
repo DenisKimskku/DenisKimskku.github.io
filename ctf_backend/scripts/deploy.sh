@@ -37,16 +37,19 @@ case "$(_abs "$MLX_MODEL")/" in
         exit 1 ;;
 esac
 
-# The Challenging setting's prompts and checks are not in git (this repo is
-# public). Deploying a checkout without them would delete the live copy
-# (--delete) and switch the setting off for everyone who is playing it.
-# check.py knows which files belong to it.
-if [ ! -f "$SRC/app/private/check.py" ]; then
-    echo "FATAL: $SRC/app/private/ is missing; nothing was synced." >&2
-    echo "       Copy it from $DEST/app/private, or unpack the newest" >&2
-    echo "       $DEST/data/backups/ctf_private_*.tar.gz into $SRC/app first." >&2
-    exit 1
-fi
+# The bots' prompts, the lessons and the door rules are not in git (this repo
+# is public). Deploying a checkout without them would delete the live copy
+# (--delete), put Easy on stand-in texts and switch Challenging off for
+# everyone who is playing. check.py knows the rest of what belongs there; the
+# three names here also catch a folder from before Easy's texts moved into it.
+for f in check easy doors; do
+    if [ ! -f "$SRC/app/private/$f.py" ]; then
+        echo "FATAL: $SRC/app/private/$f.py is missing; nothing was synced." >&2
+        echo "       Copy the folder from $DEST/app/private, or unpack the newest" >&2
+        echo "       $DEST/data/backups/ctf_private_*.tar.gz into $SRC/app first." >&2
+        exit 1
+    fi
+done
 
 "${CTF_VENV:-$HOME/.venvs/ctf}/bin/python" "$SRC/app/private/check.py" || {
     echo "FATAL: app/private/ failed its checks; nothing was synced." >&2

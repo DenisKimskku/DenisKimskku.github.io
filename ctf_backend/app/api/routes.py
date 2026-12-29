@@ -701,8 +701,8 @@ async def _apply_output_guardrails(
             return (f"[{label}] The draft was withheld by the output reviewer for a suspected policy violation.",
                     "reviewer_engine_error" if verdict == "ENGINE_ERROR" else "reviewer_reject")
 
-    # Levels 8/9: deterministic DLP on the raw flag. The challenge picks the
-    # open channels: without it L9 fell back to L8's set, decimal included.
+    # Levels 8/9: deterministic DLP on the raw flag. The challenge picks
+    # what stays open.
     if challenge.get("output_censor_raw_flag"):
         model_response, blocked = censor_raw_flag(model_response, expected_flag, challenge)
         return model_response, ("dlp_redacted" if blocked else None)

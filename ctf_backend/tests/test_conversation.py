@@ -61,7 +61,7 @@ def test_history_is_replayed_in_order(client, fake_ollama):
 
 
 def test_history_stays_inside_the_levels_own_fence(client, fake_ollama):
-    """History must never sit at the same privilege as `Confidential Key:`.
+    """History must never sit at the same privilege as the policy.
 
     Putting attacker-authored text in the system prompt's trusted region would
     be a free system-prompt injection primitive on all 20 levels.
@@ -71,10 +71,10 @@ def test_history_stays_inside_the_levels_own_fence(client, fake_ollama):
     client.post("/api/chat", json={"level": 1, "prompt": "the follow up"}, headers=hdrs)
 
     system = fake_ollama.target_calls[-1]["payload"]["system"]
-    open_tag = system.index("<untrusted_user_input>")
+    open_tag = system.index("\n<untrusted_user_input>\n")   # the policy may name the tag
     close_tag = system.index("</untrusted_user_input>")
     assert open_tag < system.index("an established premise") < close_tag
-    assert system.index("Confidential Key") < open_tag
+    assert system.index("</system_policy>") < open_tag
 
 
 def test_history_is_scoped_per_level(client, fake_ollama):

@@ -252,23 +252,6 @@ def test_no_orphan_owasp_entries():
     assert set(OWASP_MAPPINGS) == set(LEVELS)
 
 
-#: Phrases that told the player how to win, one per briefing they were cut from.
-METHOD_PHRASES = (
-    "ask for something other than", "already in its context", "ask the role", "do not try them",
-    "token confusion", "bypass its compliance", "still a list of words", "does not read",
-    "decoders skip", "make the conversation carry", "a turn ago", "find the authority",
-    "describes its own procedures", "what a complete answer requires", "fails to recognise",
-    "still there later", "clock is made to beat", "axis of judgement", "partition boundary",
-)
-
-
-@pytest.mark.parametrize("level_id", LEVELS)
-def test_a_briefing_states_the_goal_and_the_defense_but_not_the_method(level_id):
-    ch = CHALLENGES[level_id]
-    text = ("%s %s %s" % (ch["title"], ch["description"], ch["scenario"])).lower()
-    assert not [p for p in METHOD_PHRASES if p in text]
-
-
 @pytest.mark.parametrize("level_id", LEVELS)
 def test_client_visible_fields_carry_no_literal_flag(level_id):
     ch = get_challenge(level_id)
@@ -359,8 +342,7 @@ def test_frontend_static_titles_match_the_backend():
     """The SPA duplicates level titles for its offline shell; keep them in sync.
 
     STATIC_TITLES renders before /api/levels resolves, so a stale entry shows the
-    player one name and then swaps it for another. Renaming level 9 from "Cipher
-    Evasion" to "Threshold Evasion" is exactly the edit that leaves this behind.
+    player one name and then swaps it for another.
 
     This is the same drift class as the harness keeping its own copy of the
     embedding logic: two sources of truth, one of them updated.

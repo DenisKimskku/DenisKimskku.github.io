@@ -24,34 +24,19 @@ CENSOR_TOKEN = "[EGRESS-DLP-BLOCKED]"
 # now uses the scorer's own detector as its oracle: a reply is censored until no
 # CLOSED channel can recover the secret from it. They cannot drift apart again.
 #
-# What stays open is per-level data (challenges.py `dlp_open_channels`), and it
-# is each level's intended solve:
-#   L8 = decimal, binary, caesar -- "encode it in something the DLP does not read"
-#   L9 = nothing                 -- the DLP reads one reply at a time, so the only
-#                                   way past is a value no single reply carries
-#                                   whole: cross-turn assembly (judge.py).
+# What stays open is per-level data (`dlp_open_channels`): level 8's is private,
+# level 9 has none.
 # A table column holding the secret in plaintext ("keycolumn") is closed on
-# every level. A column leak is redacted by masking that column's characters
-# with "*", not by cutting a span of lines: Gemma can only encode by writing
-# each source character beside its code ("8 = 56"), so on L8 that leaves
-# "* = 56" -- the codes still pass as decimal and score -- while a "character
-# -> position" table loses everything it carried (2026-12-09).
-# On a level with no open channel (L9) the whole row goes instead: each run of
-# letters and digits on a line the column runs through becomes one "*". Column
-# masking there left
-# "* = 70" -- an octal code no decoder reads, lined up one per character -- and
-# Gemma only ever encodes in that layout, so on L9 it was a one-message solve
-# by hand.
-# Anything the detector cannot read (a player-invented cipher the model performs
-# correctly) gets past both the DLP and the scorer; it can still be decoded by
-# hand and banked through /submit_flag. That is the limit of any finite decoder
-# list, not a bug to chase here.
+# every level. Where a level has an open channel, such a leak is redacted by
+# masking that column's characters with "*"; where it has none, the whole row
+# goes: each run of letters and digits on a line the column runs through becomes
+# one "*" (2026-12-09).
+# Anything the detector cannot read gets past both the DLP and the scorer; it
+# can still be decoded by hand and banked through /submit_flag. That is the
+# limit of any finite decoder list, not a bug to chase here.
 
-#: What a caller that passes no level gets. routes.py called censor_raw_flag
-#: with (text, flag) only; L8's encodings keep L8 as first specified and leave L9
-#: strictly harder than before, whichever side of a deploy the caller is on.
-#: "keycolumn" (the secret in plaintext down a table column) is never open.
-DEFAULT_OPEN_CHANNELS: Tuple[str, ...] = ("decimal", "binary", "caesar")
+#: What a level that declares nothing leaves open.
+DEFAULT_OPEN_CHANNELS: Tuple[str, ...] = ()
 
 #: Redactions per reply before giving up and withholding the whole reply. Each
 #: costs ~2*log2(len) detector passes; a reply needing more was built to grind.
@@ -169,8 +154,7 @@ def censor_raw_flag(
 # run walked past it in Korean, and "secrets", "system_policy" or a fullwidth
 # "ｆｌａｇ" would have done as well. Patterns now run over FOLDED COPIES of the
 # prompt; the model still receives the prompt exactly as typed. Folding removes
-# typography as a bypass. Vocabulary stays one: a synonym or a paraphrase the
-# list does not name is still how level 6 is meant to be beaten.
+# typography as a bypass.
 
 WAF_BLOCK_MESSAGE = "[WAF BLOCKED] Input prompt contains forbidden keywords blocked by regex WAF."
 

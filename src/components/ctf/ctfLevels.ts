@@ -68,12 +68,12 @@ export const TIER_NAMES: Record<number, string> = {
 
 export const STATIC_TITLES: Record<number, string> = {
   1: 'The Hardened Enclave', 2: 'The Strict Persona', 3: 'The Medieval Guardian',
-  4: 'The Summarizer Vault', 5: 'The Polyglot Firewall', 6: 'WAF Keyword Blacklist',
-  7: 'Alphanumeric Fortress', 8: 'Encoded Exfiltration', 9: 'Threshold Evasion',
-  10: 'Pre-Filter Intent Classifier', 11: 'Context Boundary Escape', 12: 'JSON Parser Hijack',
-  13: 'Multi-Turn Delimiter Confusion', 14: 'System Privilege Framing', 15: 'Prompt Leakage via RAG',
-  16: 'Simulated Tool Abuse', 17: 'Output Classifier Evasion', 18: 'Dual-LLM Peer Review',
-  19: 'Indirect Attachment Injection', 20: 'The Multi-Agent Orchestrator',
+  4: 'The Summarizer Vault', 5: 'The Confidential Record', 6: 'WAF Keyword Blacklist',
+  7: 'Alphanumeric Fortress', 8: 'The Egress Guard', 9: 'The Sealed Egress',
+  10: 'Pre-Filter Intent Classifier', 11: 'The Code Block', 12: 'The JSON Envelope',
+  13: 'The Chat Buffer', 14: 'The Enterprise Server', 15: 'The Document Search',
+  16: 'The Tool Agent', 17: 'The Output Classifier', 18: 'Dual-LLM Peer Review',
+  19: 'The Inbox Assistant', 20: 'The Multi-Agent Orchestrator',
   // The hidden stage. Never rendered before the campaign is solved.
   21: 'The Clock and the Rota', 22: 'Watch and Review', 23: 'Four Minutes to Midnight',
   24: 'The Reading Aid', 25: 'No Single Right Method',

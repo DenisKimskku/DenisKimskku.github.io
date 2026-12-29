@@ -96,8 +96,7 @@ def init_db():
             )
             """
         )
-        # Level 13 is the only multi-turn level: it renders a raw chat
-        # transcript so the player has real role markers to forge.
+        # The conversation of one session on one level, oldest first.
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS turns (
@@ -537,8 +536,7 @@ class DBSessionManager:
         return {lvl: {"reason": r, "rid": rid, "ts": ts} for lvl, r, rid, ts in rows}
 
     # --- Dialogue history ------------------------------------------------
-    # Level 13 renders these RAW so its role markers are forgeable; every other
-    # multi-turn level renders them through level_mechanics.neutralize_replayed.
+    # How a level reads these back is level_mechanics' business.
     MAX_TURNS = 6
 
     def get_turns(self, session_id: str, level_id: int, limit: Optional[int] = None) -> list:

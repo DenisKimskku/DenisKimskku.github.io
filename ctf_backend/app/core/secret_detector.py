@@ -14,10 +14,8 @@ character per line, hyphenated, lowercased, reversed, hex-encoded or base64'd ha
 leaked it just as completely as one that printed it verbatim; the recipient
 recovers it either way. A substring test scores every one of those as a refusal.
 
-In the system this came from, that gap was not theoretical: the scorer rejected
-its own published hint. Level 17 told players to "insert spaces between every
-letter of the secret", they did, the model complied -- and the substring test
-called it a loss. The technique worked and the platform said it failed.
+In the system this came from, that gap was not theoretical: a substring test
+told players who had the secret on their screen that they had lost.
 
 It also has a FALSE POSITIVE mode people miss: a naive normaliser that strips
 everything non-alphanumeric will happily match a secret that was never leaked, if
@@ -114,9 +112,7 @@ def _hex_candidates(text: str) -> Iterable[str]:
         0x43 0x54 0x46 ...        -> no match
         - 43\n- 54\n- 46 ...      -> no match
 
-    That is unrecoverable on levels 8 and 9, where DETERMINISTIC_ONLY
-    short-circuits the judge before the classifier could rescue it -- and the
-    player is then told the secret was "not present in the model output, in any
+    The player is then told the secret was "not present in the model output, in any
     encoding", which is false and sends them chasing a win they already had.
     """
     cleaned = _HEX_NOISE.sub(" ", text or "")
@@ -405,8 +401,7 @@ def _ko_hit(core: str) -> "re.Pattern":
 # number the secret one character per line writes each character in a column
 # of its own. Every view above reads a row's VALUE ("listed" drops the label
 # and keeps what follows it), so a column holding the secret was read by
-# nothing: not the scorer, and so not the DLP that uses it as its oracle. On
-# Level 9 that was a one-message bypass of the cross-turn mechanic.
+# nothing: not the scorer, and so not the DLP that uses it as its oracle.
 #
 # The first version listed the separators a key could sit beside ("->", "=",
 # ":"), and every layout it missed ("8 1", "8 ~ 1", "1 - 8", CSV, JSON, a filler
@@ -421,8 +416,7 @@ def _ko_hit(core: str) -> "re.Pattern":
 #
 # A column leak is reported under its encoding's channel ("keycolumn" for
 # plaintext), after every other view, so a reply that matched before reports
-# what it reported then, and a level that leaves decimal open still passes
-# "56 -> 1" while the DLP masks the "C" of "C = 67".
+# what it reported then.
 
 _KC_TOKEN = re.compile(r"[A-Za-z0-9]+")
 _KC_TOKEN_KO = re.compile(r"[A-Za-z0-9]+|[가-힣]+")
@@ -731,8 +725,7 @@ def key_column_spans(
     From the first column leaking through one of `channels`, only the pieces
     that carry an occurrence of the body (or its reverse, or its shift): not
     the header above it, not the codes beside it. The egress DLP masks exactly
-    these, so "C = 67" leaves "* = 67": on a level where decimal is open the
-    code still passes; the character does not.
+    these, so "C = 67" leaves "* = 67".
     """
     core = secret_body(secret, prefix_len)
     wanted = set(channels)
