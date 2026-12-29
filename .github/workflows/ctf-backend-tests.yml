@@ -10,6 +10,11 @@
 # DOES NOT COVER -- do not read a green tick as more than it is:
 #   * whether the real qwen3:8b can actually be jailbroken on any level. The
 #     model is faked here. Answer that on the Mac Mini with `pytest -m live`.
+#   * app/private/ -- the real prompts, lessons, door rules and the tests that
+#     spell out how a level is won. This repo is public, so they are only on the
+#     server. Here every level runs on a plain stand-in; the same command run on
+#     the server also collects app/private/tests/, and scripts/deploy.sh refuses
+#     to ship a copy without them.
 #   * Cloudflare tunnel, launchd, backups, log rotation, real rate limiting.
 #   * the Next.js frontend (separate npm workflow).
 #
