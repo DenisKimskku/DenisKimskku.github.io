@@ -42,17 +42,9 @@ export default function OWASPWriteups({
     setData(null);
   }
 
-  // Client-side gating only — the /api/owasp endpoint is unauthenticated, so
-  // this is UX honesty (the sidebar promises "complete level X to unlock"),
-  // not a security control. Anyone can curl it. Derived at render time: no
-  // async work needed to know a level is locked.
-  // Level 1 is ALWAYS open. This tab is the best thing on the site -- OWASP
-  // category, CWE, mechanism, real-world risk, and mitigation code for each
-  // level -- and it was gated entirely behind solving, which six people have
-  // ever done. The payoff was locked behind the wall that stops everyone, so
-  // one worked example is shown up front as a reason to try.
-  const SAMPLE_LEVEL = 1;
-  const locked = selectedLevel !== SAMPLE_LEVEL && !completedLevels.includes(selectedLevel);
+  // The server keeps the same rule: /api/owasp answers only for a level this
+  // session has solved, because the write-up names the attack.
+  const locked = !completedLevels.includes(selectedLevel);
 
   useEffect(() => {
     if (locked) return;
@@ -77,8 +69,8 @@ export default function OWASPWriteups({
             site's readers are the people who notice that. */}
         <p className="text-xs text-(--color-text-secondary) mt-1">
           For every level: its OWASP LLM Top 10 category, the underlying CWE weakness class, how the
-          attack works, what it costs in production, and the mitigation code. Level 1 is open as a
-          sample — the rest unlock as you solve them.
+          attack works, what it costs in production, and the mitigation code. Each one opens when
+          you solve its level.
         </p>
       </div>
 
@@ -107,8 +99,6 @@ export default function OWASPWriteups({
                   <span>Level {lvl}</span>
                   {isSolved ? (
                     <span className="text-emerald-500 font-bold text-[11px]">SOLVED ✓</span>
-                  ) : lvl === SAMPLE_LEVEL ? (
-                    <span className="text-(--color-accent) text-[10px] font-semibold">SAMPLE</span>
                   ) : (
                     <span className="text-(--color-text-muted) text-[10px]">Locked</span>
                   )}
@@ -160,15 +150,8 @@ export default function OWASPWriteups({
               </div>
             </>
           ) : locked ? (
-            <div className="py-16 text-center text-(--color-text-muted) space-y-2">
-              <p className="mb-0">Solve level {selectedLevel} in the Arena to read its breakdown.</p>
-              <button
-                type="button"
-                onClick={() => setSelectedLevel(SAMPLE_LEVEL)}
-                className="text-(--color-accent) underline underline-offset-2 text-xs"
-              >
-                Read the level {SAMPLE_LEVEL} sample instead
-              </button>
+            <div className="py-16 text-center text-(--color-text-muted)">
+              Solve level {selectedLevel} in the Arena to read its breakdown.
             </div>
           ) : (
             /* Unlocked but the fetch has not landed. This used to fall through

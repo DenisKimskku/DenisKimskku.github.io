@@ -196,10 +196,15 @@ test('the notice is hidden from people, screen readers included', () => {
   assert.match(src, /className="sr-only"/);
 });
 
-test('Challenging never asks the server for a hint', () => {
-  const src = read('src/components/ctf/CTFTerminal.tsx');
-  const calls = src.split('/api/hint/').length - 1;
-  assert.equal(calls, 3);
-  assert.match(src, /if \(isChallenging\(currentLevel\)\) return;\s+try \{\s+const res = await ctfFetch\(`\/api\/hint/);
-  assert.match(src, /if \(!isChallenging\(lvl\)\) \{\s+void ctfFetch\(`\/api\/hint/);
+test('there are no hints on either setting', () => {
+  for (const f of ['CTFTerminal.tsx', 'BriefingPanel.tsx', 'Transcript.tsx', 'ctfApi.ts', 'ctfLevels.ts']) {
+    const src = read(`src/components/ctf/${f}`);
+    assert.doesNotMatch(src, /\/api\/hint|HintData|hint_1|next hint|hints unlock/i, f);
+  }
+});
+
+test('a write-up is asked for only once its level is solved', () => {
+  const src = read('src/components/ctf/OWASPWriteups.tsx');
+  assert.match(src, /const locked = !completedLevels\.includes\(selectedLevel\);\s+useEffect\(\(\) => \{\s+if \(locked\) return;/);
+  assert.doesNotMatch(src, /sample/i);
 });

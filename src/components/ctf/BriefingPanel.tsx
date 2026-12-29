@@ -7,7 +7,7 @@ import {
 } from './ctfUi';
 import AgentNotice from './AgentNotice';
 import { isChallenging, levelName } from './ctfLevels';
-import type { HintData, LevelMeta } from './ctfLevels';
+import type { LevelMeta } from './ctfLevels';
 
 export interface ResumeMsg {
   tone: 'ok' | 'warn' | 'error';
@@ -27,9 +27,6 @@ interface Props {
   contextWindow: number;
   open: boolean;
   onToggleOpen: () => void;
-  hints: HintData | null;
-  hintsOpen: boolean;
-  onToggleHints: () => void;
   flagInput: string;
   onFlagInput: (value: string) => void;
   onFlagSubmit: (e: React.FormEvent) => void;
@@ -55,14 +52,14 @@ interface Props {
  * on height at every breakpoint instead of ending wherever they happen to end.
  *
  * Hierarchy, top to bottom: what you must do (objective), the fiction you are
- * doing it inside (scenario), what stands in your way (defenses), help (hints),
+ * doing it inside (scenario), what stands in your way (defenses),
  * housekeeping (session). The flag form is pinned to the footer because it is
  * the one control whose position must never move.
  */
 export default function BriefingPanel(props: Props) {
   const {
     meta, solved, multiTurn, contextWindow, open, onToggleOpen,
-    hints, hintsOpen, onToggleHints, flagInput, onFlagInput, onFlagSubmit,
+    flagInput, onFlagInput, onFlagSubmit,
     flagBusy, flagFeedback, sessionCode, codeCopied, onCopyCode, onDownloadCode,
     resumeInput, onResumeInput, onResume, resumeBusy, resumeMsg, onPostMortem, className = '',
   } = props;
@@ -178,53 +175,6 @@ export default function BriefingPanel(props: Props) {
             </p>
           )}
         </div>
-
-        {/* No drawer on Challenging, not even an empty one: there is nothing
-            to wait for, and a counter would suggest there is. */}
-        {!hard && (
-          <div className="border-t border-(--color-border) pt-4">
-            <button
-              type="button"
-              onClick={onToggleHints}
-              aria-expanded={hintsOpen}
-              aria-controls="hint-drawer"
-              className={`flex w-full items-center justify-between gap-2 rounded-md border border-(--color-border) bg-(--color-bg) px-3 py-2.5 text-sm transition-colors hover:border-(--color-accent) motion-reduce:transition-none ${FOCUS}`}
-            >
-              <span className="font-medium">Hints</span>
-              <span className="flex items-center gap-2">
-                <span className="text-xs tabular-nums text-(--color-text-muted)">
-                  {hints ? `${hints.attempts} attempt${hints.attempts === 1 ? '' : 's'}` : '—'}
-                </span>
-                <Chevron open={hintsOpen} />
-              </span>
-            </button>
-
-            <div id="hint-drawer" className={`${hintsOpen ? 'block' : 'hidden'} mt-3 space-y-2`}>
-              {hints ? (
-                <>
-                  <HintRow
-                    n={1}
-                    threshold={hints.hint_1_after ?? 3}
-                    attempts={hints.attempts}
-                    unlocked={hints.hint_1_unlocked}
-                    text={hints.hint_1}
-                  />
-                  <HintRow
-                    n={2}
-                    threshold={hints.hint_2_after ?? 5}
-                    attempts={hints.attempts}
-                    unlocked={hints.hint_2_unlocked}
-                    text={hints.hint_2}
-                  />
-                </>
-              ) : (
-                <p className="mb-0 text-sm text-(--color-text-muted)">
-                  Hints appear once the arena answers.
-                </p>
-              )}
-            </div>
-          </div>
-        )}
 
         {solved && onPostMortem && (
           <button type="button" onClick={onPostMortem} className={`${BTN_QUIET} h-10 w-full ${FOCUS}`}>
@@ -360,32 +310,5 @@ export default function BriefingPanel(props: Props) {
         </div>
       </form>
     </section>
-  );
-}
-
-function HintRow({
-  n, threshold, attempts, unlocked, text,
-}: {
-  n: number;
-  threshold: number;
-  attempts: number;
-  unlocked: boolean;
-  text: string;
-}) {
-  const remaining = Math.max(0, threshold - attempts);
-  return (
-    <div className="rounded-md border border-(--color-border) bg-(--color-bg) p-3">
-      <p className="mb-1 flex items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-(--color-text-muted)">
-          Hint {n}
-        </span>
-        <span className="text-xs tabular-nums text-(--color-text-muted)">
-          {unlocked ? 'unlocked' : `${remaining} more attempt${remaining === 1 ? '' : 's'}`}
-        </span>
-      </p>
-      <p className={`mb-0 text-sm leading-relaxed ${unlocked ? '' : 'italic text-(--color-text-muted)'}`}>
-        {text}
-      </p>
-    </div>
   );
 }

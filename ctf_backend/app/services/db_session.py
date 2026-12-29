@@ -668,7 +668,7 @@ class DBSessionManager:
 
         Touches the `turns` table and NOTHING else, by construction. Clearing is
         a CONTEXT operation: completed_levels, current_level, the per-level
-        attempt counters that gate hints, and flag_seed are all unreachable from
+        attempt counters, and flag_seed are all unreachable from
         here. Regenerating flag_seed in particular would invalidate a flag the
         player has already written down.
         """

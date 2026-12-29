@@ -17,6 +17,7 @@ import pytest
 from app.core.challenges import CHALLENGES
 from app.core.level_gates import apply_egress_gate, gated
 from app.core.secret_detector import detect_channel
+from app.services.db_session import db_session
 from app.services.judge import run_llm_judge
 
 FLAG = "CTF{8F3A2B1C55D0E7A9}"
@@ -141,8 +142,11 @@ def test_a_closed_door_masks_fragments(level):
 
 
 @pytest.mark.parametrize("level", [13, 14, 16, 19])
-def test_gated_levels_report_an_output_filter(client, level):
-    assert client.get("/api/level/%d" % level).json()["has_output_filter"] is True
+def test_gated_levels_report_an_output_filter(client, session_flag, level):
+    headers, status, _flag_for = session_flag
+    db_session.unlock_level(status["session_id"], level - 1)
+    body = client.get("/api/level/%d" % level, headers=headers).json()
+    assert body["has_output_filter"] is True
 
 
 def _play(client, headers, level, prompt):

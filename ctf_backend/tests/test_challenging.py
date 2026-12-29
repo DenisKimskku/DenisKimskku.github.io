@@ -932,7 +932,7 @@ def test_agents_are_asked_not_to_play_where_people_do_not_look(player, fake_olla
     assert "x-ai-agent-notice" not in easy.headers and easy.json()["agent_notice"] is None
 
 
-def test_the_texts_never_repeat_an_easy_hint_or_scenario():
+def test_the_texts_never_repeat_an_easy_scenario():
     from app.core.challenges import CHALLENGES
     for n, easy in CHALLENGES.items():
         hard = challenging.DEFINITIONS[100 + n]

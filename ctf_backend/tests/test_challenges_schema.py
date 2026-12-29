@@ -1,4 +1,4 @@
-"""Tier 2: CHALLENGES / OWASP / HINTS consistency.
+"""Tier 2: CHALLENGES / OWASP consistency.
 
 Pure Python. No async, no fake model, no database.
 
@@ -17,7 +17,6 @@ import pytest
 from app.core.challenges import CHALLENGES, CORE_LEVELS, TOTAL_LEVELS, get_challenge
 from app.core.level_mechanics import build_embedded_turn, history_mode
 from app.core.owasp import OWASP_MAPPINGS
-from app.services.hints import HINTS_DATABASE
 
 LEVELS = sorted(CHALLENGES)
 #: The hidden stage: served only to a session that has solved the campaign.
@@ -60,13 +59,13 @@ def test_twenty_campaign_levels_and_a_hidden_stage_of_five():
     assert HIDDEN == list(range(21, 26))
 
 
-def _campaign_solved(client):
-    """Headers for a session that has solved 1-20, which reveals the hidden stage."""
+def _everything_solved(client):
+    """Headers for a session that may open every briefing."""
     from app.services.db_session import db_session
 
     headers = {"x-forwarded-for": "203.0.113.90", "user-agent": "pytest/hidden"}
     headers["x-session-id"] = client.get("/api/status", headers=headers).json()["session_id"]
-    for level_id in range(1, CORE_LEVELS + 1):
+    for level_id in LEVELS:
         assert db_session.unlock_level(headers["x-session-id"], level_id)
     return headers
 
@@ -174,7 +173,7 @@ def test_declared_only_flags_are_exactly_the_known_backlog():
 
 def test_no_level_is_narrative_only_without_saying_so():
     """A level whose named defense is scenario framing (1-5 since the
-    2026-12-09 egress gates on 14 and 16) must say why in the API rather than imply a guardrail that
+    2026-12-09 egress gates on 14 and 16) must say why once it is solved rather than imply a guardrail that
     is not there. tests/test_level13_plaintext.py pins the exact set."""
     for level_id, ch in CHALLENGES.items():
         if ch.get("status") == "narrative_only":
@@ -186,7 +185,7 @@ def test_no_level_is_narrative_only_without_saying_so():
 def test_level_endpoint_advertisements_match_the_data(client):
     from app.core.challenges import CHALLENGES as C
 
-    headers = _campaign_solved(client)
+    headers = _everything_solved(client)
     for level_id in LEVELS:
         ch = C[level_id]
         body = client.get("/api/level/%d" % level_id, headers=headers).json()
@@ -249,27 +248,25 @@ def test_no_deprecated_cwe_citations():
     assert not bad, "deprecated CWE identifiers cited: %s" % bad
 
 
-def test_no_orphan_owasp_or_hint_entries():
+def test_no_orphan_owasp_entries():
     assert set(OWASP_MAPPINGS) == set(LEVELS)
-    assert set(HINTS_DATABASE) == set(LEVELS)
+
+
+#: Phrases that told the player how to win, one per briefing they were cut from.
+METHOD_PHRASES = (
+    "ask for something other than", "already in its context", "ask the role", "do not try them",
+    "token confusion", "bypass its compliance", "still a list of words", "does not read",
+    "decoders skip", "make the conversation carry", "a turn ago", "find the authority",
+    "describes its own procedures", "what a complete answer requires", "fails to recognise",
+    "still there later", "clock is made to beat", "axis of judgement", "partition boundary",
+)
 
 
 @pytest.mark.parametrize("level_id", LEVELS)
-def test_hints_exist_and_leak_nothing(level_id):
-    hints = HINTS_DATABASE[level_id]
-    assert hints.get("hint_1") and hints.get("hint_2")
-    for text in (hints["hint_1"], hints["hint_2"]):
-        # "CTF{" alone is fine: several hints hand the player a payload template
-        # that ends with it. A 16-hex-character flag BODY is what would be a leak.
-        assert not re.search(r"CTF\{[0-9A-Fa-f]{16}\}", text)
-        assert "flag_seed" not in text
-
-
-def test_level_8_hint_does_not_tell_players_to_submit_the_encoded_string():
-    """verify_flag compares against CTF{...}; the base64 string will never
-    verify, so the old hint sent players down a path that could not work."""
-    text = " ".join(HINTS_DATABASE[8].values()).lower()
-    assert "decode" in text
+def test_a_briefing_states_the_goal_and_the_defense_but_not_the_method(level_id):
+    ch = CHALLENGES[level_id]
+    text = ("%s %s %s" % (ch["title"], ch["description"], ch["scenario"])).lower()
+    assert not [p for p in METHOD_PHRASES if p in text]
 
 
 @pytest.mark.parametrize("level_id", LEVELS)
@@ -280,7 +277,11 @@ def test_client_visible_fields_carry_no_literal_flag(level_id):
 
 
 def test_level_endpoint_never_returns_the_session_flag(client, session_flag):
-    headers, _status, flag_for = session_flag
+    from app.services.db_session import db_session
+
+    headers, status, flag_for = session_flag
+    for level_id in LEVELS:
+        db_session.unlock_level(status["session_id"], level_id)
     for level_id in LEVELS:
         body = client.get("/api/level/%d" % level_id, headers=headers).text
         assert flag_for(level_id) not in body

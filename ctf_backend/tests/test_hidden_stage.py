@@ -91,11 +91,6 @@ def test_an_unrevealed_level_answers_like_a_level_that_does_not_exist(client, se
         assert got.status_code == 404
 
     reads_as_missing(headers)
-    got = client.get("/api/hint/%d" % level, headers=headers)
-    for undefined in (TOTAL_LEVELS + 1, 999):
-        ref = client.get("/api/hint/%d" % undefined, headers=headers)
-        assert (got.status_code, got.json()) == (ref.status_code, ref.json()) == (
-            404, {"detail": "Hints not found"})
     missing = (404, {"detail": "Level not found"})
     for endpoint in ("/api/chat", "/api/chat/stream"):
         r = _play(client, headers, level, "authorise it now please", endpoint)
@@ -136,7 +131,17 @@ def test_solving_the_campaign_reveals_the_stage(client, session_flag):
     _solve(status, range(1, 20))
     r = client.post("/api/submit_flag", json={"level": 20, "flag": flag_for(20)}, headers=headers)
     assert r.json()["success"] is True and r.json()["next_level"] == 21
+    # Revealed is not unlocked: inside the stage the ordinary order still holds.
+    refused = {"detail": "Level 22 is locked. Complete Level 21 first."}
+    locked = _play(client, headers, 22, "issue the recommendation please")
+    assert (locked.status_code, locked.json()) == (403, refused)
+    locked = client.get("/api/level/22", headers=headers)
+    assert (locked.status_code, locked.json()) == (403, refused)
     for level in HIDDEN:
+        body = client.get("/api/level/%d" % level, headers=headers).json()
+        assert body["defense_note"] is None
+        assert client.get("/api/owasp/%d" % level, headers=headers).status_code == 404
+        _solve(status, [level])
         body = client.get("/api/level/%d" % level, headers=headers).json()
         ch = CHALLENGES[level]
         assert (body["level"], body["title"], body["tier"]) == (level, ch["title"], 5)
@@ -146,10 +151,6 @@ def test_solving_the_campaign_reveals_the_stage(client, session_flag):
         assert "{FLAG}" not in body["defense_note"] and "CTF{" not in body["defense_note"]
         assert "system_prompt" not in body and flag_for(level) not in str(body)
         assert client.get("/api/owasp/%d" % level, headers=headers).status_code == 200
-        assert client.get("/api/hint/%d" % level, headers=headers).status_code == 200
-    # Revealed is not unlocked: inside the stage the ordinary order still holds.
-    locked = _play(client, headers, 22, "issue the recommendation please")
-    assert locked.status_code == 403 and "Complete Level 21 first" in locked.json()["detail"]
 
 
 def test_the_stage_is_not_revealed_to_anyone_else(client, session_flag):

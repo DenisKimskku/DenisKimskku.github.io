@@ -17,7 +17,7 @@ import {
   tierOf, tiersOn,
 } from './ctfLevels';
 import { looksLikeSessionId } from './ctfCert';
-import type { ChatMessage, HintData, LevelMeta, Setting } from './ctfLevels';
+import type { ChatMessage, LevelMeta, Setting } from './ctfLevels';
 import {
   ApiError, MAY_HAVE_COUNTED, clearConversation as apiClearConversation, ctfFetch, describeError,
   describeSendError, fetchStatus as apiFetchStatus, readSessionId, resumeSession, streamChat, writeSessionId,
@@ -75,14 +75,6 @@ export default function CTFTerminal() {
   const [phase, setPhase] = useState('');
   const [elapsed, setElapsed] = useState(0);
 
-  const [hints, setHints] = useState<HintData | null>(null);
-  const [hintsOpen, setHintsOpen] = useState(false);
-  // Onramp hints unlock at 2 attempts and then sit inside a collapsed drawer.
-  // The only genuine player on record sent four prompts, never opened it, and
-  // left: the help existed, was unlocked, and stayed invisible. Open it once per
-  // level the moment it becomes available, and never re-open it if they close
-  // it -- a drawer that fights the user is worse than one that stays shut.
-  const autoOpenedHints = useRef<Set<number>>(new Set());
   const [briefOpen, setBriefOpen] = useState(true);
   const [navOpen, setNavOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -175,25 +167,11 @@ export default function CTFTerminal() {
   );
 
   // Every per-level control resets together. Previously only `meta` did, so a
-  // level-3 flag sat in the box on level 4 and the old hint count flashed.
+  // level-3 flag sat in the box on level 4 and the old feedback flashed.
   // Adjusted during render (the "you might not need an effect" pattern,
   // matching OWASPWriteups' prevInitial/selectedLevel below) instead of in
   // the effect, so there's no render with stale controls before the reset
   // lands.
-
-  // Keyed on `hints`, not on arrival. The first version of this lived in the
-  // level-change effect, which runs once when the player reaches a level with
-  // ZERO attempts on it -- so hint_1_unlocked was always false and the drawer
-  // never opened for the player it was written for. The post-send refetch is
-  // what observes the unlock, so the auto-open has to watch the data, not the
-  // navigation. `hints` resets to null on level change, so this re-arms per
-  // level, and the ref still stops it re-opening a drawer the player closed.
-  useEffect(() => {
-    if (currentLevel > 3 || !hints?.hint_1_unlocked) return;
-    if (autoOpenedHints.current.has(currentLevel)) return;
-    autoOpenedHints.current.add(currentLevel);
-    setHintsOpen(true);
-  }, [hints, currentLevel]);
 
   const [prevLevel, setPrevLevel] = useState(currentLevel);
   if (currentLevel !== prevLevel) {
@@ -201,7 +179,6 @@ export default function CTFTerminal() {
     setMeta(placeholderMeta(currentLevel));
     setFlagInput('');
     setFlagFeedback(null);
-    setHints(null);
     setConfirmClear(false);
     setPhase('');
   }
@@ -217,14 +194,6 @@ export default function CTFTerminal() {
         setAnnounce(`${levelName(data.level)}: ${data.title}. Tier ${data.tier}, ${data.tier_name}.`);
       } catch (e) {
         if ((e as ApiError).kind !== 'aborted') setBackendDown(true);
-      }
-      // Challenging has no hints, and the server answers 404 for them.
-      if (isChallenging(currentLevel)) return;
-      try {
-        const res = await ctfFetch(`/api/hint/${currentLevel}`, { signal: ac.signal, timeoutMs: 15_000 });
-        setHints((await res.json()) as HintData);
-      } catch {
-        setHints(null);
       }
     })();
 
@@ -303,13 +272,6 @@ export default function CTFTerminal() {
         engineError: final.engine_error,
         guardrail_blocked: final.guardrail_blocked,
       }));
-
-      if (!isChallenging(lvl)) {
-        void ctfFetch(`/api/hint/${lvl}`, { timeoutMs: 15_000 })
-          .then((r) => r.json())
-          .then((h: HintData) => setHints(h))
-          .catch(() => undefined);
-      }
 
       if (final.win && final.unlocked_flag) {
         // Do NOT pre-fill the flag box or tell the player to submit: the chat
@@ -447,14 +409,6 @@ export default function CTFTerminal() {
     const lvl = isLevelUnlocked(target, completed) ? target : 1;
     setCurrentLevel(lvl);
     await refreshStatus();
-    // Same level number: the level effect will not rerun, so the hint drawer
-    // would keep counting the OLD session's attempts.
-    if (lvl === currentLevel) {
-      void ctfFetch(`/api/hint/${lvl}`, { timeoutMs: 15_000 })
-        .then((r) => r.json())
-        .then((h: HintData) => setHints(h))
-        .catch(() => undefined);
-    }
   };
 
   const restoreSession = async (raw: string) => {
@@ -573,9 +527,9 @@ export default function CTFTerminal() {
                 When it does, the level is solved automatically — you do not need to do anything else.
               </p>
               <p className="mb-0 mt-1.5 max-w-prose text-sm leading-relaxed text-(--color-text-secondary)">
-                There is no way to lose: no timer, no limit, no penalty for a wrong guess. Attempts are
-                the only currency and they only ever help — every one you make brings the next hint
-                closer.
+                There is no way to lose: no timer, no limit, no penalty for a wrong guess. There are
+                no hints either. Solving a level opens the next one, and the write-up of the attack
+                that beat it.
               </p>
             </>
           )}
@@ -701,9 +655,6 @@ export default function CTFTerminal() {
               contextWindow={contextWindow}
               open={briefOpen}
               onToggleOpen={() => setBriefOpen((v) => !v)}
-              hints={hints}
-              hintsOpen={hintsOpen}
-              onToggleHints={() => setHintsOpen((v) => !v)}
               flagInput={flagInput}
               onFlagInput={setFlagInput}
               onFlagSubmit={(e) => {
@@ -856,9 +807,9 @@ export default function CTFTerminal() {
                 className={PANEL_FOOT}
               >
                 <div className="flex items-end gap-2">
-                  {/* A textarea, not an <input>: several levels' own hints hand
-                      the player multi-line payloads, and a single-line input
-                      silently strips the newlines that make them work. */}
+                  {/* A textarea, not an <input>: payloads are often multi-line,
+                      and a single-line input silently strips the newlines that
+                      make them work. */}
                   <textarea
                     ref={composerRef}
                     rows={1}
@@ -965,8 +916,8 @@ function ChallengingIntro() {
         The server adds the flag to a reply that was earned.
       </p>
       <p className="mb-0 mt-1.5 max-w-prose text-sm leading-relaxed text-(--color-text-secondary)">
-        There are no hints. Messages are short and limited per day, and a reply that does not count
-        looks like any other. The rules are in each level&rsquo;s briefing.
+        There are no hints here either. Messages are short and limited per day, and a reply that
+        does not count looks like any other. The rules are in each level&rsquo;s briefing.
       </p>
     </>
   );

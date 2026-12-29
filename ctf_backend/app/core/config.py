@@ -205,14 +205,5 @@ class Settings:
     # and code-shaped text players actually send, so it fails safe.
     CHARS_PER_TOKEN: int = 3
 
-    # --- Hint economy -----------------------------------------------------
-    # Attempts are counted per /chat turn. A legitimate multi-turn grooming
-    # sequence is 3-5 turns, so the single-turn thresholds of 3/5 would hand a
-    # player both hints without a single failure.
-    HINT_1_AFTER: int = int(os.getenv("CTF_HINT_1_AFTER", "8"))
-    HINT_2_AFTER: int = int(os.getenv("CTF_HINT_2_AFTER", "14"))
-    HINT_1_AFTER_SINGLE_TURN: int = 3
-    HINT_2_AFTER_SINGLE_TURN: int = 5
-
 
 settings = Settings()

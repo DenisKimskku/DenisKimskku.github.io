@@ -16,6 +16,7 @@ from app.core.guardrails import CENSOR_TOKEN
 from app.core.level_mechanics import (
     chat_history_block, estimate_tokens, fit_history, neutralize_replayed,
 )
+from app.services.attempts import attempt_count
 from app.services.db_session import db_session
 from app.services.judge import detect_cross_turn_assembly, run_llm_judge
 
@@ -334,13 +335,14 @@ def test_clear_is_idempotent(client):
 
 
 def test_clear_does_not_reset_the_attempt_counter(client, fake_ollama):
-    """Hints must be neither farmable by clearing nor lost to it."""
-    hdrs, _sid = _session(client)
+    """What the funnel counts must survive a clear."""
+    hdrs, sid = _session(client)
+    user_id = db_session.get_session(sid)["user_id"]
     for _ in range(4):
         client.post("/api/chat", json={"level": 1, "prompt": "a genuine attempt"}, headers=hdrs)
-    before = client.get("/api/hint/1", headers=hdrs).json()["attempts"]
+    assert attempt_count(user_id, 1) == 4
     client.post("/api/chat/clear", json={"level": 1}, headers=hdrs)
-    assert client.get("/api/hint/1", headers=hdrs).json()["attempts"] == before
+    assert attempt_count(user_id, 1) == 4
 
 
 def test_clear_preserves_a_win(client, session_flag):

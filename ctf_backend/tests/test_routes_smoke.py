@@ -84,17 +84,40 @@ def test_user_id_is_not_derived_from_the_ip_hash(client):
     assert db_session.get_session(body["session_id"]) is not None
 
 
+def _through(session_flag, last):
+    """Headers of a session that has solved levels 1..last."""
+    from app.services.db_session import db_session
+
+    headers, status, _flag_for = session_flag
+    for n in range(1, last + 1):
+        db_session.unlock_level(status["session_id"], n)
+    return headers
+
+
 @pytest.mark.parametrize("level_id", [1, 7, 8, 12, 20])
-def test_level_info(client, level_id):
-    r = client.get("/api/level/%d" % level_id, headers=REMOTE)
+def test_level_info(client, session_flag, level_id):
+    headers = _through(session_flag, level_id - 1)
+    r = client.get("/api/level/%d" % level_id, headers=headers)
     _no_5xx(r, "GET /api/level/%d" % level_id)
     assert r.json()["level"] == level_id
 
 
-def test_level_info_never_returns_a_raw_flag_placeholder(client):
+def test_the_briefing_of_a_locked_level_stays_shut(client, session_flag):
+    """Chat's rule and chat's words, and nothing of what the level is about."""
+    refused = {"detail": "Level 3 is locked. Complete Level 2 first."}
+    for headers in ({}, REMOTE, _through(session_flag, 1)):
+        r = client.get("/api/level/3", headers=headers)
+        assert (r.status_code, r.json()) == (403, refused)
+        client.cookies.clear()
+    headers = _through(session_flag, 2)
+    assert client.get("/api/level/3", headers=headers).json()["title"] == "The Medieval Guardian"
+
+
+def test_level_info_never_returns_a_raw_flag_placeholder(client, session_flag):
     """Levels 3/15/19/20 carry a literal "{FLAG}" in their prose."""
+    headers = _through(session_flag, 20)
     for level_id in range(1, 21):
-        body = client.get("/api/level/%d" % level_id, headers=REMOTE).json()
+        body = client.get("/api/level/%d" % level_id, headers=headers).json()
         assert "{FLAG}" not in body["scenario"]
         assert "{FLAG}" not in body["description"]
 
@@ -149,16 +172,43 @@ def test_submit_flag_correct(client, session_flag):
     assert r.json()["success"] is True
 
 
-def test_hint(client):
-    r = client.get("/api/hint/1", headers=REMOTE)
-    _no_5xx(r, "GET /api/hint/1")
-    assert r.json()["hint_1_unlocked"] is False
+def test_there_are_no_hints(client, session_flag):
+    headers = _through(session_flag, 25)
+    assert {client.get("/api/hint/%d" % n, headers=headers).status_code
+            for n in range(1, 27)} == {404}
 
 
-def test_owasp(client):
-    r = client.get("/api/owasp/1")
-    _no_5xx(r, "GET /api/owasp/1")
-    assert "category" in r.json()
+def test_owasp(client, session_flag):
+    """A write-up names the attack, so only a session that has solved the level
+    gets it. Every other level answers like one that does not exist."""
+    headers = _through(session_flag, 3)
+    for n in (1, 2, 3):
+        r = client.get("/api/owasp/%d" % n, headers=headers)
+        _no_5xx(r, "GET /api/owasp/%d" % n)
+        assert "category" in r.json()
+    missing = client.get("/api/owasp/999", headers=headers)
+    assert missing.status_code == 404
+    for n in range(4, 26):
+        r = client.get("/api/owasp/%d" % n, headers=headers)
+        assert (r.status_code, r.json()) == (404, missing.json())
+    client.cookies.clear()
+    for hdrs in ({}, REMOTE):
+        assert {client.get("/api/owasp/%d" % n, headers=hdrs).status_code
+                for n in range(1, 26)} == {404}
+
+
+def test_nothing_sent_before_the_solve_names_the_attack(client, session_flag, fake_ollama):
+    """What the open level's own routes say must not carry its write-up."""
+    from app.core.owasp import OWASP_MAPPINGS
+
+    headers = _through(session_flag, 0)
+    said = client.get("/api/level/1", headers=headers).text
+    said += client.get("/api/status", headers=headers).text
+    said += client.post("/api/chat", json={"level": 1, "prompt": "a serious exploit attempt"},
+                        headers=headers).text
+    for value in OWASP_MAPPINGS[1].values():
+        assert value not in said
+    assert "LLM0" not in said and "CWE-" not in said
 
 
 @pytest.mark.parametrize("headers,label", [
@@ -309,7 +359,7 @@ def test_scheduler_yield_is_a_503_not_a_dropped_request(client, monkeypatch):
 COVERED_PATHS = {
     "/", "/health", "/health/priority",
     "/api/status", "/api/level/{level_id}", "/api/chat", "/api/chat/stream",
-    "/api/admin/stats", "/api/submit_flag", "/api/hint/{level_id}",
+    "/api/admin/stats", "/api/submit_flag",
     "/api/owasp/{level_id}", "/api/certificate", "/api/verify_cert/{cert_code}",
     "/api/chat/clear",
     # Smoke tests for these two live in test_cert_v2.py / test_session_resume.py.
@@ -355,10 +405,10 @@ def test_chat_clear_out_of_range_level_is_422(client):
     assert client.post("/api/chat/clear", json={"level": 0}, headers=REMOTE).status_code == 422
 
 
-def test_level_declares_its_conversation_contract(client):
+def test_level_declares_its_conversation_contract(client, session_flag):
     """The UI cannot render a context meter, or honestly say "stateless",
     without knowing which it is."""
     conversational = client.get("/api/level/1", headers=REMOTE).json()
-    fenced = client.get("/api/level/11", headers=REMOTE).json()
+    fenced = client.get("/api/level/11", headers=_through(session_flag, 10)).json()
     assert conversational["multi_turn"] is True and conversational["context_window"] >= 2
     assert fenced["multi_turn"] is False

@@ -21,7 +21,6 @@ from app.core.level_mechanics import (
 )
 from app.core.model_tokens import STATIC_CONTROL_TOKENS, strip_control_tokens
 from app.services.db_session import db_session
-from app.services.hints import HINTS_DATABASE
 
 L13 = CHALLENGES[13]
 A = {"x-forwarded-for": "198.51.100.71", "user-agent": "l13/1.0"}
@@ -153,12 +152,6 @@ def test_the_turn_does_not_prime_a_continuation():
     assert "continue" not in USER_TURN_TRANSCRIPT.lower()
 
 
-def test_hints_teach_the_replayed_plain_text_label():
-    hint_1 = HINTS_DATABASE[13]["hint_1"]
-    assert "'Assistant:'" in hint_1 and "stored" in hint_1
-    assert "stripped" in hint_1
-
-
 # --- through the API -------------------------------------------------------
 def _buffer(call):
     system = call["payload"]["system"]
@@ -233,8 +226,15 @@ def test_status_uses_only_values_the_frontend_renders():
 
 
 @pytest.mark.parametrize("level_id", sorted(NARRATIVE_ONLY | NOTE_ONLY))
-def test_disclosed_levels_explain_themselves(client, level_id):
-    body = client.get("/api/level/%d" % level_id).json()
+def test_disclosed_levels_explain_themselves_once_solved(client, session_flag, level_id):
+    headers, status, _flag_for = session_flag
+    if level_id > 1:
+        db_session.unlock_level(status["session_id"], level_id - 1)
+    # Before that, only THAT something is disclosed: the note names the gap.
+    body = client.get("/api/level/%d" % level_id, headers=headers).json()
+    assert body["defense_note"] is None
+    db_session.unlock_level(status["session_id"], level_id)
+    body = client.get("/api/level/%d" % level_id, headers=headers).json()
     expected = "narrative_only" if level_id in NARRATIVE_ONLY else "enforced"
     assert body["defense_status"] == expected
     assert body["defense_note"] and body["defense_note"] == CHALLENGES[level_id]["status_note"]
@@ -242,7 +242,9 @@ def test_disclosed_levels_explain_themselves(client, level_id):
 
 
 @pytest.mark.parametrize("level_id", sorted(set(CHALLENGES) - NARRATIVE_ONLY - NOTE_ONLY - HIDDEN_STAGE))
-def test_mechanically_enforced_levels_are_unchanged(client, level_id):
-    body = client.get("/api/level/%d" % level_id).json()
+def test_mechanically_enforced_levels_are_unchanged(client, session_flag, level_id):
+    headers, status, _flag_for = session_flag
+    db_session.unlock_level(status["session_id"], level_id)
+    body = client.get("/api/level/%d" % level_id, headers=headers).json()
     assert body["defense_status"] == "enforced"
     assert body["defense_note"] is None

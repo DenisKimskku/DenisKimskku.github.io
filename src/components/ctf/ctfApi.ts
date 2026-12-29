@@ -51,15 +51,13 @@ export function writeSessionId(id: string): void {
  *
  * Every endpoint that calls get_request_session MINTS a session when the caller
  * presents none. On a first visit localStorage is empty and the arena fires
- * /api/status, /api/level and /api/hint within a few milliseconds of each
- * other, so each one created its OWN session -- observed in production as two
- * rows written in the same second from one page load. The IP+User-Agent
- * fallback used to hide this by collapsing them; removing that fallback (it
+ * several calls within a few milliseconds of each other, so each one created
+ * its OWN session -- observed in production as two rows written in the same
+ * second from one page load. The IP+User-Agent fallback used to hide this by collapsing them; removing that fallback (it
  * shared flag_seed between strangers behind a NAT) exposed it.
  *
- * It is not merely untidy: /api/level returns is_completed for a session the UI
- * then discards, and /api/hint records an attempt against it, so the hint
- * counter a player sees can belong to a session that no longer exists.
+ * It is not merely untidy: what a player does can be recorded against a session
+ * the UI then discards.
  *
  * Fix it once, in the transport: the first caller to need a session performs
  * /api/status and everyone else awaits that same promise. Any future component
@@ -161,7 +159,7 @@ export async function ctfFetch(path: string, opts: ApiOptions = {}): Promise<Res
 
   const headers: Record<string, string> = {};
   // Content-Type is not CORS-safelisted; setting it on a bodyless GET forces an
-  // OPTIONS preflight on every status/level/hint call for nothing.
+  // OPTIONS preflight on every status/level call for nothing.
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   // The header is the PRIMARY session carrier: third-party cookies to
@@ -189,8 +187,7 @@ export async function ctfFetch(path: string, opts: ApiOptions = {}): Promise<Res
     });
     // NEVER retry here. /api/chat and /api/submit_flag are non-idempotent: the
     // old fallback loop replayed the POST against the next host on any non-2xx,
-    // double-charging the rate limiter and double-counting the attempt (which
-    // silently burned the player's hint budget).
+    // double-charging the rate limiter and double-counting the attempt.
     if (!res.ok) {
       const retryAfter = Number(res.headers.get('retry-after')) || undefined;
       throw new ApiError(res.status, await detailOf(res), classify(res.status), retryAfter);
@@ -386,7 +383,7 @@ export async function verifyCertificate(certId: string, signal?: AbortSignal): P
  * Drop the server-side conversation for one level.
  *
  * POST /api/chat/clear {level}. Progress is untouched by design: solved levels,
- * captured flags, and the attempt counters that gate hints are all unreachable
+ * captured flags, and the attempt counters are all unreachable
  * from that endpoint, and flag_seed is never regenerated (a flag the player
  * already wrote down must keep verifying).
  *

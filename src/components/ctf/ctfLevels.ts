@@ -54,16 +54,6 @@ export function engineNote(m: Pick<ChatMessage, 'text' | 'engineError' | 'judge_
   return m.judge_reason?.startsWith('The scoring queue was full') ? m.judge_reason : null;
 }
 
-export interface HintData {
-  attempts: number;
-  hint_1_unlocked: boolean;
-  hint_1: string;
-  hint_2_unlocked: boolean;
-  hint_2: string;
-  hint_1_after?: number;
-  hint_2_after?: number;
-}
-
 /** Server default. Six stored MESSAGES, not six exchanges — eviction is per
  *  row, so the window can hold a user message whose reply was already dropped. */
 export const DEFAULT_CONTEXT_WINDOW = 6;

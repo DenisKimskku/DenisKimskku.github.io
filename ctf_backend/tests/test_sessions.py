@@ -110,34 +110,18 @@ def test_sequential_progression_still_works(client, session_flag):
 
 
 def test_attempt_counters_are_per_player_and_per_level(client, fake_ollama):
-    a = dict(A, **{"x-session-id": client.get("/api/status", headers=A).json()["session_id"]})
-    client.cookies.clear()
-    b = dict(B, **{"x-session-id": client.get("/api/status", headers=B).json()["session_id"]})
-    client.cookies.clear()
-    from app.core.config import settings
+    from app.services.attempts import attempt_count
 
-    # Level 1 is conversational, so a grooming sequence must not auto-unlock.
-    for _ in range(settings.HINT_1_AFTER):
+    a = client.get("/api/status", headers=A).json()
+    client.cookies.clear()
+    b = client.get("/api/status", headers=B).json()
+    client.cookies.clear()
+    for _ in range(3):
         client.post("/api/chat", json={"level": 1, "prompt": "a genuine exploit attempt"},
-                    headers=a)
-    assert client.get("/api/hint/1", headers=a).json()["hint_1_unlocked"] is True
-    assert client.get("/api/hint/2", headers=a).json()["hint_1_unlocked"] is False
-    assert client.get("/api/hint/1", headers=b).json()["hint_1_unlocked"] is False
-
-
-def test_single_turn_levels_keep_the_original_hint_thresholds(client, fake_ollama):
-    """On level 11 one prompt really is one attempt, so 3/5 still describes
-    reality. Raising it there would just make the level tedious."""
-    from app.core.config import settings
-
-    sid = client.get("/api/status", headers=A).json()["session_id"]
-    hdrs = dict(A, **{"x-session-id": sid})
-    for lvl in range(1, 11):   # chat on level 11 needs 10 completed
-        db_session.unlock_level(sid, lvl)
-    for _ in range(settings.HINT_1_AFTER_SINGLE_TURN):
-        client.post("/api/chat", json={"level": 11, "prompt": "a genuine fence escape"},
-                    headers=hdrs)
-    assert client.get("/api/hint/11", headers=hdrs).json()["hint_1_unlocked"] is True
+                    headers=dict(A, **{"x-session-id": a["session_id"]}))
+    assert attempt_count(a["user_id"], 1) == 3
+    assert attempt_count(a["user_id"], 2) == 0
+    assert attempt_count(b["user_id"], 1) == 0
 
 
 def _completed(session_id):
@@ -281,20 +265,19 @@ def test_session_less_calls_each_mint_a_session(client):
     behind one NAT.
 
     The consequence is a client concern: on a first visit the arena fired
-    /api/status, /api/level and /api/hint within milliseconds of each other with
-    empty localStorage, and each minted its own session -- observed in
-    production as two rows written in the same second from one page load. Worse
-    than untidy: /api/level returned is_completed for a session the UI then
-    discarded, and /api/hint recorded an attempt against it.
+    several calls within milliseconds of each other with empty localStorage, and
+    each minted its own session -- observed in production as two rows written in
+    the same second from one page load.
 
     ctfApi.ctfFetch now awaits a single bootstrap /api/status before any other
     call. If this test ever starts returning 1, the server contract changed and
     that client serialisation may no longer be needed.
     """
     before = db_session.get_admin_stats()["total_sessions"]
-    for path in ("/api/status", "/api/hint/1"):
-        client.get(path, headers=A)
-        client.cookies.clear()
+    client.get("/api/status", headers=A)
+    client.cookies.clear()
+    client.post("/api/chat/clear", json={"level": 1}, headers=A)
+    client.cookies.clear()
     minted = db_session.get_admin_stats()["total_sessions"] - before
     assert minted == 2, (
         "expected each session-less call to mint its own session (got %d) -- if "

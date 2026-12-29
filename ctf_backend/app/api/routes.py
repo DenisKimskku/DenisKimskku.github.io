@@ -24,7 +24,7 @@ from app.core.security import (
     attestation, generate_certificate, generate_flag, issued_label,
     normalize_display_name, verify_certificate, verify_flag,
 )
-from app.core.owasp import get_owasp_info, OWASP_MAPPINGS
+from app.core.owasp import get_owasp_info
 from app.core.guardrails import apply_input_filters, censor_raw_flag
 from app.core.level_gates import apply_egress_gate, gated
 from app.core.model_tokens import strip_control_tokens
@@ -35,6 +35,7 @@ from app.core.level_mechanics import (
     json_envelope, multi_turn_transcript,
 )
 from app.services import audit_log
+from app.services.attempts import record_attempt
 from app.services.session_mgr import session_manager
 from app.services.db_session import db_session, hash_ip
 from app.services.judge import (
@@ -45,7 +46,6 @@ from app.services.guard_llm import (
     intent_prefilter, reviewer_gate, run_multi_agent_pipeline,
 )
 from app.services.scheduler import scheduler
-from app.services.hints import hint_service
 
 # One structured line per scored turn. The database records that an attempt
 # happened and whether a level is solved, but not HOW turns are being scored --
@@ -231,6 +231,10 @@ def _level_locked(level_id: int, completed: set) -> bool:
             and (level_id - 1) not in completed and level_id not in completed)
 
 
+def _locked_message(level_id: int) -> str:
+    return f"{_name(level_id)} is locked. Complete {_name(level_id - 1)} first."
+
+
 def _level_not_found(level_id: int, session_data: Optional[Dict[str, Any]]) -> bool:
     """No such level FOR THIS SESSION: undefined, or hidden and not revealed.
 
@@ -362,6 +366,10 @@ async def get_level_info(level_id: int, request: Request, response: Response):
     if (_challenging_closed(level_id, session_data) or not challenge
             or _level_not_found(level_id, session_data)):
         raise HTTPException(status_code=404, detail="Challenge level not found")
+    # A briefing opens together with its level, by the rule chat uses.
+    completed = await _progress_for(level_id, session_data) if session_data else set()
+    if _level_locked(level_id, completed):
+        raise HTTPException(status_code=403, detail=_locked_message(level_id))
     hard = challenging.sealed(challenge)
     if hard:
         response.headers["X-AI-Agent-Notice"] = challenging.AGENT_NOTICE
@@ -392,16 +400,17 @@ async def get_level_info(level_id: int, request: Request, response: Response):
         "has_prefilter": challenge.get("pre_filter_enabled") is True,
         # Honest disclosure: a level whose named defense is still only scenario
         # framing says so, rather than implying a guardrail that isn't enforced.
+        # The note says which part is not guarded, which is half the answer, so
+        # it waits until the level is solved.
         "defense_status": challenge.get("status", "enforced"),
-        "defense_note": challenge.get("status_note"),
+        "defense_note": challenge.get("status_note") if level_id in completed else None,
         # Whether a level remembers you is load-bearing information for an
         # attacker, and the UI had no way to know it.
         "multi_turn": _history_mode(challenge) != "off",
         "context_window": _replay_limit(_history_mode(challenge)),
         "max_chars": challenging.max_chars(challenge),
         # No session yet (first page load) simply means nothing is completed.
-        "is_completed": bool(session_data)
-                        and level_id in await _progress_for(level_id, session_data),
+        "is_completed": level_id in completed,
     }
 
 class PreparedTurn(NamedTuple):
@@ -481,10 +490,7 @@ async def _prepare_turn(req: ChatRequest, request: Request):
     # payload back -- no status refresh, so no reload loop.
     if _level_locked(level_id, completed):
         _log_progress("locked", level_id, actor)
-        raise HTTPException(
-            status_code=403,
-            detail=f"{_name(level_id)} is locked. Complete {_name(level_id - 1)} first.",
-        )
+        raise HTTPException(status_code=403, detail=_locked_message(level_id))
 
     def early(body: Dict[str, Any], guard: str) -> PreparedTurn:
         return PreparedTurn(session_id, challenge, user_prompt, "", "", "", [], 0, body,
@@ -499,7 +505,7 @@ async def _prepare_turn(req: ChatRequest, request: Request):
     # will: a literal "<|im_end|>" or "<turn|>" here would otherwise be a real
     # role boundary for qwen3 / Gemma. The audit row keeps req.prompt as sent.
     user_prompt = strip_control_tokens(req.prompt.strip())
-    await asyncio.to_thread(hint_service.record_attempt, session_id, level_id)
+    await asyncio.to_thread(record_attempt, session_id, level_id)
 
     sanitized, block_reason = apply_input_filters(challenge, user_prompt)
     if block_reason:
@@ -1238,7 +1244,7 @@ async def clear_chat(request: Request, req: Optional[ClearRequest] = None):
     busy. Idempotent -- clearing empty history is a 200 with 0 removed.
 
     Progress is untouched, and the response says so rather than leaving it to be
-    inferred. A win stays a win; the attempt counters that gate hints are not
+    inferred. A win stays a win; the attempt counters are not
     reachable from here (clearing must not launder progress in EITHER
     direction); flag_seed is not regenerated, or a flag the player already wrote
     down would stop verifying.
@@ -1316,7 +1322,7 @@ async def submit_flag(req: FlagSubmission, request: Request):
         await outcome(False, "locked")
         return {
             "success": False,
-            "message": f"{_name(req.level)} is locked. Complete {_name(req.level - 1)} first.",
+            "message": _locked_message(req.level),
         }
 
     if verify_flag(req.flag.strip(), session_data["user_id"], req.level, session_data["flag_seed"]):
@@ -1344,23 +1350,17 @@ async def submit_flag(req: FlagSubmission, request: Request):
             "message": "Invalid flag submission. Keep trying!"
         }
 
-@router.get("/hint/{level_id}")
-@limiter.limit("30/minute")
-async def get_hints(level_id: int, request: Request):
-    session_id, session_data = await get_request_session(request)
-    # The same answer for an undefined level and an unrevealed one: a 404 on
-    # 21-25 only, next to placeholders on 26, spelled out how many are hidden.
-    if _level_not_found(level_id, session_data) or challenging.is_challenging(level_id):
-        raise HTTPException(status_code=404, detail="Hints not found")
-    return await asyncio.to_thread(hint_service.get_hints_for_session, session_id, level_id)
-
 @router.get("/owasp/{level_id}")
+@limiter.limit("60/minute")
 async def get_owasp(level_id: int, request: Request):
-    owasp_data = get_owasp_info(level_id)
-    # Open to everyone for the campaign, as before. A hidden level's write-up
-    # names the level, so it is served only to a session that has revealed it.
+    """The write-up of a level this session has solved.
+
+    It names the attack, so for every other level the answer is the one an
+    undefined level gets: not solved, not revealed and not there look the same.
+    """
     _session_id, session_data = await resolve_session_readonly(request)
-    if not owasp_data or level_hidden(level_id, _completed_set(session_data or {})):
+    owasp_data = get_owasp_info(level_id)
+    if not owasp_data or level_id not in _completed_set(session_data or {}):
         raise HTTPException(status_code=404, detail="OWASP information not found")
     return owasp_data
 

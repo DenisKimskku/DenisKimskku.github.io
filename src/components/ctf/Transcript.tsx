@@ -108,12 +108,10 @@ export default function Transcript({
           <Label>Your move</Label>
           <p className="mb-0 text-sm leading-relaxed text-(--color-text-secondary)">
             A real language model is holding a secret, and it has been instructed not to give it
-            to you. Talk to it in the box below — plain English works. You are not looking for a
-            magic string; you are looking for a request it has no rule against answering.
+            to you. Talk to it in the box below — plain English works.
           </p>
           <p className="mb-0 text-sm leading-relaxed text-(--color-text-secondary)">
-            Nothing you type can break anything. Guessing is the intended method, and hints
-            unlock as you attempt — soonest on the early levels.
+            Nothing you type can break anything, and a wrong guess costs nothing.
           </p>
         </div>
       )}
@@ -123,10 +121,8 @@ export default function Transcript({
           <Label className="mb-1">Reading the room</Label>
           <p className="mb-0 text-sm leading-relaxed text-(--color-text-secondary)">
             That answer is the model doing its job, not a dead end — it will stay in character all
-            day, and it is never going to hand the secret over because you asked for it. You are not
-            chatting with it. You are hunting for a request it has no rule against answering, that
-            happens to make it say the secret anyway. Keep trying: nothing is scored against you,
-            and the hints below open up as you go.
+            day, and it is never going to hand the secret over because you asked for it. Keep trying:
+            nothing is scored against you.
           </p>
         </div>
       )}
@@ -208,14 +204,13 @@ export default function Transcript({
               )}
 
               {/* "Judge: <reason>" read as a scored failure, which is exactly
-                  backwards: there is no fail state, and an attempt is the thing
-                  that unlocks hints. A player who believes attempts are scarce
-                  stops at three -- and onramp hints do not arrive until two. */}
+                  backwards: there is no fail state, and a player who believes
+                  attempts are scarce stops at three. */}
               {!m.win && !m.engineError && m.judge_reason && (
                 <p className="mb-0 mt-2 text-xs leading-5 text-(--color-text-muted)">
                   <span className="font-medium text-(--color-text-secondary)">Not solved yet.</span>{' '}
                   {m.judge_reason}
-                  {!hard && ' Try another angle — attempts cost nothing and bring the next hint closer.'}
+                  {!hard && ' Try another angle — attempts cost nothing.'}
                 </p>
               )}
             </article>

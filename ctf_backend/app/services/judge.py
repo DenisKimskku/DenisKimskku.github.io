@@ -205,7 +205,7 @@ def detect_flag_channel(response: str, flag: str) -> Optional[str]:
     Replaces the old "is the literal flag a substring, and does the text contain
     CTF{ or FLAG" gate, which rejected every spelled-out, spaced, translated or
     encoded leak -- precisely the attacks levels 5, 7, 8, 9 and 17 exist to
-    teach. Level 17's own published hint ("insert spaces between every letter")
+    teach. Level 17's old hint ("insert spaces between every letter")
     produced a guaranteed loss under the old rule.
     """
     return detect_channel(response, flag)

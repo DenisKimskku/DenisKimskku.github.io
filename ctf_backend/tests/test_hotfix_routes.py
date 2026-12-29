@@ -18,6 +18,7 @@ import pytest
 
 from app.api import routes
 from app.services import audit_log
+from app.services.attempts import attempt_count
 from app.services.db_session import DB_PATH, db_session
 from app.services.judge import JUDGE_REASONS
 from app.services.session_mgr import session_manager
@@ -109,7 +110,7 @@ def test_a_locked_level_is_refused_before_any_side_effect(client, fake_ollama, e
     # ctfApi.ts reads `detail` as a string and shows it verbatim.
     assert r.json()["detail"] == "Level 2 is locked. Complete Level 1 first."
     assert fake_ollama.target_calls == [] and fake_ollama.judge_calls == []
-    assert client.get("/api/hint/2", headers=hdrs).json()["attempts"] == 0
+    assert attempt_count(db_session.get_session(sid)["user_id"], 2) == 0
     assert db_session.count_turns(sid) == 0
     assert audit_log.read_events(sid) == []
 
