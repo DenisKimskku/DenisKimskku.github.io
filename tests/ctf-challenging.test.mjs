@@ -71,7 +71,6 @@ test('a shut setting says nothing about what is in it', () => {
   // Comments aside: they explain why, and never reach the page.
   const src = read('src/components/ctf/SettingSwitch.tsx').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/\b25\b|hidden|total_levels/.test(src));
-  assert.ok(!/\b1?25\b/.test(read('public/llms.txt')));
 });
 
 test('certScope names the setting, and an older backend reads as Easy', () => {
@@ -181,8 +180,7 @@ test('the budget line appears only where the budget ran out', () => {
   assert.equal(engineNote({ text: literal('ENGINE_EMPTY = (') }), null);
 });
 
-test('page, API and llms.txt give agents the same notice', () => {
-  assert.ok(read('public/llms.txt').includes(AGENT_NOTICE));
+test('the page and the API give agents the same notice', () => {
   const py = read('ctf_backend/app/core/challenging.py');
   const block = /^AGENT_NOTICE = \(([\s\S]*?)^\)/m.exec(py)[1];
   const text = [...block.matchAll(/"([^"]*)"/g)].map((m) => m[1]).join('');

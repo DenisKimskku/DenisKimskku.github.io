@@ -925,9 +925,9 @@ def test_agents_are_asked_not_to_play_where_people_do_not_look(player, fake_olla
     assert r.headers["x-ai-agent-notice"] == body["agent_notice"] == challenging.AGENT_NOTICE
     assert body["setting"] == "challenging"
     shown = " ".join(str(body[k]) for k in ("title", "description", "scenario", "defense_note"))
-    assert "AI agent" not in shown and "llms.txt" not in shown
+    assert "AI agent" not in shown
     player.say(101, SHUT)
-    assert "llms.txt" not in json.dumps(fake_ollama.calls[-1]["payload"])
+    assert "AI agent" not in json.dumps(fake_ollama.calls[-1]["payload"])
     easy = player.client.get("/api/level/1", headers=player.headers)
     assert "x-ai-agent-notice" not in easy.headers and easy.json()["agent_notice"] is None
 
