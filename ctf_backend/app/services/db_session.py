@@ -113,20 +113,6 @@ def init_db():
         )
         conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_ip_hash ON sessions(ip_hash)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_last_active ON sessions(last_active)")
-        # One row per message sent to a level with a daily limit (challenging).
-        # `attempts` holds a count and a last time, which cannot answer "how many
-        # in the last 24 hours". Rows older than that are dropped as it is used.
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS level_messages (
-                user_id TEXT NOT NULL,
-                level_id INTEGER NOT NULL,
-                ts REAL NOT NULL
-            )
-            """
-        )
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_level_messages "
-                     "ON level_messages(user_id, level_id)")
         # HOW each level was completed. completed_levels is a bare JSON set, so
         # the 2026-12-08 audit could only tell a SEMANTIC (classifier) win from
         # a DIRECT leak by matching log timestamps. One row per first unlock,
@@ -549,40 +535,6 @@ class DBSessionManager:
                 (user_id,),
             ).fetchall()
         return {lvl: {"reason": r, "rid": rid, "ts": ts} for lvl, r, rid, ts in rows}
-
-    def take_message(self, user_id: str, level_id: int, limit: int, total: int,
-                     window: float = 86400.0) -> Optional[int]:
-        """Spend one of `limit` messages per `window` seconds on this level, and
-        one of `total` on all of them. Returns its row, or None if none is left.
-
-        Counted and written under one write lock, so parallel requests cannot
-        share the last one. Clearing a conversation does not reach this table.
-        """
-        now = time.time()
-        with _connect() as conn:
-            try:
-                conn.execute("BEGIN IMMEDIATE")
-                conn.execute("DELETE FROM level_messages WHERE ts < ?", (now - window,))
-                everywhere, here = conn.execute(
-                    "SELECT COUNT(*), COALESCE(SUM(level_id = ?), 0) FROM level_messages "
-                    "WHERE user_id = ?", (int(level_id), user_id)).fetchone()
-                ticket = None
-                if here < limit and everywhere < total:
-                    ticket = conn.execute(
-                        "INSERT INTO level_messages (user_id, level_id, ts) VALUES (?, ?, ?)",
-                        (user_id, int(level_id), now)).lastrowid
-                conn.execute("COMMIT")
-                return ticket
-            except Exception:
-                with contextlib.suppress(Exception):
-                    conn.execute("ROLLBACK")
-                raise
-
-    def return_message(self, user_id: str, ticket: int) -> None:
-        """Give back a message take_message counted and the engine never answered."""
-        with _connect() as conn:
-            conn.execute("DELETE FROM level_messages WHERE rowid = ? AND user_id = ?",
-                         (int(ticket), user_id))
 
     # --- Dialogue history ------------------------------------------------
     # Level 13 renders these RAW so its role markers are forgeable; every other

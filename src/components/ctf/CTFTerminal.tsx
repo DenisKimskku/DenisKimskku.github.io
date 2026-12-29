@@ -923,8 +923,8 @@ function ChallengingIntro() {
         The server adds the flag to a reply that was earned.
       </p>
       <p className="mb-0 mt-1.5 max-w-prose text-sm leading-relaxed text-(--color-text-secondary)">
-        There are no hints here either. Messages are short and limited per day, and a reply that
-        does not count looks like any other. The rules are in each level&rsquo;s briefing.
+        There are no hints here either. Messages are short, and a reply that does not count
+        looks like any other. The rules are in each level&rsquo;s briefing.
       </p>
     </>
   );

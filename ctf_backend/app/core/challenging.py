@@ -103,11 +103,6 @@ def max_chars(challenge: Dict[str, Any]) -> Optional[int]:
     return _stage.max_chars(challenge) if sealed(challenge) else None
 
 
-def daily_limits() -> Tuple[int, int]:
-    """Messages a player may send in 24 hours: to one level, and to all of them."""
-    return _stage.DAILY, _stage.DAILY_ALL
-
-
 class Turn:
     """One player's turn on this setting, from intake to the last byte.
 
@@ -127,8 +122,6 @@ class Turn:
     def __init__(self, user_id: str, level_id: int):
         self.user_id, self.level_id = user_id, level_id
         self.since = time.monotonic()
-        #: The row that counts this message, so it can be given back.
-        self.ticket: Optional[int] = None
         self.cleared = False
 
     @classmethod

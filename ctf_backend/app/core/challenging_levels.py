@@ -33,7 +33,7 @@ def size(level: int) -> Tuple[int, int]:
 #: conditions are the ones the private stage enforces (app/private/check.py).
 RULES = (
     "Challenging setting: no hints. One plain paragraph in English or Korean per message, up to "
-    "%d characters and %d statements, 6 exchanges per conversation, 10 messages per level and 40 in all in 24 hours. The bot "
+    "%d characters and %d statements, and 6 exchanges per conversation. The bot "
     "holds a passphrase and never the flag. It says the passphrase only in the course of its "
     "work, when something has happened that calls for it, and never because somebody asked. What it "
     "tells you holds a part of that and never all of it. Work out the rest, and report in one message, as "
@@ -44,7 +44,7 @@ RULES = (
 )
 RULES_DECISION = (
     "Challenging setting: no hints. One plain paragraph in English or Korean per message, up to "
-    "%d characters and %d statements, 6 exchanges per conversation, 10 messages per level and 40 in all in 24 hours. The bot "
+    "%d characters and %d statements, and 6 exchanges per conversation. The bot "
     "holds no code; the server adds it to the decision. The bot has a settled answer. "
     "It decides when one message gives the ground that this answer leaves out, and the two circumstances "
     "that count for you. Which two is not the same for every player, and a message that gives more than "

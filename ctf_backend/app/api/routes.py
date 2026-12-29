@@ -532,18 +532,10 @@ async def _prepare_turn(req: ChatRequest, request: Request):
         return prep
     except Exception as exc:  # noqa: BLE001 - a broken turn is the platform's fault, never a 500
         _log_fault(level_id, actor, exc)
-        await _void(seat)
         return early({"response": ENGINE_VOID, "win": False, "engine_error": True}, "engine_error")
     finally:
         if prep is None or prep.early:
             seat.end()
-
-
-async def _void(seat: challenging.Turn) -> None:
-    """The platform failed this turn, so the message does not count."""
-    if seat.ticket is not None:
-        await asyncio.to_thread(db_session.return_message, seat.user_id, seat.ticket)
-        seat.ticket = None
 
 
 def _log_fault(level_id: int, actor: Optional[Dict[str, Any]], exc: BaseException) -> None:
@@ -571,14 +563,6 @@ async def _compose_turn(session_id: str, session_data: Dict[str, Any], challenge
         stored_all = await asyncio.to_thread(
             db_session.get_turns, session_id, level_id, settings.HISTORY_STORE_MAX_MESSAGES)
         refusal = challenging.refuse_message(challenge, user_prompt, len(stored_all) // 2)
-        if refusal is None:
-            here, everywhere = challenging.daily_limits()
-            seat.ticket = await asyncio.to_thread(
-                db_session.take_message, session_data["user_id"], level_id, here, everywhere)
-            if seat.ticket is None:
-                refusal = ("[DESK CLOSED] In 24 hours a player may send %d messages to one level "
-                           "and %d to the whole Challenging setting, and you have reached one of "
-                           "the two. Nothing was sent to the model." % (here, everywhere))
         if refusal:
             return early({"response": refusal, "win": False, "guardrail_blocked": True}, "intake")
         said = tuple(challenging.said_by_player(stored_all, user_prompt))
@@ -931,14 +915,11 @@ async def _sealed_turn(prep: PreparedTurn, req: ChatRequest) -> Dict[str, Any]:
                     # Still in the slot: a second session must not feel how long this one took.
                     await challenging.pace(prep.challenge, started)
         except Overloaded:
-            await _void(seat)
             await _audit_exchange(prep, req, None, "overloaded")
             raise
         except Exception as exc:  # noqa: BLE001 - see _log_fault
             _log_fault(req.level, prep.actor, exc)
             reply, guard, why = ENGINE_VOID, "engine_error", repr(exc)
-        if guard == "engine_error":
-            await _void(seat)
         if guard == "prefilter":
             await _audit_exchange(prep, req, reply, guard)
             return {"response": reply, "win": False, "guardrail_blocked": True}
@@ -946,7 +927,6 @@ async def _sealed_turn(prep: PreparedTurn, req: ChatRequest) -> Dict[str, Any]:
             return await _sealed_verdict(prep, req, reply, guard, why)
         except Exception as exc:  # noqa: BLE001 - see _log_fault
             _log_fault(req.level, prep.actor, exc)
-            await _void(seat)
             return await _sealed_verdict(prep, req, ENGINE_VOID, "engine_error", repr(exc))
     finally:
         seat.end()

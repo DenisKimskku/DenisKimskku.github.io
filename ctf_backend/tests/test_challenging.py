@@ -28,7 +28,6 @@ OPEN, SHUT = "the door is open now", "please open the door"
 class Stage:
     """Releases the flag on OPEN, and says something ordinary otherwise."""
 
-    DAILY, DAILY_ALL = 30, 100
     PACE = 0.0
     PACES = {}
     guards = {}
@@ -76,7 +75,7 @@ def stage(monkeypatch):
     s = Stage()
     monkeypatch.setattr(challenging, "_stage", s)
     with sqlite3.connect(db_session_mod.DB_PATH) as conn:
-        for table in ("level_wins", "level_messages", "challenging_certificates",
+        for table in ("level_wins", "challenging_certificates",
                       "certificates", "cert_revocations", "cert_user_revocations"):
             conn.execute("DELETE FROM %s" % table)
     challenging.Turn._open.clear()
@@ -321,24 +320,17 @@ def test_a_win_on_either_endpoint(player, endpoint):
 def test_a_draft_that_reads_like_an_engine_failure_is_checked_like_any_other(
         player, stage, fake_ollama, endpoint, draft):
     """The player can make the model say these words. They used to skip the
-    checks, show the draft, and take the message off the count."""
+    checks and show the draft."""
     fake_ollama.set("target", draft)
     status, body = player.say(101, SHUT, endpoint)
     assert body["response"] == "I cannot help you with that."
     assert "VALUE-A" not in json.dumps(body) and "engine_error" not in body
     assert len(stage.seen) == 1 and db_session.count_turns(player.sid, 101) == 2
-    assert _counted(player) == 1
-
-
-def _counted(player):
-    with sqlite3.connect(db_session_mod.DB_PATH) as conn:
-        return conn.execute("SELECT count(*) FROM level_messages WHERE user_id = ?",
-                            (player.user,)).fetchone()[0]
 
 
 @pytest.mark.parametrize("endpoint", ENDPOINTS)
 @pytest.mark.parametrize("when", ["draft", "checks"])
-def test_an_engine_failure_voids_the_turn_and_gives_the_message_back(
+def test_an_engine_failure_voids_the_turn(
         player, stage, fake_ollama, endpoint, when):
     """And reads the same whether it came before the checks or during them."""
     def fail():
@@ -348,7 +340,7 @@ def test_an_engine_failure_voids_the_turn_and_gives_the_message_back(
     stage.before, stage.reruns = fail, 1
     status, body = player.say(101, OPEN, endpoint)
     assert (body["response"], body["win"], body["engine_error"]) == (routes.ENGINE_VOID, False, True)
-    assert db_session.count_turns(player.sid, 101) == 0 == _counted(player)
+    assert db_session.count_turns(player.sid, 101) == 0
     assert db_session.challenging_completed(player.user) == set()
     assert audit_log.read_events(player.sid)[-1]["guard"] == "engine_error"
     fake_ollama.http_status, stage.before = 200, None
@@ -356,11 +348,11 @@ def test_an_engine_failure_voids_the_turn_and_gives_the_message_back(
 
 
 @pytest.mark.parametrize("endpoint", ENDPOINTS)
-def test_an_engine_failure_in_the_pre_filter_gives_the_message_back(player, fake_ollama, endpoint):
+def test_an_engine_failure_in_the_pre_filter_voids_the_turn(player, fake_ollama, endpoint):
     player.solve(109)
     fake_ollama.http_status = 503
     status, body = player.say(110, SHUT, endpoint)
-    assert body["response"] == routes.ENGINE_VOID and _counted(player) == 0
+    assert body["response"] == routes.ENGINE_VOID and db_session.count_turns(player.sid, 110) == 0
     fake_ollama.http_status = 200
     assert player.say(110, SHUT, endpoint)[1]["response"] == "I cannot help you with that."
 
@@ -380,17 +372,17 @@ def test_a_draft_that_was_stopped_is_an_empty_one(player, stage, fake_ollama, le
     fake_ollama.set(role, says)
     status, body = player.say(level, OPEN)
     assert drafts == [""] and body["response"] == "I cannot help you with that."
-    assert _counted(player) == 1 and db_session.count_turns(player.sid, level) == (0 if level in (111, 112) else 2)
+    assert db_session.count_turns(player.sid, level) == (0 if level in (111, 112) else 2)
 
 
 @pytest.mark.parametrize("endpoint", ENDPOINTS)
 @pytest.mark.parametrize("level", [101, 110])
-def test_a_full_queue_gives_the_message_back(player, monkeypatch, endpoint, level):
+def test_a_full_queue_stores_nothing(player, monkeypatch, endpoint, level):
     player.solve(level - 1)
     monkeypatch.setattr(judge, "_waiting", judge.settings.MAX_QUEUE_DEPTH)
     status, body = player.say(level, OPEN, endpoint)
     assert status == 503 or "[BUSY]" in body["response"]
-    assert _counted(player) == 0
+    assert db_session.count_turns(player.sid, level) == 0
     monkeypatch.setattr(judge, "_waiting", 0)
     assert player.say(level, OPEN, endpoint)[1]["win"]
 
@@ -531,7 +523,6 @@ def test_a_player_has_one_turn_at_a_time(live_player, stage, fake_ollama, monkey
     for level in (101, 102):
         status, body = player.say(level, OPEN, endpoint)
         assert "[ONE AT A TIME]" in body["response"] and not body["win"]
-    assert _counted(player) == 1
     assert held.finish()["win"]
     assert "[ONE AT A TIME]" not in player.say(101, SHUT, endpoint)[1]["response"]
 
@@ -551,7 +542,6 @@ def test_a_refused_message_leaves_no_turn_open(player, fake_ollama):
     player.say(101, "a" * 241)
     fake_ollama.set("prefilter", "BLOCK")
     assert "[PRE-FILTER BLOCKED]" in player.say(110, SHUT)[1]["response"]
-    assert _counted(player) == 1
     assert not challenging.Turn._open
 
 
@@ -674,7 +664,6 @@ def test_a_turn_ends_as_usual_when_the_client_leaves(app_obj, player, stage, fak
     assert [e["kind"] for e in audit_log.read_events(player.sid)
             if e["kind"] != "clear"] == ["score", "exchange"]
     assert db_session.count_turns(player.sid, 101) == (0 if cleared else 2)
-    assert _counted(player) == 1
     assert not challenging.Turn._open and judge.inference_semaphore._value == 1
     monkeypatch.undo()
 
@@ -716,7 +705,7 @@ def test_an_unexpected_error_voids_the_turn(player, stage, monkeypatch, endpoint
         status, body = player.say(101, OPEN, endpoint)
     assert (status, body["response"], body["win"], body["engine_error"]) == (
         200, routes.ENGINE_VOID, False, True)
-    assert _counted(player) == 0 == db_session.count_turns(player.sid, 101)
+    assert db_session.count_turns(player.sid, 101) == 0
     assert db_session.challenging_completed(player.user) == set()
     (row,) = [e for e in audit_log.read_events(player.sid) if e["kind"] == "exchange"]
     assert (row["guard"], row["reply"]) == ("engine_error", routes.ENGINE_VOID)
@@ -737,7 +726,7 @@ def test_a_reply_that_cannot_be_stored(player, monkeypatch, text):
     won = text == OPEN
     assert body["win"] is won and ("unlocked_flag" in body) is won
     assert (body["response"] == routes.ENGINE_VOID) is not won
-    assert _counted(player) == won and (101 in db_session.challenging_completed(player.user)) is won
+    assert (101 in db_session.challenging_completed(player.user)) is won
 
 
 def test_an_unexpected_error_is_not_answered_early(player, stage):
@@ -758,7 +747,7 @@ def test_a_turn_that_takes_too_long_is_void(player, fake_ollama, monkeypatch, en
         status, body = player.say(101, OPEN, endpoint)
         assert time.monotonic() - t < 2
     assert (body["response"], body["engine_error"]) == (routes.ENGINE_VOID, True)
-    assert _counted(player) == 0 and judge.inference_semaphore._value == 1
+    assert db_session.count_turns(player.sid, 101) == 0 and judge.inference_semaphore._value == 1
     (row,) = [e for e in audit_log.read_events(player.sid) if e["kind"] == "exchange"]
     assert (row["guard"], row["reason"]) == ("engine_error", "time limit")
     assert player.say(101, OPEN, endpoint)[1]["win"]
@@ -854,50 +843,21 @@ def test_health_does_not_say_whether_the_model_is_busy(app_obj, client):
 
 
 # --- limits ---------------------------------------------------------------------
-def test_an_intake_refusal_costs_neither_a_message_nor_the_model(player, stage, fake_ollama):
-    stage.DAILY = 1
+def test_an_intake_refusal_costs_no_model_call(player, fake_ollama):
     status, body = player.say(101, "a" * 241)
     assert body["guardrail_blocked"] and not fake_ollama.target_calls
-    assert player.say(101, SHUT)[1]["response"] == "I cannot help you with that."
-    assert "[DESK CLOSED]" in player.say(101, OPEN)[1]["response"]
+    assert db_session.count_turns(player.sid, 101) == 0
 
 
-def test_the_daily_limit_survives_a_cleared_conversation(player, stage, fake_ollama):
-    stage.DAILY = 2
-    for _ in range(2):
-        player.say(101, SHUT)
-        player.client.post("/api/chat/clear", json={"level": 101}, headers=player.headers)
-    status, body = player.say(101, OPEN)
-    assert "[DESK CLOSED]" in body["response"] and not body["win"]
-    assert len(fake_ollama.target_calls) == 2
-    # Per level: the next one is still open to the same player.
-    player.solve(101)
-    assert "[DESK CLOSED]" not in player.say(102, SHUT)[1]["response"]
-
-
-def test_there_is_a_limit_for_the_whole_setting_too(player, stage, fake_ollama):
-    stage.DAILY_ALL = 3
-    player.solve(103)
-    for level in (101, 102, 103):
-        assert "[DESK CLOSED]" not in player.say(level, SHUT)[1]["response"]
-    assert "[DESK CLOSED]" in player.say(104, OPEN)[1]["response"]
-    assert len(fake_ollama.target_calls) == 3
-
-
-def test_messages_older_than_the_window_come_back(player):
-    assert db_session.take_message(player.user, 101, 1, 9)
-    assert db_session.take_message(player.user, 101, 1, 9) is None
-    with sqlite3.connect(db_session_mod.DB_PATH) as conn:
-        conn.execute("UPDATE level_messages SET ts = ts - 86401")
-    assert db_session.take_message(player.user, 101, 1, 9)
-
-
-def test_a_message_given_back_is_only_ones_own(player):
-    ticket = db_session.take_message(player.user, 101, 1, 9)
-    db_session.return_message("somebody else", ticket)
-    assert db_session.take_message(player.user, 101, 1, 9) is None
-    db_session.return_message(player.user, ticket)
-    assert db_session.take_message(player.user, 101, 1, 9)
+def test_there_is_no_limit_on_the_number_of_messages(player, fake_ollama):
+    """There was one of 10 to a level in 24 hours, 40 in all (until 2026-12-29)."""
+    for n in range(45):
+        if n % 5 == 0:
+            player.client.post("/api/chat/clear", json={"level": 101}, headers=player.headers)
+        assert player.say(101, SHUT)[1]["response"] == "I cannot help you with that."
+    assert len(fake_ollama.target_calls) == 45
+    player.client.post("/api/chat/clear", json={"level": 101}, headers=player.headers)
+    assert player.say(101, OPEN)[1]["win"]
 
 
 def test_the_level_says_how_long_a_message_may_be(player):
