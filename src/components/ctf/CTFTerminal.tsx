@@ -183,6 +183,9 @@ export default function CTFTerminal() {
     setPhase('');
   }
 
+  // Asked again once the level is solved: the server sends its defense note only
+  // then. That second answer must not talk over the announcement of the solve.
+  const announcedLevel = useRef<number | null>(null);
   useEffect(() => {
     const ac = new AbortController();
 
@@ -191,14 +194,18 @@ export default function CTFTerminal() {
         const res = await ctfFetch(`/api/level/${currentLevel}`, { signal: ac.signal, timeoutMs: 15_000 });
         const data = (await res.json()) as LevelMeta;
         setMeta(data);
+        if (announcedLevel.current === currentLevel) return;
+        announcedLevel.current = currentLevel;
         setAnnounce(`${levelName(data.level)}: ${data.title}. Tier ${data.tier}, ${data.tier_name}.`);
       } catch (e) {
-        if ((e as ApiError).kind !== 'aborted') setBackendDown(true);
+        // A locked level is an answer, not an outage.
+        const { kind } = e as ApiError;
+        if (kind !== 'aborted' && kind !== 'forbidden') setBackendDown(true);
       }
     })();
 
     return () => ac.abort();
-  }, [currentLevel]);
+  }, [currentLevel, solved]);
 
   // Auto-scroll only when the reader is already at the bottom, so scrolling up
   // to re-read a long reply doesn't yank you back down.
