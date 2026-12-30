@@ -86,9 +86,9 @@ export default function PipelinePage() {
           I spot-check output before publication rather than line-editing every post, so
           mistakes can slip through: a misread table, an overstated claim, an imprecise
           summary. When I find an error — or someone points one out — I correct the
-          article and note the fix in the commit history. Machine-generated posts carry a
-          disclosure line linking here, and standalone paper reviews are kept out of
-          search indexing so the original papers rank instead.
+          article. Machine-generated posts carry a disclosure line linking here, and
+          standalone paper reviews are kept out of search indexing so the original papers
+          rank instead.
         </p>
         <p>
           If something looks wrong, I want to know. Ask the AskAI widget on any article,
