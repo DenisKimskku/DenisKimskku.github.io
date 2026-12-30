@@ -1,5 +1,69 @@
 [
   {
+    "slug": "ai_security_digest__december_31_2026_prompt_injection__ai_ag",
+    "title": "AI Security Digest \u2014 December 31, 2026: Prompt Injection & AI Agents",
+    "date": "2026-12-31",
+    "type": "News Digest",
+    "description": "This digest covers novel attacks on AI agents, including weaponizing prompt injection sanitizers and advancements in model unlearning techniques.",
+    "tags": [
+      "Prompt Injection",
+      "AI Agents",
+      "LLM Security",
+      "Adversarial Attacks",
+      "Model Unlearning",
+      "LLM Safety"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "negmerge_signconsensual_weight_merging_for_machine_unlearnin",
+    "title": "NegMerge: Sign-Consensual Weight Merging for Machine Unlearning",
+    "date": "2026-12-31",
+    "type": "Paper Review",
+    "description": "Aggregating task vectors based on sign consistency across candidate models",
+    "tags": [
+      "Privacy",
+      "Machine Unlearning"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "porover_improving_safety_and_reducing_overrefusal_in_large_l",
+    "title": "POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and Preference Optimization",
+    "date": "2026-12-31",
+    "type": "Paper Review",
+    "description": "POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and Preference Optimization",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "do_not_mimic_my_voice__speaker_identity_unlearning_for_zeros",
+    "title": "Do Not Mimic My Voice : Speaker Identity Unlearning for Zero-Shot Text-to-Speech",
+    "date": "2026-12-31",
+    "type": "Paper Review",
+    "description": "Proposes Teacher-Guided Unlearning (TGU) to remove specific voice knowledge",
+    "tags": [
+      "Privacy",
+      "Machine Unlearning"
+    ],
+    "readingTime": 5
+  },
+  {
+    "slug": "deletetodeceive_weaponizing_prompt_injection_sanitizers_in_l",
+    "title": "Delete-to-Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents",
+    "date": "2026-12-31",
+    "type": "Paper Review",
+    "description": "Sanitizers can be weaponized to delete necessary facts via removal hijacking",
+    "tags": [
+      "Prompt Injection",
+      "AI Agents",
+      "Vulnerabilities"
+    ],
+    "readingTime": 5
+  },
+  {
     "slug": "ai_security_digest__december_30_2026_privacy__vulnerabilitie",
     "title": "AI Security Digest — December 30, 2026: Privacy & Vulnerabilities",
     "date": "2026-12-30",
