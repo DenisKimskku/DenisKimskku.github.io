@@ -1,7 +1,7 @@
 [
   {
     "slug": "ai_security_digest__december_31_2026_prompt_injection__ai_ag",
-    "title": "AI Security Digest \u2014 December 31, 2026: Prompt Injection & AI Agents",
+    "title": "AI Security Digest — December 31, 2026: Prompt Injection & AI Agents",
     "date": "2026-12-31",
     "type": "News Digest",
     "description": "This digest covers novel attacks on AI agents, including weaponizing prompt injection sanitizers and advancements in model unlearning techniques.",
@@ -13,55 +13,60 @@
       "Model Unlearning",
       "LLM Safety"
     ],
-    "readingTime": 5
-  },
-  {
-    "slug": "negmerge_signconsensual_weight_merging_for_machine_unlearnin",
-    "title": "NegMerge: Sign-Consensual Weight Merging for Machine Unlearning",
-    "date": "2026-12-31",
-    "type": "Paper Review",
-    "description": "Aggregating task vectors based on sign consistency across candidate models",
-    "tags": [
-      "Privacy",
-      "Machine Unlearning"
-    ],
-    "readingTime": 5
-  },
-  {
-    "slug": "porover_improving_safety_and_reducing_overrefusal_in_large_l",
-    "title": "POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and Preference Optimization",
-    "date": "2026-12-31",
-    "type": "Paper Review",
-    "description": "POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and Preference Optimization",
-    "tags": [
-      "AI Security"
-    ],
-    "readingTime": 5
-  },
-  {
-    "slug": "do_not_mimic_my_voice__speaker_identity_unlearning_for_zeros",
-    "title": "Do Not Mimic My Voice : Speaker Identity Unlearning for Zero-Shot Text-to-Speech",
-    "date": "2026-12-31",
-    "type": "Paper Review",
-    "description": "Proposes Teacher-Guided Unlearning (TGU) to remove specific voice knowledge",
-    "tags": [
-      "Privacy",
-      "Machine Unlearning"
-    ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — December 31, 2026: Prompt Injection & AI Agents The ongoing struggle to secure complex AI agent workflows continues to expose novel attack surfaces, with recent research demonstrating how defensive mechanisms themselves can become vectors for exploitation. Paper Highlights Delete to Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents — by Weixian Deng, Zhiwei Xu, Xiaolin Peng. This work shows that sanitizers can be weaponized to delete necessary facts via removal hijacking. Practitioners must re evaluate the assumptions made when implementing sanitization layers around external tool calls in LLM agents. Do Not Mimic My Voice : Speaker Identity Unlearning for Zero Shot Text to Speech — This paper proposes Teacher Guided Unlearning (TGU) to remove specific voice knowledge from models. Service providers deploying Zero Shot Text to Speech systems handling Personally Identifiable Information (PII) should note this advance in data removal capabilities. POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and Preference Optimization — Overgeneration and POROver methods enhance both the safety and utility of Large Language Models. Teams using instruction following models that exhibit excessive caution should review these techniques for improved performance. Industry & News Critical vulnerability in ByteDance AI tool UI TARS exploited in the wild SC Media (SC Media) — A critical vulnerability was actively explo"
   },
   {
     "slug": "deletetodeceive_weaponizing_prompt_injection_sanitizers_in_l",
     "title": "Delete-to-Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents",
     "date": "2026-12-31",
     "type": "Paper Review",
-    "description": "Sanitizers can be weaponized to delete necessary facts via removal hijacking",
+    "description": "The framing here focuses heavily on the existence of the vulnerability, which is a necessary first step, but it undersells the practical risk profile.",
     "tags": [
       "Prompt Injection",
       "AI Agents",
       "Vulnerabilities"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Delete to Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents” (p. 2) Delete to Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents TLDR What : Sanitizers can be weaponized to delete necessary facts via removal hijacking. Who's at risk : LLM agents relying on external tools with sanitization defenses. Key number : In at least half of the 140 settings, enabling the defense increases either the incorrect action rate or the task noncompletion rate by at least 72 percentage points. The Overlap Between Instructions and Facts Indirect prompt injection allows attackers to embed instructions in retrieved data, influencing LLM agents. To counter this, deployers use detect then remove defenses, which strip or replace suspicious spans from tool outputs before the agent processes them. These defenses operate by flagging text using a scoring cue $f$ and then removing the flagged region via a propagation rule $ Pi$, resulting in a sanitized output $D(c) = c setminus ell(c)$. The fundamental gap this paper attacks is the overlap between untrusted instructions and legitimate facts within the same tool output. When a sanitizer removes a suspicious passage, it may inadvertently delete a fact the agent critically needs to complete the task. This vulnerability allows an attacker to steer the deletion process to target essential data, rather than just evading detection. This leads to two distinct failure modes: an integrity compromise where the agent u"
+  },
+  {
+    "slug": "do_not_mimic_my_voice__speaker_identity_unlearning_for_zeros",
+    "title": "Do Not Mimic My Voice : Speaker Identity Unlearning for Zero-Shot Text-to-Speech",
+    "date": "2026-12-31",
+    "type": "Paper Review",
+    "description": "The paper correctly identifies the necessity of moving beyond simple masking when addressing voice identity leakage in ZS-TTS. However, the reliance on the teacher model $\\theta$ to generate the target distribution $\\bar{x}$ for unlearning feels like a significant point of…",
+    "tags": [
+      "Privacy",
+      "Machine Unlearning"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Do Not Mimic My Voice : Speaker Identity Unlearning for Zero Shot Text to Speech” (p. 2) Speaker Identity Unlearning for Zero Shot Text to Speech via Teacher Guidance TLDR What : Proposes Teacher Guided Unlearning (TGU) to remove specific voice knowledge. Who's at risk : Service providers deploying ZS TTS systems handling PII. Key number : TGU achieves the highest spk ZRF out of the evaluated baselines on the forget set. The Unlearning Gap in ZS TTS Zero Shot Text to Speech (ZS TTS) models, exemplified by VoiceBox, have reached a point where they can synthesize high fidelity speech for any speaker using minimal audio cues. This capability raises direct privacy concerns because a person's voice is a biometric identifier. Current mitigation strategies often fail because simply anonymizing speaker representations is insufficient; advanced attacks can still recover identifiable traits. The core issue is that ZS TTS models learn speaker identity implicitly through their in context learning mechanism, making it difficult to selectively erase that knowledge. Prior work in other domains has focused on removing concepts or sequences, but there is no established method to effectively unlearn the ability to generate speech in a specific speaker’s voice in a zero shot setting. Guided Unlearning as a Voice Randomization Strategy The central insight this paper introduces is that forgetting a speaker identity must go beyond merely avoiding mimicry; the model must be a"
+  },
+  {
+    "slug": "negmerge_signconsensual_weight_merging_for_machine_unlearnin",
+    "title": "NegMerge: Sign-Consensual Weight Merging for Machine Unlearning",
+    "date": "2026-12-31",
+    "type": "Paper Review",
+    "description": "The paper frames NegMerge as a solution to the hyperparameter sensitivity of Task Arithmetic, which is a fair assessment of the instability found in single-vector subtraction.",
+    "tags": [
+      "Privacy",
+      "Machine Unlearning"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “NegMerge: Sign Consensual Weight Merging for Machine Unlearning” (p. 4) Sign Consensual Weight Merging for Machine Unlearning TLDR What : Aggregating task vectors based on sign consistency across candidate models. Who's at risk : Systems relying on selective knowledge removal (e.g., privacy compliance). Key number : Our approach achieves new state of the art performance while utilizing computational resources that are comparable to or fewer than those of existing methods. The Hyperparameter Sensitivity of Forgetting by Negation The ability to selectively excise learned knowledge from a model, known as machine unlearning, is vital for privacy regulations like the Right to be Forgotten. A common technique, Task Arithmetic, achieves this by calculating a \"task vector\" ($ tau t = theta {ft} theta {pre}$), which represents the knowledge associated with the data to be forgotten. This vector is then subtracted from the original model weights ($ theta {new} = theta {pre} pm lambda tau$). The fundamental issue with existing applications of this method is that its efficacy is acutely dependent on hyperparameter selection. As demonstrated in Figure 1 (b), the accuracy on the forget set can fluctuate by as much as 15 percentage points based on training configurations. Furthermore, selecting only a single model, as in existing methods, does not guarantee optimal performance. This reliance on a single, hyperparameter tuned model is the specific bottleneck NegMerge ad"
+  },
+  {
+    "slug": "porover_improving_safety_and_reducing_overrefusal_in_large_l",
+    "title": "POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and Preference Optimization",
+    "date": "2026-12-31",
+    "type": "Paper Review",
+    "description": "The paper correctly frames the tension between safety and utility, but it frames the solution too optimistically. While overgeneration with advanced models shows promising gains in the Not-Overrefusal Rate, the reliance on proprietary teacher models locks this technique into an…",
+    "tags": [
+      "AI Security"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and…” (p. 5) POROver: Reducing Overrefusal via Overgeneration and Preference Optimization TLDR What: Overgeneration and POROver improve LLM safety and usefulness. Who's at risk: Highly safe but overly cautious instruction following models. Key number: F1 score increases from 74.4% to 91.8% because of a substantial rise in safety. The Gap Between Safety and Usefulness Modern large language models present a duality: they can be unsafe, or they can be overly cautious. Overrefusal, where a model rejects benign prompts, severely limits real world utility, even if the model is highly safe. Current alignment efforts, particularly when incorporating toxic examples into instruction finetuning, often push models toward extreme safety, which exacerbates this overrefusal problem. This trade off is particularly acute when models are aligned using completions from older teacher models, as previous work showed that incorporating safety data often results in increased overrefusal. The research identifies a specific gap: how does the choice of a more advanced teacher model affect this safety usefulness balance when generating training data for both general and toxic instructions? Advanced Teacher Model Completions The core insight is that using completions generated by more advanced teacher models, such as GPT 4o, changes the safety usefulness dynamic in distinct ways dependi"
   },
   {
     "slug": "ai_security_digest__december_30_2026_privacy__vulnerabilitie",
