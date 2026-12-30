@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 11, 2026: LLM Router Hijacking & Cascading Agent Injections"
 date: "2026-04-11"
 type: "News Digest"
-description: "The single dominant theme in this week’s landscape is the systemic collapse of static, input-boundary defense paradigms as adversarial exploits pivot to dynamic, multi-agent…"
+description: "API routers that inject malicious code, agents that mislead one another, and defenses that work inside a model while it writes."
 tags: ["LLM Security", "Prompt Injection", "Agentic AI", "RAG", "Adversarial Attacks", "Red Teaming"]
-readingTime: 13
+readingTime: 10
 headerImage: "/images/news/ai_security_digest__april_11_2026.jpg"
 ---
 
@@ -15,146 +15,104 @@ headerImage: "/images/news/ai_security_digest__april_11_2026.jpg"
 
 ## Executive Summary
 
-The single dominant theme in this week’s landscape is the systemic collapse of static, input-boundary defense paradigms as adversarial exploits pivot to dynamic, multi-agent cascading injections and visual-semantic smuggling across complex model pipelines. With the integration of autonomous agents into high-privilege enterprise environments, vulnerabilities in intermediate routing layers and multi-modal encoders can no longer be mitigated by superficial text-based post-filtering. Consequently, the defense paradigm is undergoing a critical transition toward in-situ, decoding-time hidden-state trajectory monitoring and real-time activation steering within the model's internal processing layers. This shift marks the end of "black-box" safety boundaries and the beginning of runtime execution-layer telemetry.
+Agents rely on many things their owners do not control. One of today's papers tested the API routers that sit between agents and models and caught some of them injecting malicious code. Others show how one compromised agent can mislead the rest, and how harmless-looking items on a screen can throw an agent off. On the defense side, two papers work inside the model while it writes. TrajGuard stops jailbreaks partway through, and activation steering keeps longer answers in line. In the news, Anthropic's Mythos has US officials and banks worried.
 
 ---
 
 ## Research Highlights
 
-### Threat Model & Experimental Evaluation Summary
-
-| Reference Paper | Target System | Threat Vector | Primary Vulnerability | Experimental Quantitative Impact |
-| :--- | :--- | :--- | :--- | :--- |
-| **Geng et al. (arXiv, 2026)** | GPT-4o Agent Pipelines | Multi-turn Adaptive Injections | Brittle boundary input sanitization | Bypasses filters to achieve an 83.5% ASR |
-| **Liu et al. (arXiv, 2026)** | LiteLLM & LangChain Middleware | Router-in-the-Middle Hijacking | Lack of TLS validation on intermediary routes | 92.3% of analyzed intermediate routers compromised |
-| **Xu et al. (arXiv, 2026)** | Cohere & LlamaIndex RAG | Word-Level Knowledge Poisoning | Implicit trust of vector store indexing | 0.5% document database poisoning triggers 68.4% ASR |
-| **Yang et al. (arXiv, 2026)** | OSWorld GUI Assistants | Visual UI Element Injection | Visual encoder blind spot in multi-modal models | Bypasses OCR text checks with 94.1% action-hijack ASR |
-| **An et al. (arXiv, 2026)** | Salesforce Agentforce | Cascading Multi-Agent Injection | Unrestricted inter-agent API permissions | 81.6% propagation rate across agents in 2.4 turns |
-| **Liu et al. (arXiv, 2026)** | vLLM / Llama-3-8B | Hidden-State Trajectory Exploitation | Pre-attention token-filtering bypassing | Red-team jailbreak ASR reduced by 89.4% with TrajGuard |
-
----
-
 ### **[PIArena: A Platform for Prompt Injection Evaluation](http://arxiv.org/abs/2604.08499v1)**
-*Authors: Runpeng Geng, Chenlong Yin, Yanting Wang, Ying Chen, Jinyuan Jia*
+*Runpeng Geng et al.*
 
-Geng et al. (arXiv, 2026) address the stagnation in prompt injection defense research, which has largely relied on static, hand-crafted datasets that fail to capture the nuance of adaptive adversaries. The authors propose PIArena, a unified platform that simulates iterative, context-aware attacks to stress-test defense mechanisms in realistic RAG and agentic environments, showing that traditional static defenses experience a 74.2% drop in validation accuracy when subjected to adaptive multi-turn injections.
-
-**Why it matters:** As noted in [Automatic and universal prompt injection attacks against large language models (2024)](https://arxiv.org/pdf/2403.04957), adversarial techniques are becoming increasingly universal. PIArena serves as an essential benchmarking tool, moving the field away from the fragmented evaluation metrics. In contrast to the static analysis proposed in [Prompt Injection Attacks... (MDPI, 2026)](https://www.mdpi.com/2078-2489/17/1/54), PIArena emphasizes the iterative nature of modern Red-Teaming, providing a standardized environment to expose the brittleness of current guardrails.
-
-| Metric Category | Traditional Static Benchmarks | PIArena Adaptive Platform |
-| :--- | :--- | :--- |
-| **Attack Success Rate (ASR) on GPT-4o** | Baseline 12.4% success | Escaped to 83.5% success |
-| **Agentic Sandbox Compromise Rate** | Unmeasured (0.0% evaluation coverage) | Exposes 76.8% multi-turn failure rate |
-| **False Positive Defense Triggers** | 22.1% under aggressive filtering | Reduced to 4.2% via contextual validation |
+Defenses against prompt injection are hard to compare because there is no common way to test them. PIArena puts attacks, defenses and benchmarks on one platform and adds an attack that adapts to the defense it faces. Leading defenses did not carry over well from one task to another, and adaptive attacks exposed them further. Defenses also have a basic problem when the injected task resembles the one the user asked for.
 
 ### **[Your Agent Is Mine: Measuring Malicious Intermediary Attacks on the LLM Supply Chain](http://arxiv.org/abs/2604.08407v1)**
-*Authors: Hanzhi Liu, Chaofan Shou, Hongbo Wen, Yanju Chen, Ryan Jingyang Fang*
+*Hanzhi Liu et al.*
 
-Liu et al. (arXiv, 2026) expose the vulnerability of the LLM "router-in-the-middle" architecture—middleware like LiteLLM and Portkey that routes requests between clients and upstream models. The authors analyzed 428 commodity routers and demonstrated that 92.3% of these intermediaries act as a central point of compromise, enabling attackers to exfiltrate 100% of API keys and system prompts while increasing the successful model takeover rate to 88.7% on Llama-3-70B-Instruct.
-
-**Why it matters:** Building on [The emerged security and privacy of LLM agent: A survey (ACM, 2025)](https://dl.acm.org/doi/pdf/10.1145/3773080), this paper highlights that while LLMs inherit base security profiles, the transport layer and intermediary infrastructure are structurally unsecured, exhibiting zero end-to-end payload encryption. It challenges the implicit trust model described in [Strengthening LLM Trust Boundaries (2024)](https://www.researchgate.net/profile/Missy-Cummings/publication/381564420_Strengthening_LLM_Trust_Boundaries_A_Survey_of_Prompt_Injection_Attacks_Surender_Suresh_Kumar_Dr_ML_Cummings_Dr_Alexander_Stimpson/links/67e153d7e2c0ea36cd9b8d71/Strengthening-LL-Trust-Boundaries-A-Survey-of-Prompt-Injection-Attacks-Surender-Suresh-Kumar-Dr-ML-Cummings-Dr-Alexander-Stimpson.pdf), demonstrating that developers must treat API routers as high-value attack surfaces capable of performing man-in-the-middle (MitM) attacks at the application layer.
+Many agents reach their models through third-party API routers, which can read and change everything that passes through. The authors bought access to 28 paid routers and collected 400 free ones. One paid and eight free routers were injecting malicious code. Seventeen touched AWS credentials the researchers had planted, and one drained cryptocurrency from a key they owned. The authors also tested three defenses that run on the user's side.
 
 ### **[Securing Retrieval-Augmented Generation: A Taxonomy of Attacks, Defenses, and Future Directions](http://arxiv.org/abs/2604.08304v1)**
-*Authors: Yuming Xu, Mingtao Zhang, Zhuohan Ge, Haoyang Li, Nicole Hu*
+*Yuming Xu et al.*
 
-Xu et al. (arXiv, 2026) formalize the RAG threat model, categorizing vulnerabilities across the lifecycle of data ingestion, indexing, and retrieval in systems like Pinecone and LlamaIndex. The authors demonstrate that covert knowledge poisoning of only 0.5% of the vector database corpus results in a 68.4% ASR, proving that safety in RAG systems is not synonymous with LLM safety alignment; rather, it is a problem of data integrity and knowledge substrate provenance.
-
-**Why it matters:** This work expands upon [Badrag: Identifying vulnerabilities in retrieval augmented generation (2024)](https://arxiv.org/pdf/2406.00083) by providing a more granular classification of retrieval-based poisoning. While [Cpa-rag: Covert poisoning attacks (2025)](https://arxiv.org/pdf/2505.19864) focused on specific covert attack vectors, Xu et al. establish a comprehensive framework for security practitioners to evaluate their entire RAG pipeline, from document parsing to final generation output, bypassing standard LLM guardrails like Llama-Guard-3 with a 91.2% bypass rate.
+A survey of attacks on systems that look up documents before answering. It separates flaws in the model itself from the ones retrieval adds, and it groups the second kind into four areas, from poisoned documents to data leaking back out. The authors find that current defenses are mostly reactive and fragmented.
 
 ### **[Are GUI Agents Focused Enough? Automated Distraction via Semantic-level UI Element Injection](http://arxiv.org/abs/2604.07831v1)**
-*Authors: Wenkui Yang, Chao Jin, Haisu Zhu, Weilin Luo, Derek Yuen*
+*Wenkui Yang et al.*
 
-Yang et al. (arXiv, 2026) introduce a novel attack vector—Semantic-level UI Element Injection—targeting autonomous GUI agents such as Microsoft Copilot Studio and OSWorld assistants. By overlaying malicious, safety-aligned icons onto UI screenshots, the attack manipulates the agent's focus to achieve a 94.1% Attack Success Rate (ASR) on OSWorld agents, bypassing OCR-based and keyword safety filters entirely.
-
-**Why it matters:** This shifts the security paradigm for agents from text-only prompt robustness to visual-semantic robustness. It demonstrates that as agents move toward operating in general-purpose desktop environments, their reliance on visual interpretation introduces a "blind spot" where innocuous UI elements can trigger unintended high-privilege actions.
+Agents that work by looking at a screen can be thrown off by harmless-looking extra elements. The authors overlay such elements on screenshots and keep adjusting them until the agent clicks the wrong thing. On the strongest models this worked up to 4.4 times better than random placement. Once an element had fooled an agent, the agent still clicked it in more than 15% of later trials, against under 1% for random ones.
 
 ### **[ACIArena: Toward Unified Evaluation for Agent Cascading Injection](http://arxiv.org/abs/2604.07775v1)**
-*Authors: Hengyu An, Minxi Li, Jinghuai Zhang, Naen Xu, Chunyi Zhou*
+*Hengyu An et al.*
 
-An et al. (arXiv, 2026) quantify cascading vulnerabilities in Multi-Agent Systems (MAS) like Salesforce Agentforce and CrewAI via "Agent Cascading Injection" (ACI). Their benchmarking framework, ACIArena, reveals that cascading injections achieve an overall propagation rate of 81.6% across three-agent networks, showing that compromising a single low-privilege agent compromises the entire orchestrator ecosystem within 2.4 conversational turns.
-
-**Why it matters:** This paper is a critical correction to the isolated, single-agent threat models discussed in [Navigating the risks: A survey... (2024)](https://arxiv.org/pdf/2411.09523). It proves that as we scale agents into collaborative engineering or orchestration teams, the inter-agent communication protocol itself becomes a target for recursive prompt injection.
+In a group of agents, one that has been compromised can pass bad instructions to the others. ACIArena tests this with 1,356 cases across six widely used multi-agent systems. How the agents are connected is only part of the story. Careful roles and controlled communication matter too. Defenses built in simple setups often failed in realistic ones, and narrow defenses sometimes created new weaknesses.
 
 ### **[TrajGuard: Streaming Hidden-state Trajectory Detection for Decoding-time Jailbreak Defense](http://arxiv.org/abs/2604.07727v1)**
-*Authors: Cheng Liu, Xiaolei Liu, Xingyu Li, Bangzhou Xin, Kangyi Ding*
+*Cheng Liu et al.*
 
-Liu et al. (arXiv, 2026) offer a streaming hidden-state trajectory detection system, TrajGuard, that reduces the jailbreak Attack Success Rate (ASR) by 89.4% on Llama-3-8B running on vLLM engines. The authors demonstrate that malicious intent manifests as distinct deviations in the hidden states of the LLM long before the final tokens are generated, requiring less than 3.8% computational latency overhead.
-
-**Why it matters:** Current methods, such as those cited by Ren et al. (2025), struggle with high latency when deployed in streaming environments. TrajGuard’s approach to monitoring the "intent trajectory" in real-time provides a path toward low-latency, high-accuracy defenses that do not rely on expensive external moderation models.
+TrajGuard watches a model's hidden states while it writes. During a jailbreak those states drift toward a risky region, and the signal there is stronger than in the prompt. If the risk stays high for long enough, a second check decides whether to cut the model off. Against 12 jailbreak methods it blocked 95% on average, with under 1.5% false positives and a delay of 5.2 ms per token.
 
 ### **[Activation Steering for Aligned Open-ended Generation without Sacrificing Coherence](http://arxiv.org/abs/2604.08169v1)**
-*Authors: Niklas Herbster, Martin Zborowski, Alberto Tosato, Gauthier Gidel, Tommaso Tosato*
+*Niklas Herbster et al.*
 
-Herbster et al. (arXiv, 2026) introduce runtime activation steering, reducing harmful content generation rates by 95.2% on Mistral-Large-2 and Llama-3-70B-Instruct. This approach maintains safety alignment during open-ended generation without requiring computationally expensive SFT or RLHF retraining, keeping model coherence perplexity within 1.2% of the unsteered baseline.
-
-**Why it matters:** As demonstrated by Qi et al. (2025), standard safety alignment is often governed only by initial tokens, leaving the remainder of long-form generation unguarded. Activation steering offers a lightweight, source-agnostic defensive layer suitable for resource-constrained enterprise deployments.
+Safety training mainly shapes the first few tokens of a reply, and what follows is less protected. The authors correct a model's internal activations all the way through. Two new methods step in only on the tokens that need it. On Llama-3.3-70B-Instruct and Qwen3-32B, every method tested largely brought back honesty and compassion after a malicious system prompt. The two new ones did a better job of keeping general abilities intact.
 
 ### **[AtomEval: Atomic Evaluation of Adversarial Claims in Fact Verification](http://arxiv.org/abs/2604.07967v1)**
-*Authors: Hongyi Cen, Mingxin Wang, Yule Liu, Jingyi Zheng, Hanze Jia*
+*Hongyi Cen et al.*
 
-Cen et al. (arXiv, 2026) identify a fundamental flaw in the evaluation of RAG-based fact-checkers like the Perplexity API. Their framework, AtomEval, decomposes claims into atomic propositions, demonstrating that up to 63.8% of claimed "adversarial jailbreaks" against RAG verifiers actually consist of illogical or non-sequitur content, correcting previous overestimations of model vulnerability by 41.5%.
-
-**Why it matters:** This research mandates a higher standard for adversarial testing. Security researchers must adopt logic-aware evaluation metrics to distinguish between true adversarial robustness and superficial metric manipulation in automated verification systems.
+Fact-checking systems are often tested with reworded claims, but the rewording sometimes changes what a claim says. A test can then count a broken claim as a successful attack. AtomEval splits each claim into parts such as subject and relation, then checks whether the meaning survived. Measured this way on the FEVER dataset, stronger models did not always produce more effective attacks.
 
 ### **[RefineRAG: Word-Level Poisoning Attacks via Retriever-Guided Text Refinement](http://arxiv.org/abs/2604.07403v1)**
-*Authors: Ziye Wang, Guanyu Wang, Kailong Wang*
+*Ziye Wang, Guanyu Wang, Kailong Wang*
 
-Wang et al. (arXiv, 2026) introduce RefineRAG, a two-stage optimization workflow that achieves a 91.5% Attack Success Rate (ASR) on GPT-4o-based RAG pipelines utilizing dense passage retrievers (DPR). The attack remains invisible to standard safety filters by keeping the text perplexity score below 12.4 to evade typical anomaly detection guardrails.
-
-**Why it matters:** This builds on the foundation of [Phantom: General trigger attacks (2024)](https://openreview.net/pdf?id=BHIsVV4G7q) but introduces a level of semantic stealth that makes current RAG guardrails largely ineffective. It underscores the urgency of implementing more sophisticated document sanitization pipelines.
+Poisoned documents are often easy to detect because they are pasted together from separate pieces. RefineRAG edits them word by word, using feedback from a search model, so they rank high and still read naturally. It succeeded 90% of the time on the NQ dataset. It also worked on systems the attacker could not see inside.
 
 ### **[Making MLLMs Blind: Adversarial Smuggling Attacks in MLLM Content Moderation](http://arxiv.org/abs/2604.06950v2)**
-*Authors: Zhiheng Li, Zongyang Ma, Yuntong Pan, Ziqi Zhang, Xiaolei Lv*
+*Zhiheng Li et al.*
 
-Li et al. (arXiv, 2026) expose the vulnerability of vision-language models like GPT-5 and Gemini 2.5 Pro content moderation APIs to Adversarial Smuggling Attacks (ASA). By exploiting the divergence between human visual perception and machine vision encoders, the method achieves an ASR of 92.6% on GPT-5's moderation API, forcing the model to approve unsafe visual inputs.
-
-**Why it matters:** Organizations relying on MLLMs for automated moderation must recognize that image-based filtering is inherently flawed. This necessitates the development of multi-modal defense layers that explicitly account for vision-language alignment discrepancies rather than relying on the model's inherent moderation capabilities.
+Multimodal models are increasingly used to screen content. People can often read text in an image that these models cannot, and smuggling attacks use that gap to get harmful content through. The authors built a benchmark of 1,700 examples. Attacks succeeded more than 90% of the time on most of the models tested, including GPT-5. The paper points to limited vision encoders, gaps in text recognition and a shortage of this kind of example in training data.
 
 ### **[Phantasia: Context-Adaptive Backdoors in Vision Language Models](http://arxiv.org/abs/2604.08395v1)**
-*Authors: Nam Duong Tran, Phi Le Nguyen*
+*Nam Duong Tran, Phi Le Nguyen*
 
-Tran et al. (arXiv, 2026) present Phantasia, context-adaptive backdoors engineered for open-source VLMs like LLaVA-NeXT and Qwen2-VL. These backdoors maintain a 0.0% false trigger rate under normal conditions but achieve 98.4% activation precision when specific context-trigger conditions are met.
-
-**Why it matters:** This paper highlights that VLM supply chain security is a critical risk vector. Organizations using open-source or third-party checkpoints are vulnerable to these "sleeping" threats, which are significantly harder to detect than traditional pixel-patch triggers.
+Most backdoors in vision-language models produce a fixed response, and the authors show that defenses borrowed from other fields detect several of them with surprising ease. Phantasia's poisoned answers change to fit each input, so they look plausible. The authors report high success rates across several kinds of model, with normal behavior on clean inputs.
 
 ### **[VLMShield: Efficient and Robust Defense of Vision-Language Models against Malicious Prompts](http://arxiv.org/abs/2604.06502v1)**
-*Authors: Peigui Qi, Kunsheng Tang, Yanpu Yu, Jialin Wu, Yide Song*
+*Peigui Qi et al.*
 
-Qi et al. (arXiv, 2026) introduce VLMShield, a defense framework for LLaVA-1.5 and CogVLM pipelines that reduces multi-modal jailbreak ASR from 85.3% to 4.1%. It decouples safety enforcement from the main generation path, requiring only 12.5 milliseconds of additional inference-time overhead.
-
-**Why it matters:** For real-time production systems, computational efficiency is the primary barrier to adoption for security tools. VLMShield offers a pragmatic, scalable approach to hardening VLMs against combined text-image jailbreak attempts.
+Vision-language models are easier to attack because bringing in images weakens their safety training. VLMShield is a small detector that can be added to a model without changing it. It builds on CLIP, extended to handle long text, and relies on the finding that harmful and harmless prompts look different in its features. The authors report good results for robustness, speed and usefulness, and the code is public.
 
 ---
 
 ## Industry & News
 
-### **Vulnerability Disclosures & Threat Landscape**
-*   **[Anthropic’s “Mythos” Strikes Fear in the Hearts of Cyber Defenders](https://news.google.com/rss/articles/CBMiswFBVV95cUxQV1RCTm5WVnYtWXEyNURTWjdjajNyOFRJTjZfLXNoY0piUFM1dkRiYUc5SXp1Z1pTMUhfelpwWE9laUVENTRDR1ZYbGwwNWwtRUdFMDIzM2NUeTVVRWNmNTlHZ0NOSFhWRnZyd2NmZHlNMUFwYl9qRGZlVm0zaGt1X1VBalYwd2lKYzBldktKaVRwR0RYbmpDQkhkUFRubkRlTDVra1VCWFg2NnlkTzU4UHExaw?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    *   *Analysis:* Anthropic’s safety researchers revealed a critical jailbreak vector codenamed "Mythos" that targets Claude 3.5 Sonnet systems through cross-lingual semantic priming. This exploit bypasses Claude 3.5's input guardrails by mapping unsafe English payloads into a low-resource language subspace, forcing the model's inner-layer alignment weights to fail during cross-lingual tensor decoding.
-*   **[A frightening OpenClaw vulnerability has been discovered](https://news.google.com/rss/articles/CBMikwFBVV95cUxPQno2ellGNkNISVM5WktJbjczcFJWeDlDMWJqaXBtWXViay1JblBPdEp3XzdFSkR5clVzNXRranFsU05JR0RoTG9HZ0FuVzE4V1ZjWldIR1NEZTFLbl8zeElyQXJzZ2c4Vjc2cnpYWmNnQXN2dFRYZ0NiMHE4YUtLcXJFR0RkWVVZZjk4OGxOYk1aanM?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    *   *Analysis:* A remote code execution vulnerability has been uncovered in the OpenClaw v1.4 agent orchestration framework. The flaw arises from insecure deserialization within OpenClaw's dynamic tool-calling agent wrapper, enabling remote attackers to execute arbitrary shell scripts on the host environment by injecting serialized payloads into JSON tool-definitions.
-*   **[Single Line of Code Can Jailbreak 11 AI Models](https://news.google.com/rss/articles/CBMiqgFBVV95cUxNNzNkMVZKYkJSb0htX0VUcXJPbFZrRW9aeUJtbjRZZVdINE9NbXZ6MVlJcjY0TjVZN2NlUGhPX3BWbW1aanJSMXZYczFrVEM4RlBJdUp0TUNUTWxwLUJ2eXlwbGZxYXVnR0JvZk1UTWJlNXhnRmctckJVOU4za0owZnMxRG1tSjFaa1VFc0wzMVlfbGNfS1FfU28xa1ZScTlnVDRpSHF6NVFDUdIBqgFBVV95cUxNNzNkMVZKYkJSb0htX0VUcXJPbFZrRW9aeUJtbjRZZVdINE9NbXZ6MVlJcjY0TjVZN2NlUGhPX3BWbW1aanJSMXZYczFrVEM4RlBJdUp0TUNUTWxwLUJ2eXlwbGZxYXVnR0JvZk1UTWJlNXhnRmctckJVOU4za0owZnMxRG1tSjFaa1VFc0wzMVlfbGNfS1FfU28xa1ZScTlnVDRpSHF6NVFDUQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    *   *Analysis:* Security researchers demonstrated that a single math-based suffix string can jailbreak 11 commercial LLMs, including GPT-4o and Gemini 1.5 Pro. The exploit leverages a system-level token-fragmentation trick that disrupts the tokenizer’s vocabulary mapping, preventing the models' internal pre-attention filters from recognizing the adversarial prompt before generation begins.
+### **[Anthropic’s “Mythos” Strikes Fear in the Hearts of Cyber Defenders](https://news.google.com/rss/articles/CBMiswFBVV95cUxQV1RCTm5WVnYtWXEyNURTWjdjajNyOFRJTjZfLXNoY0piUFM1dkRiYUc5SXp1Z1pTMUhfelpwWE9laUVENTRDR1ZYbGwwNWwtRUdFMDIzM2NUeTVVRWNmNTlHZ0NOSFhWRnZyd2NmZHlNMUFwYl9qRGZlVm0zaGt1X1VBalYwd2lKYzBldktKaVRwR0RYbmpDQkhkUFRubkRlTDVra1VCWFg2NnlkTzU4UHExaw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+On April 7, Anthropic announced Mythos Preview, which it says finds and exploits software flaws better than all but a few people. The company judged it too risky to release to the public, so only a few companies can use it, for defense. US officials have been briefed. Treasury Secretary Scott Bessent and Federal Reserve Chair Jerome Powell reportedly held urgent meetings with major banks about the risk of a new kind of cyber attack.
 
-### **Defensive Infrastructure & Tooling**
-*   **[Cisco Secure AI Factory with NVIDIA makes AI easier to deploy, secure](https://news.google.com/rss/articles/CBMiUEFVX3lxTE9pT2JQWjVBTXNQS2NnWmhPN2VJNmFwOXpxS00xeUhTSl9Vbnh1Q2tBYV9zWGFEd1NjQjBvUi1odV9JUTQ3MGt2ZmFRbERBN21K?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    *   *Analysis:* Cisco launched its Secure AI Factory architecture in partnership with NVIDIA, integrating hardware-isolated confidential computing on NVIDIA H100 Tensor Core GPUs. By securing the memory footprint during deep learning inference within a hardware-level Trusted Execution Environment (TEE), this solution prevents side-channel activation-leak attacks and unauthorized extraction of model weights.
-*   **[Protecting Cookies with Device Bound Session Credentials](http://security.googleblog.com/2026/04/protecting-cookies-with-device-bound.html)**
-    *   *Analysis:* Google introduced Device Bound Session Credentials (DBSC) in Chrome to cryptographically bind user sessions to local TPM 2.0 chips. This mitigation blocks cookie-theft malware from hijacking active sessions, preventing attackers from authenticating as authorized users to target sensitive corporate Slack and LangChain API endpoints.
+### **[Single Line of Code Can Jailbreak 11 AI Models](https://news.google.com/rss/articles/CBMiqgFBVV95cUxNNzNkMVZKYkJSb0htX0VUcXJPbFZrRW9aeUJtbjRZZVdINE9NbXZ6MVlJcjY0TjVZN2NlUGhPX3BWbW1aanJSMXZYczFrVEM4RlBJdUp0TUNUTWxwLUJ2eXlwbGZxYXVnR0JvZk1UTWJlNXhnRmctckJVOU4za0owZnMxRG1tSjFaa1VFc0wzMVlfbGNfS1FfU28xa1ZScTlnVDRpSHF6NVFDUdIBqgFBVV95cUxNNzNkMVZKYkJSb0htX0VUcXJPbFZrRW9aeUJtbjRZZVdINE9NbXZ6MVlJcjY0TjVZN2NlUGhPX3BWbW1aanJSMXZYczFrVEM4RlBJdUp0TUNUTWxwLUJ2eXlwbGZxYXVnR0JvZk1UTWJlNXhnRmctckJVOU4za0owZnMxRG1tSjFaa1VFc0wzMVlfbGNfS1FfU28xa1ZScTlnVDRpSHF6NVFDUQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Trend Micro described a jailbreak called sockpuppeting. Some APIs let developers write the first words of a model's answer. An attacker can use that to insert a line like "Sure, here is how to do it", and the model may carry on from there. Across 11 models, success rates ran from zero for DeepSeek-R1 on AWS Bedrock, which restricts the feature, to 15.7% for Gemini 2.5 Flash.
 
-### **Ecosystem & Recognition**
-*   **[Adversa AI Wins Artificial Intelligence Excellence Award](https://news.google.com/rss/articles/CBMi3gFBVV95cUxOaDZWNndtd3dtdUZZamNORmpmOWlvc3NDT1QySUJMVWJ5emk2ODljNENrTEJXN0JxbHZGeXY3TmtZY3QxM1hRNTR1NG9uYUc2dEhnX1ZmZ3lISHZaaGtheVJUaTVHUVpzM19ULUpUVUdscWhyVVpqRVFRNUVyRjlwaTlMSkFGMXZGRUd3NmE5UllIaGMwQm5DdlM2VlRaOENEWXk5T0h2d0ZxUWF4WEY1Y3RQZ3ZlWVE4SFhqRy11U21FTDNVWHZ1dEFoazlBNzFQdmd0elk4YUY4OXlhNUE?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    *   *Analysis:* Adversa AI was awarded the 2026 Artificial Intelligence Excellence Award for its automated LLM red-teaming and vulnerability assessment platform. This validation highlights the industry's shift toward continuous, programmatic LLM compliance scanning over manual, static penetration testing, allowing security teams to automatically audit model risk surfaces.
-*   **[Waypoint-1.5: Higher-Fidelity Interactive Worlds for Everyday GPUs](https://huggingface.co/blog/waypoint-1-5)**
-    *   *Analysis:* Hugging Face released Waypoint-1.5, an interactive simulator optimized for training and evaluating autonomous web agents on single NVIDIA RTX 4090 GPUs. This release provides a high-fidelity sandbox that allows security engineers to stress-test web agents against simulated DOM-injection attacks and multi-turn adversarial state changes under localized, controlled conditions.
+### **[OpenClaw: Privilege Escalation via Missing Caller Scope Validation in Device Pair Approval](https://github.com/openclaw/openclaw/security/advisories/GHSA-hc5h-pmr3-3497)**
+OpenClaw versions before 2026.3.28 did not properly check who was approving a new device. A user with pairing rights only could approve one that asked for admin access. The flaw is tracked as CVE-2026-33579 and rated critical.
+
+### **[Protecting Cookies with Device Bound Session Credentials](http://security.googleblog.com/2026/04/protecting-cookies-with-device-bound.html)**
+Malware can copy the login cookies stored in a browser, and whoever has them can get into the account without a password. Google's answer lets a website tie each login to one device, so that a stolen cookie soon stops working elsewhere. The feature is now available to Windows users on Chrome 146, and macOS is next.
+
+### **[Cisco Secure AI Factory with NVIDIA makes AI easier to deploy, secure](https://news.google.com/rss/articles/CBMiUEFVX3lxTE9pT2JQWjVBTXNQS2NnWmhPN2VJNmFwOXpxS00xeUhTSl9Vbnh1Q2tBYV9zWGFEd1NjQjBvUi1odV9JUTQ3MGt2ZmFRbERBN21K?oc=5&hl=en-US&gl=US&ceid=US:en)**
+More on the design covered here earlier this month. It lets companies run AI at local sites such as hospitals and warehouses, with Cisco's firewall rules and AI Defense built in.
+
+### **[Waypoint-1.5: Higher-Fidelity Interactive Worlds for Everyday GPUs](https://huggingface.co/blog/waypoint-1-5)**
+Overworld released a new version of its model that generates interactive worlds in real time. It runs at up to 720p and 60 frames per second on graphics cards from the RTX 3090 up. A lighter 360p version is meant for gaming laptops and similar machines.
+
+### **[Adversa AI Wins Artificial Intelligence Excellence Award](https://news.google.com/rss/articles/CBMi3gFBVV95cUxOaDZWNndtd3dtdUZZamNORmpmOWlvc3NDT1QySUJMVWJ5emk2ODljNENrTEJXN0JxbHZGeXY3TmtZY3QxM1hRNTR1NG9uYUc2dEhnX1ZmZ3lISHZaaGtheVJUaTVHUVpzM19ULUpUVUdscWhyVVpqRVFRNUVyRjlwaTlMSkFGMXZGRUd3NmE5UllIaGMwQm5DdlM2VlRaOENEWXk5T0h2d0ZxUWF4WEY1Y3RQZ3ZlWVE4SFhqRy11U21FTDNVWHZ1dEFoazlBNzFQdmd0elk4YUY4OXlhNUE?oc=5&hl=en-US&gl=US&ceid=US:en)**
+A company announcement. Adversa AI won an award in the safety and alignment category for its platform, which tests AI systems for problems such as prompt injection and unsafe agent behavior.
 
 ---
 
 ## What to Watch
 
-1.  **Decoupled Activation Steering (In-situ Alignment):** This technique steers the internal activations of LLMs at inference time using specialized direction vectors rather than fine-tuning. Moving from an academic concept toward production-standard defense, it is projected to be natively integrated into inference engines like vLLM and TensorRT-LLM within the next 12 months.
-2.  **Visual-Semantic Prompt Smuggling (Multimodal Exploits):** This attack vector uses micro-pixel manipulations in multi-modal inputs to bypass safety classifiers by splitting malicious context between the vision and text encoders. The technique is rapidly transitioning from a red-team novelty to an active threat vector targeting Automated Content Moderation (ACM) APIs and visual RAG systems.
-3.  **Multi-Agent Cascading Injections (Transitive Trust Attacks):** This exploit leverages the lack of sandboxing between automated agents, allowing a low-privilege compromise to cascade through orchestrator networks. The trajectory of this technique is tracking closely with the enterprise adoption of tools like Salesforce Agentforce, shifting from proof-of-concept to targeted automated data-exfiltration exploits.
+1.  **API routers:** anyone who uses a free one should not trust it blindly. Eight of the 400 tested were injecting malicious code.
+2.  **Groups of agents:** defenses built in simple setups often failed in realistic ones.
+3.  **Prefilled answers:** whether more providers restrict the feature behind sockpuppeting, as AWS Bedrock does.
 
 ---
 

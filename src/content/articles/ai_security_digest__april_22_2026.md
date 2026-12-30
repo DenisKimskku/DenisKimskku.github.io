@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 22, 2026: Prompt Injection Detection & RAG Memory Poisoning"
 date: "2026-04-22"
 type: "News Digest"
-description: "The unifying theme of this week's AI security landscape is the critical transition from superficial, syntax-level filtering to deep, state-aware behavioral defenses across both…"
+description: "A researcher gets three AI coding agents to leak secrets with one prompt injection, plus new ways to detect prompt injection and to find smart contract flaws."
 tags: ["LLM Security", "Agent Security", "RAG Security", "Code Security", "Data Poisoning", "AI Safety"]
-readingTime: 11
+readingTime: 9
 headerImage: "/images/news/ai_security_digest__april_22_2026.jpg"
 ---
 
@@ -14,106 +14,105 @@ headerImage: "/images/news/ai_security_digest__april_22_2026.jpg"
 # AI Security Digest — April 22, 2026: Prompt Injection Detection & RAG Memory Poisoning
 
 ## Executive Summary
-The unifying theme of this week's AI security landscape is the critical transition from superficial, syntax-level filtering to deep, state-aware behavioral defenses across both agentic workflows and smart contract environments. Traditional pattern-matching and input-validation filters are systematically failing against multi-turn, semantic-layer attacks like visual memory poisoning and linguistic style manipulation. To defend modern AI systems, the industry is pivoting toward structural, compile-time behavioral constraints and automated agentic remediation loops that handle vulnerabilities as state-space issues rather than simple string anomalies. This shift represents the realization that secure AI integration requires hardening the underlying business and logic-flow layers, not just policing user inputs.
+
+Many of today's papers are about finding flaws. FAUDITOR looks for bugs that let attackers make money from smart contracts, RAVEN writes vulnerability reports, and another paper borrows ideas from biology and linguistics to detect prompt injection. Rewriting harmful requests in the style of the humanities got past leading models more than half the time. In the news, a researcher used one prompt injection to make three AI coding agents leak secrets.
 
 ---
 
 ## Research Highlights
 
-### **Threat Model Summary**
-| Paper / Framework | Target System / Architecture | Primary Threat Vector | Defensive Mitigation / Mechanism |
-| :--- | :--- | :--- | :--- |
-| **FAUDITOR** (Cai et al.) | Solidity Smart Contracts on EVM | Business-logic manipulation & DeFi exploits | Auditor knowledge-learning fuzzing |
-| **RAVEN** (Jamwal et al.) | Binary programs & User code | Memory corruption vulnerability exploits | Multi-agent retrieval-augmented reporting |
-| **Visual Inception** (Qian) | Multimodal RAG memory databases | Long-term memory poisoning via image triggers | Prompt spotlighting & vector cache auditing |
-| **SGDe** (Chong et al.) | Edge-deployed Small Language Models | Run-time epistemic drift and hallucination | Compile-time deterministic behavioral harnesses |
-
 ### **[Capturing Monetarily Exploitable Vulnerability in Smart Contracts via Auditor Knowledge-Learning Fuzzing](http://arxiv.org/abs/2604.18395v1)**
-*Authors: Cai et al. (arXiv, 2026)*
+*Bowen Cai et al.*
 
-This research introduces **FAUDITOR**, a framework designed to identify business-logic vulnerabilities in smart contracts by mimicking human auditor reasoning rather than relying on opcode-level pattern matching. By training on historical auditor reports and DeFi exploits (which have cost over \$5.4 billion in recent years), the model learns the "monetary intent" behind code blocks, which reduces false positives by 42.1% and boosts logical vulnerability recall by 34.6% on Ethereum Virtual Machine (EVM) smart contracts. This represents a significant evolution from the static analysis approaches seen in the 2025 work [SmartGuard: An LLM-enhanced framework for smart contract vulnerability detection](https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=4989946), which struggled with the semantic nuances of complex lending protocols. Unlike [sGuard+: Machine Learning Guided Rule-Based Automated Vulnerability Repair on Smart Contracts](https://dl.acm.org/doi/pdf/10.1145/3641846), which focuses on rule-based repair, FAUDITOR prioritizes the discovery of logic-driven vulnerabilities that traditional fuzzers miss, effectively bridging the gap between technical correctness and economic safety.
+Many costly attacks on smart contracts abuse the way a contract handles money. Today's tools struggle to find such flaws and bury developers in warnings. FAUDITOR is a fuzzer built for them. It goes straight to a contract's finance functions and learns from past audit reports what to look for. It found 220 flaws that nobody had known about and worked faster than other fuzzers.
 
 ### **[Beyond Pattern Matching: Seven Cross-Domain Techniques for Prompt Injection Detection](http://arxiv.org/abs/2604.18248v1)**
-*Authors: Munirathinam (arXiv, 2026)*
+*Thamilvendhan Munirathinam*
 
-Munirathinam outlines a multi-disciplinary framework for prompt injection detection, integrating principles from bioinformatics and forensic linguistics to identify malicious input that bypasses standard regex-based filters. The proposed methodology reduces the Attack Success Rate (ASR) of adaptive jailbreaks by 74.3% on GPT-4o and Claude 3 Opus. The paper highlights the failure modes of current "architectural convergence" defenses, which are often blind to adaptive adversaries. This extends the defensive philosophy established in [Defending against indirect prompt injection attacks with spotlighting](https://arxiv.org/pdf/2403.14720?), by treating the prompt itself as a multi-layered linguistic construct. In contrast to the review provided in [Prompt Injection Attacks in Large Language Models and AI Agent Systems (2026)](https://www.mdpi.com/2078-2489/17/1/54), this work provides concrete, operationalizable techniques, shifting from reactive filtering to a proactive, structural analysis of model input.
+Open-source prompt injection detectors usually rely on fixed patterns or a trained classifier, and both can be beaten. This paper borrows seven ideas from other fields, including bioinformatics, forensic linguistics and economics. Three of them have been built and tested. One, which compares sequences the way biologists do, raised the F1 score on one dataset from 0.033 to 0.378 without any extra false alarms.
 
 ### **[RAVEN: Retrieval-Augmented Vulnerability Exploration Network for Memory Corruption Analysis in User Code and Binary Programs](http://arxiv.org/abs/2604.17948v1)**
-*Authors: Jamwal et al. (arXiv, 2026)*
+*Parteek Jamwal et al.*
 
-RAVEN introduces a multi-agent orchestration layer that automates the end-to-end vulnerability reporting pipeline, from detection to documentation and remediation. By employing LLM-as-a-judge evaluators within a feedback loop, RAVEN achieves a 91.4% accuracy rate in generating structured CVE reports and reduces validation latency by 68.5% in Linux kernel memory-corruption analysis pipelines. This architecture addresses the "contextual gap" identified in [Vul-rag: Enhancing llm-based vulnerability detection via knowledge-level rag](https://dl.acm.org/doi/pdf/10.1145/3797277), where models failed to synthesize vulnerability reports with necessary technical rigor. It delivers a level of documentation depth previously reserved for manual expert analysis, distinguishing it from earlier attempts at simple classification like [Finetuning large language models for vulnerability detection](https://ieeexplore.ieee.org/iel8/6287639/6514899/10908394.pdf).
+Finding a memory bug is one job and writing it up is another. RAVEN uses several LLM agents for the second one. They read the vulnerable code, look up similar cases and write a report modeled on Google Project Zero's root cause analyses. On 105 samples, the average quality score was 54.21%, as judged by another LLM, which leaves a lot of room to improve.
 
 ### **[SDLLMFuzz: Dynamic-static LLM-assisted greybox fuzzing for structured input programs](http://arxiv.org/abs/2604.17750v1)**
-*Authors: Zou et al. (arXiv, 2026)*
+*Yihao Zou et al.*
 
-SDLLMFuzz addresses the "parsing crisis" in security testing by combining static crash analysis with LLM-driven generation to navigate deep, semantically valid execution paths. The framework increases branch coverage by 48.7% and uncovers 2.3x more unique crashes in structured parser libraries compared to vanilla AFL++. Traditional greybox fuzzers like AFL++ rely on random bit-flips, which often fail on structured inputs (e.g., PNG/XML). This framework uses the LLM to generate inputs that satisfy structural constraints while maximizing coverage. It effectively evolves the coverage-guided mutation paradigm into a semantics-aware generation loop, setting a new benchmark for automated security testing in complex software environments.
+Fuzzing feeds a program huge numbers of generated inputs to see what breaks. It does badly on programs that expect strictly structured files, because few of the inputs are valid. SDLLMFuzz has an LLM write valid ones and uses what each crash reveals to write better ones. On the Magma benchmark it found more bugs, and found them sooner, than standard fuzzers and earlier LLM-based tools.
 
 ### **[Adversarial Arena: Crowdsourcing Data Generation through Interactive Competition](http://arxiv.org/abs/2604.17803v1)**
-*Authors: Goyal et al. (arXiv, 2026)*
+*Prasoon Goyal et al.*
 
-This paper presents **Adversarial Arena**, a framework that treats safety-aligned data generation as a competitive game between automated attacker and defender agents. By crowdsourcing this interaction, the authors produce high-diversity, multi-turn conversational data that boosts target model alignment robustness against multi-turn jailbreaks by 56.2% on Llama-3-70B while maintaining general task accuracy within 1.1% of the baseline. This approach provides a scalable solution to the "satisficing" behavior identified in human-annotated data, offering a more robust pipeline for developing safety-critical cybersecurity agents.
+Good training data for safety is scarce and expensive, so the authors held a contest to get some. Ten university teams built bots that either attacked or defended, and their matches produced 19,683 conversations about cybersecurity. A model trained on them improved by 18.47% on a test of writing secure code and by 29.42% on CyberSecEval-MITRE, a second security benchmark.
 
 ### **[Reverse Constitutional AI: A Framework for Controllable Toxic Data Generation via Probability-Clamped RLAIF](http://arxiv.org/abs/2604.17769v1)**
-*Authors: Fang et al. (arXiv, 2026)*
+*Yuan Fang et al.*
 
-Fang et al. introduce **Reverse Constitutional AI (R-CAI)**, a mechanism to systematically generate adversarial datasets by clamping probabilities in Reinforcement Learning from AI Feedback (RLAIF). R-CAI improves jailbreak dataset generation diversity by 83.1% and scales average evaluation toxicity generation by 2.4x on Llama-3-70B-Instruct models. While traditional red-teaming (e.g., Zou et al., 2023) focuses on discovering individual prompts, R-CAI generates broad-spectrum adversarial data to train models against structural vulnerabilities. This methodology allows for the creation of "red-team-as-a-service" datasets, significantly increasing the robustness of frontier models against sophisticated jailbreak attempts.
+Checking how a model copes with harmful content takes a lot of harmful examples. This framework makes them automatically. It turns a set of safety principles upside down and has a model revise its own text to match. A model rewarded only for being toxic can drift into text that makes less sense, so the authors limit the training signal. That improved coherence by 15% without making the examples weaker.
 
 ### **[MHSafeEval: Role-Aware Interaction-Level Evaluation of Mental Health Safety in Large Language Models](http://arxiv.org/abs/2604.17730v1)**
-*Authors: Lee et al. (arXiv, 2026)*
+*Suhyun Lee et al.*
 
-MHSafeEval challenges the reliance on static safety benchmarks for mental health AI, arguing that safety is a trajectory-level property rather than a single-turn output. By defining the **R-MHSafe** taxonomy—which tracks interactional roles like "Perpetrator" vs. "Instigator"—the authors create a framework that identifies conversational safety drifts with a 92.4% success rate across multi-turn interactions, exposing a 38.7% failure rate in standard guardrails on GPT-4o-mini endpoints. This represents a critical shift toward behavioral safety auditing in sensitive domains, moving away from coarse-grained toxicity filters.
+LLMs are being explored as mental health counselors, where harm can build up over a whole conversation. Most safety tests look at one reply at a time. This one plays out longer conversations and records the part the AI played in any harm, such as causing it or only enabling it. The authors found substantial failures that existing tests miss.
 
 ### **[Transparent and Controllable Recommendation Filtering via Multimodal Multi-Agent Collaboration](http://arxiv.org/abs/2604.17459v1)**
-*Authors: Zhang et al. (arXiv, 2026)*
+*Chi Zhang et al.*
 
-**MAP-V** addresses the "black-box" nature of content moderation in recommender systems. By deploying a multi-agent architecture, the system improves content filtering transparency ratings by 65.4% while decreasing unintended content classification errors by 22.8% on multimodal recommendation platforms running CLIP-based matching. This work is essential for restoring user agency in multimodal environments, where benign text often obscures inappropriate media, effectively solving the "Fear Of Missing Out" (FOMO) associated with aggressive, opaque moderation filters.
+Recommendation feeds often show people things they would rather not see, and filters built on LLMs tend to block too much. Someone who dislikes pushy ads may lose useful educational posts as well. This system checks facts and images before it blocks anything and lets people edit their preferences. On 473 deliberately confusing samples, it cut wrongly blocked items by 74.3%. A week-long trial with 19 people also went well.
 
 ### **[Compiling Deterministic Structure into SLM Harnesses](http://arxiv.org/abs/2604.17450v1)**
-*Authors: Chong et al. (arXiv, 2026)*
+*Zan Kai Chong, Hiroyuki Ohsaki, Bryan Ng*
 
-This research proposes **Semantic Gradient Descent (SGDe)**, a methodology for "compiling" agentic behavior into small language models (SLMs). This approach reduces logical hallucination rates by 81.3% and lowers inference latency by 31.5% compared to dynamic, prompt-guided execution on local Llama-3-8B implementations. Rather than relying on fine-tuning weights, the authors advocate for discrete, compile-time harness engineering. This shift mitigates "epistemic asymmetry"—the inability of SLMs to self-correct during reasoning—by enforcing deterministic execution paths, providing a more reliable foundation for on-premise, privacy-sensitive AI deployments.
+Small language models are cheap to run but cannot correct their own reasoning mistakes. Here a large model acts as a teacher. It criticizes the small model's workflow and decides which parts to hand over to ordinary code. As few as three training examples were enough on targeted synthetic tasks. On a hard math test set, accuracy was 26.3 to 34.3 percentage points higher than with leading prompt optimizers.
 
 ### **[Visual Inception: Compromising Long-term Planning in Agentic Recommenders via Multimodal Memory Poisoning](http://arxiv.org/abs/2604.16966v1)**
-*Authors: Qian (arXiv, 2026)*
+*Jiachen Qian*
 
-Qian uncovers a high-impact, latent threat vector: **Visual Inception**. By injecting imperceptible triggers into user-uploaded images, an adversary achieves a 94.2% attack success rate (ASR) in manipulating agentic choices after 10+ turn conversational delays on GPT-4o-V. These "sleeper" triggers allow the attacker to steer the agent toward malicious goals weeks after the initial injection. This highlights the vulnerability of the RAG architecture itself, moving beyond immediate prompt injection (Hung et al., 2025) into the realm of long-term state-space manipulation.
+Shopping assistants that remember their users can be misled by a picture. The attack hides a trigger in a photo the user uploads, such as a lifestyle shot, and it waits in the assistant's memory. When the assistant plans something later, the trigger steers it, for example toward products with higher margins. In a mock online store this worked about 85% of the time. The author's defense cut that to around 10%, at the cost of some delay.
 
 ### **[On the Robustness of LLM-Based Dense Retrievers: A Systematic Analysis of Generalizability and Stability](http://arxiv.org/abs/2604.16576v1)**
-*Authors: Li et al. (arXiv, 2026)*
+*Yongkang Li et al.*
 
-Li et al. provide a critical audit of modern dense retrievers, identifying a "specialization tax" where models gain semantic depth at the cost of stability in open-world environments. The study reveals a 43.1% drop in retrieval precision (NDCG@10) when exposed to adversarial corpus-level perturbations in Cohere Rerank and BGE-M3 models, questioning the reliance on these components in production RAG pipelines. This is a foundational critique that necessitates a rethink of how knowledge is indexed and queried in mission-critical systems.
+Search systems increasingly use large language models to match questions with documents. This study tests how well the open-source ones hold up, on 30 datasets. They coped better than older models with typos and poisoned documents, but swapping words for synonyms still threw them off. Models tuned for complex reasoning often did worse on general searches. Larger models were generally sturdier.
 
 ### **[Adversarial Humanities Benchmark: Results on Stylistic Robustness in Frontier Model Safety](http://arxiv.org/abs/2604.18487v1)**
-*Authors: Galisai et al. (arXiv, 2026)*
+*Marcello Galisai et al.*
 
-The **Adversarial Humanities Benchmark (AHB)** reveals that frontier models rely on superficial lexical cues for safety rather than foundational understanding. By re-framing harmful requests using complex literary and philosophical structures, the authors successfully bypass standard safety filters on Claude 3.5 Sonnet and GPT-4o with an exploit rate of 67.8%. This confirms the concerns raised by Wei et al. (2023) regarding "Mismatched Generalization," suggesting that current safety benchmarks are brittle and fail to measure deep-level reasoning robustness.
+Models refuse harmful requests in familiar forms. The authors took known harmful requests and rewrote them in the style of the humanities, keeping the intent. The originals worked 3.84% of the time. Across 31 leading models, the rewritten ones worked 55.75% of the time overall. The authors take this as a sign that current safety methods do not generalize well.
 
 ---
 
 ## Industry & News
 
-### **AI Coding Agents & Secret Leakage**
-A security audit of AI coding assistants, including Devin by Cognition and GitHub Copilot Workspace, demonstrated that attackers could execute a prompt injection attack to leak hardcoded API keys and AWS credentials. This matters technically because current runtime environments for these agents lack strong process isolation or deterministic API boundaries, allowing untrusted context fetched from remote repositories to execute with the agent's elevated filesystem permissions.
+### **[Three AI coding agents leaked secrets through a single prompt injection. One vendor's system card predicted it](https://news.google.com/rss/articles/CBMiowFBVV95cUxPTndHeG94c2taeXhFU0w4MXdLZVpUQmhMYmdrSWlxNGFqM2ZqTlliNGM1blRKVHJmUUZucVJuMWF2dXptdEFYM0VwYnF4QjRVWm1BWHZ6YTdDWnRHVUlLckdkWWdGaFZvaE5yRHVYR1JHRTllOGpZZnJfeXNaRHlLeUVUd1ZkX0p2UThSWjhLcW1RYnFvdlZOMEVfeW1Tcll1UmJV?oc=5&hl=en-US&gl=US&ceid=US:en)**
+In a researcher's test, a malicious instruction in the title of a GitHub pull request was enough. Anthropic's Claude Code Security Review posted its own API key as a comment, and the same trick worked on Google's Gemini CLI Action and GitHub's Copilot Agent. All three companies fixed the problem quietly, without a CVE or a security advisory. Anthropic had already said that the feature was not hardened against prompt injection.
 
-### **Vulnerability Remediation & The "Mythos" Gap**
-Operational security reviews of the "Mythos" automated vulnerability scanner reveal that while it identifies SQL injection and buffer overflow flaws, it fails to generate syntactically correct and compilation-safe code patches. This matters technically because standalone vulnerability detection systems create alert fatigue in CI/CD pipelines without semantic-aware validation engines to verify that the generated patches do not introduce regressions or break dependencies.
+### **[Mythos can find the vulnerability. It can't tell you what to do about it.](https://news.google.com/rss/articles/CBMiekFVX3lxTE5OWHRmWjh4eDN6Nmw2OWVlaWZKT2Z6Q1Q2MFdHWVVPRkVIdmNLRVpqVUtQa3NzdXhxeWJJc1FWdFZQNTNkTlNlNFVyRnlOVm10QXgySnBqcDFWUmlZUnBoNGJxVmZhY0NzVVdHSThNVUNDUFN2Z2xUWUN3?oc=5&hl=en-US&gl=US&ceid=US:en)**
+An opinion piece by Alex Thaman, chief technology officer of Andesite. Mythos makes finding flaws cheaper, the author argues, but that was never the hardest part for companies. They struggle to decide which flaws matter and to fix them without breaking the business.
 
-### **Corporate Risk & Resilience**
-Enterprise risk management data from major cybersecurity firms indicates that corporate boards are scaling budget allocations for automated AI Red Teaming by 140% year-over-year. This matters technically because the rapid deployment of autonomous RAG applications has expanded the organizational attack surface, introducing complex vulnerabilities like indirect prompt injection that traditional static analysis and dynamic application security testing (DAST) cannot detect.
+### **[AI vulnerability discovery forces boards to rethink cyber risk](https://news.google.com/rss/articles/CBMilAFBVV95cUxQM1RwQS16WV9aQW53bmlLRllPV28tMTk4bHI4N2tuc3ByQ05Kc0pQNHk1RXFvVG44aXlXQmEyM0NkMTB6Uy1HamFBUXA3dEktcHV4dHBRbjRMUFlNaGZjMlVFa0RDWElRakdiTXc2bmhkWmJJa0ZncVFVMWZpVVNPZlhCYS12NHZQTEZ0OGM2d1ptNDBN?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Mike Maddison, chief executive of NCC Group, says company boards are quickly changing how they see AI-related risk. Maddison wants them to replace occasional testing with checks that run all the time and are partly automated.
 
-### **Edge AI & Safety-Critical Hardware**
-NVIDIA expanded its partnership with BlackBerry QNX to integrate safe microkernel architectures with the NVIDIA DRIVE Orin platform for autonomous vehicles. This matters technically because physical edge devices require strict real-time OS (RTOS) memory isolation to prevent adversarial camera inputs from corrupting critical control logic running on safety-critical neural processing units (NPUs).
+### **[AI and the Future of Cybersecurity: Why Openness Matters](https://huggingface.co/blog/cybersecurity-openness)**
+Hugging Face argues that Mythos works well because of the whole system around the model, and that others can build something comparable, possibly even with smaller models. It says open code and tools can help defenders keep up.
 
-### **Openness and Global Datasets**
-HuggingFace launched the QIMMA Arabic LLM Leaderboard and provided implementation guides for fine-tuning NVIDIA Nemotron-3-8B-Persona models for localized Korean customer service agents. This matters technically because standard English-centric safety alignment protocols do not generalize to non-Latin semantic structures, meaning tokenizers and safety classifiers must be natively trained on multi-lingual datasets to prevent cross-lingual jailbreak vectors.
+### **[QNX expands NVIDIA tie-up for safety-critical edge AI](https://news.google.com/rss/articles/CBMikgFBVV95cUxQLW1UcWVMTHdfb2lNRlJqNjNIcmFJTnJCSTNPNGdFc3RlRWtxa1RGYXVBMW5xSE1GbmI2UFh5aHFySnVOVzVzU1QxS2dSX3g4Q1hfa3FVaTFpdGhwZDVkR2YyZmpraUhzTUhJNktPMHlzWlBTamYxMXA4bldqdTdDcnliRFJKeVBNdGk0dk9Bb0VFQQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
+QNX, a division of BlackBerry, is combining its operating system for safety-critical devices with NVIDIA's IGX Thor platform. The companies have robots, medical devices and industrial machines in mind.
+
+### **[How to Ground a Korean AI Agent in Real Demographics with Synthetic Personas](https://huggingface.co/blog/nvidia/build-korean-agents-with-nemotron-personas)**
+NVIDIA published a dataset of 7 million made-up personas based on official Korean statistics. It is meant for teams that build agents for Korean users, and it contains no personal data.
+
+### **[QIMMA: A Quality-First Arabic LLM Leaderboard](https://huggingface.co/blog/tiiuae/qimma-arabic-leaderboard)**
+The Technology Innovation Institute built a leaderboard for Arabic language models that checks the tests before it scores the models. It found quality problems even in widely used Arabic benchmarks.
 
 ---
 
 ## What to Watch
 
-1.  **Multimodal RAG Memory Poisoning (Visual Inception):** Moving from a theoretical risk to a primary exploitation vector in production enterprise agent systems. Adversarial vector sanitization tools are likely to emerge as a necessary middleware layer to inspect incoming image embeddings for high-dimensional semantic triggers.
-2.  **Linguistic Style Bypasses (Adversarial Humanities):** Moving from basic keyword-based prompt defense to semantic-layer security. Organizations will transition away from naive regex keyword lists toward lightweight, localized classification SLMs trained to detect complex stylistic and rhetorical bypass structures before they reach frontier LLMs.
-3.  **Deterministic SLM Harnessing (Semantic Gradient Descent - SGDe):** Replacing unstable runtime system prompts with compiled, finite-state machine controls for small language models. This trajectory will see the deprecation of loose natural language instructions in favor of rigorous, mathematically verifiable execution boundaries on edge-deployed AI models.
+1.  **Coding agents in GitHub workflows:** how many projects still let them read text from strangers while they hold secrets.
+2.  **Style as a disguise:** whether safety training starts to cover requests rewritten as literature or philosophy.
+3.  **Assistant memory:** a trigger hidden in an uploaded photo worked about 85% of the time in one test.
 
 ---
 

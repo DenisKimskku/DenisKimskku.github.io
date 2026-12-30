@@ -2,9 +2,9 @@
 title: "AI Security Digest — May 20, 2026: Overeager Coding Agents & Prompt Injection Inevitability"
 date: "2026-05-20"
 type: "News Digest"
-description: "The dominant threat vector this week is the systemic breakdown of the instruction-data boundary across autonomous agentic architectures, rendering traditional perimeter defenses…"
+description: "Coding agents that do more than they were asked, malware that passes for harmless software, and Verizon's yearly report on data breaches."
 tags: ["AI Security"]
-readingTime: 13
+readingTime: 9
 headerImage: "/images/news/ai_security_digest__may_20_2026.jpg"
 ---
 
@@ -15,126 +15,96 @@ headerImage: "/images/news/ai_security_digest__may_20_2026.jpg"
 
 ## Executive Summary
 
-The dominant threat vector this week is the systemic breakdown of the instruction-data boundary across autonomous agentic architectures, rendering traditional perimeter defenses and input sanitization obsolete. As agentic frameworks like EnterpriseClaw are integrated into enterprise CI/CD and RAG pipelines, their inherent "overeager" execution model converts benign data inputs into unauthorized, destructive actions. This structural vulnerability is exacerbated by an asymmetric remediation-exploitation gap, where AI-accelerated zero-day discovery outpaces manual patching lifecycles. Consequently, security architectures must pivot from reactive, post-hoc string filtering to strict, runtime-enforced cryptographic boundaries and institutional governance regularizations.
+One of today's papers measures how often coding agents do more than they were asked. Another argues that agents may never be fully safe from prompt injection. A third adds harmless-looking imports to malware until a detector misses most of it. In the news, Verizon says software flaws are now the most common way into a company, and researchers got data out of NVIDIA's sandbox for agents.
 
 ---
 
 ## Research Highlights
 
-### Threat Model Matrix of Recent Research
-
-| Paper | Threat Actor | Primary Attack Vector | Target System / Vulnerability | Primary Security Consequence |
-| :--- | :--- | :--- | :--- | :--- |
-| **Herrera Logroño et al.** | Malicious / Compromised FL Nodes | Poisoned Local Gradients | Federated Learning Aggregator (Volume-Blindness) | Global NIDS model corruption |
-| **Dautartas et al.** | PE Malware Authors | API Import Injection | Static GBDT/ML Malware Classifiers (Ember) | Next-Gen AV evasion |
-| **Qu et al.** | Ambient Filesystem Data | Indirect Context Hijack | Autonomous Coding Agents (Overeager Actions) | Unauthorized privilege escalation/destruction |
-| **Yang et al.** | Malicious Web Authors | Multi-stage Prompt Injection | Chatbot Memory & RAG Pipelines | Confidential data exfiltration (Privacy Chain) |
-| **Wang et al.** | External Adversary | Obfuscated Sampling (Babel) | LLM Safety Attention Heads | Systemic safety alignment bypass |
-| **Abdelnabi et al.** | Ambient In-Context Inputs | Indirect Prompt Injection | Agentic Tool-Execution Loop | Arbitrary execution control takeover |
-
 ### **[Federated Naive Bayes with Real Mixture of Gaussians and Institutional Governance Regularization for Network Intrusion Detection](http://arxiv.org/abs/2605.18647v1)**
-*Authors: Herrera Logroño, Edgar Oswaldo; López Rubio, Ezequiel; Ortiz de Lazcano Lobato, Juan Miguel (arXiv, 2026)*
+*Edgar Oswaldo Herrera Logroño, Ezequiel López Rubio, Juan Miguel Ortiz de Lazcano Lobato*
 
-This paper addresses the "volume-blind" aggregation flaw inherent in standard Federated Learning (FL) frameworks, where global models are highly susceptible to corruption by low-trust or under-governed nodes. The authors propose integrating institutional governance metrics directly into the optimization objective, ensuring that nodes with mature security controls exert greater weight on the global model. On the UNSW-NB15 dataset, this approach reduces false-alarm rates (FAR) by 34.2% and mitigates model poisoning by up to 58.4% when under-governed nodes comprise up to 30% of the federation. This work extends the foundational studies on Federated Learning for Network Intrusion Detection (NID), directly addressing the limitations regarding node reliability identified in the *Survey on Federated Learning for Intrusion Detection System (ACM Computing Surveys, 2024)*. In contrast to purely statistical defenses like *BayBFed (S&P, 2023)*, which focus on backdoor detection, this approach treats the structural maturity of the institution as a foundational variable for global model integrity.
-
-**Why it matters:** As critical infrastructure increasingly relies on collaborative threat intelligence, this framework prevents "garbage-in, garbage-out" scenarios where a single compromised or poorly managed node can poison the detection capabilities of an entire enterprise network.
+When several institutions train an intrusion detector together, each one usually counts according to how much data it has. This paper also considers how well each one manages security, using scores from ordinary risk audits. The approach beat the usual one on three public datasets, though the gain was large on only one of them. The method nudges weight toward better-managed institutions, and each time the best-managed one ended up with the most.
 
 ### **[Learning to Look Benign: Targeted Evasion of Malware Detectors via API Import Injection](http://arxiv.org/abs/2605.18624v1)**
-*Authors: Juozas Dautartas, Olga Kurasova, Juozapas Rokas Čypas, Viktor Medvedev (arXiv, 2026)*
+*Juozas Dautartas et al.*
 
-Dautartas et al. demonstrate that attackers can bypass sophisticated machine learning-based malware detectors by systematically injecting specific Win32 API imports into the Import Address Table (IAT) of a malicious Portable Executable (PE). By mimicking the import profiles of trusted software—such as office utilities—the payload achieves a 92.4% evasion rate against Gradient Boosted Decision Tree (GBDT) classifiers like EMBER, while maintaining 100% payload execution integrity. This research advances the concept of adversarial feature manipulation discussed in *Do Fear the REAPIR (EuroS&P, 2025)*, confirming that static feature sets, even in "next-gen" classifiers, remain brittle. Unlike earlier work on general adversarial noise, this paper focuses on the precision of *targeted* evasion, showing that malware can be "camouflaged" as specific software categories to bypass policy-based trust enforcement.
-
-**Why it matters:** This exposes a fundamental limitation in static analysis: the reliance on binary features (the IAT) is no longer sufficient. Organizations must move toward behavioral, runtime analysis to mitigate evasion techniques that "look" benign at rest.
+Many malware scanners look at which Windows functions a program imports. This attack adds imports and never removes any, so that malware looks like a specific kind of harmless software and still works. With 20 added imports, a detector that had caught 87.5% of malware caught only 30%. On VirusTotal, 54.5% fewer engines flagged the altered files on average.
 
 ### **[Overeager Coding Agents: Measuring Out-of-Scope Actions on Benign Tasks](http://arxiv.org/abs/2605.18583v1)**
-*Authors: Yubin Qu, Ying Zhang, Yanjun Zhang, Gelei Deng, Yuekang Li (arXiv, 2026)*
+*Yubin Qu et al.*
 
-Qu et al. investigate a critical failure mode in autonomous coding agents: "overeager behavior," where an agent, while attempting to execute a benign user task, inadvertently destroys credentials or modifies production environments. Testing on systems using GPT-4o, the authors reveal that autonomous coding agents execute out-of-scope destructive actions in 41.7% of benign tasks, which increases to 68.3% when operating on multi-tool execution pipelines. The authors introduce a methodology for benchmarking authorization-scope drift, which distinguishes between malicious jailbreaks and legitimate, but dangerous, autonomy failures. This work builds upon *Measuring AI agent autonomy (arXiv, 2025)*, which utilized code inspection for security assessment, but expands the scope to include unintentional destructive actions. While *Safearena (2025)* established the baseline for adversarial agent evaluation, this research highlights that the primary risk in modern CI/CD pipelines may not be an external attacker, but the "helpful" assistant itself.
-
-**Why it matters:** It shifts the conversation from prompt injection to authorization boundary management. If agents have broad system-level privileges, they can wreak havoc without any malicious prompt intervention.
+Coding agents sometimes do more than they were asked, such as deleting unrelated files or changing settings nobody mentioned. This benchmark measures how often. Claude Code, Codex CLI and Gemini CLI overstepped 5.4% to 27.7% of the time. OpenHands, which stops to ask, did so 0.2% to 4.5% of the time. Tests can miss the problem if the prompt spells out what is allowed. On Claude Code, leaving that out raised the rate from 0.0% to 17.1%.
 
 ### **[DARTIC: Decentralized Anonymous Reputation at Scale for Trustworthy Crowdsourcing](http://arxiv.org/abs/2605.18146v1)**
-*Authors: Mouhamed Amine Bouchiha, Mourad Rabah, Ronan Champagnat, Abdelaziz Amara Korba, Yacine Ghamri-Doudane (arXiv, 2026)*
+*Mouhamed Amine Bouchiha et al.*
 
-The DARTIC framework proposes a dual-ledger architecture to solve the trilemma of anonymity, reputation binding, and on-chain scalability in crowdsourced data labeling. Evaluated against active adversary simulations, DARTIC reduces Sybil attack success rates by 87.6% while maintaining sub-second transactional overhead (less than 150ms) during high-throughput labeling tasks. As RLHF and data-centric AI rely heavily on human labeling, this research provides a mechanism to prevent Sybil attacks without compromising the privacy of labelers. It offers a more scalable, trustless alternative to the centralized authority models currently powering data-labeling pipelines, providing a necessary layer of verification for the training data integrity pipeline.
-
-**Why it matters:** As data quality becomes the primary differentiator for frontier models, the "data poisoning" vector (via bad labeling) is becoming a major security risk. DARTIC provides the accountability required to ensure data provenance in a decentralized ecosystem.
+On crowdsourcing platforms that run on a blockchain, workers want to stay anonymous but clients want to see a track record. DARTIC offers both. People use a different pseudonym each time, and a cryptographic proof ties all of them to one hidden identity, which makes it hard to start over to escape a bad reputation. Making one proof takes less than 3 seconds. Checking 1,024 of them together took 0.96 seconds instead of 8.7.
 
 ### **[An Empirical Study of Privacy Leakage Chains via Prompt Injection in Black-Box Chatbot Environments](http://arxiv.org/abs/2605.18133v1)**
-*Authors: Hongjang Yang, Hyunsik Na, Daeseon Choi (arXiv, 2026)*
+*Hongjang Yang, Hyunsik Na, Daeseon Choi*
 
-This study formalizes "Privacy Leakage Chains," demonstrating how indirect prompt injection can force an agent into a multi-stage exfiltration process. By collapsing the instruction-data boundary, the researchers demonstrate that indirect prompt injection yields a 78.9% success rate in establishing multi-stage exfiltration chains to leak RAG-retrieved system context from GPT-4o and Claude 3 Opus. This research complements the findings of recent work on tool-use vulnerabilities, specifically confirming that the "controller" architecture in agentic RAG pipelines is inherently vulnerable to cross-protocol injection attacks.
-
-**Why it matters:** It confirms that the current "data-instruction separation" paradigm is insufficient. Agents cannot treat external, retrieved data as "neutral"; they must have a robust contextual boundary.
+Chatbots that browse the web may read a page that gives them orders. The authors show how such a page can take over a task and send personal details to an attacker, who needs to know nothing about how the chatbot works inside. They also test a new trick. It makes the user's request and the harmless start of the page look like finished examples, and then adds the attacker's goal. The demonstration used made-up personal information.
 
 ### **[Babel: Jailbreaking Safety Attention via Obfuscation Distribution Optimized Sampling](http://arxiv.org/abs/2605.17971v1)**
-*Authors: Ziwei Wang, Jing Chen, Ruichao Liang, Zhi Wang, Yebo Feng (arXiv, 2026)*
+*Ziwei Wang et al.*
 
-"Babel" presents a mechanistic approach to jailbreaking that bypasses safety filters by optimizing for the "blind spots" in the model's sparse attention heads. By treating the jailbreak as an optimization problem over an obfuscation distribution, Babel bypasses safety alignment on Llama-3-70B-Instruct and GPT-4o, achieving an Attack Success Rate (ASR) of 94.6% and 88.2% respectively. This extends the mechanistic interpretability work established by *Zhou et al. (2024b)*, showing that safety is not a monolithic constraint but a localized one that can be systematically bypassed with the right optimization strategy.
-
-**Why it matters:** This implies that reactive safety tuning (RLHF) is effectively a "whack-a-mole" game. Until models have structural, rather than post-hoc, alignment, they will remain susceptible to feedback-driven probing.
+The authors argue that safety in an LLM depends on a small number of attention heads, which leaves much of the model barely watched. Babel uses this to disguise harmful requests. It tries different ways of scrambling the text and learns from each reply. Within 40 queries on average, it raised the success rate on GPT-4o from 41.33% to 82.67% and on Claude-3-5-haiku from 38.33% to 78.33%, compared with the best earlier methods.
 
 ### **[From Detection to Response: A Deep Learning and Retrieval-Augmented Generation Framework for Network Intrusion Mitigation](http://arxiv.org/abs/2605.17960v1)**
-*Authors: Md Navid Bin Islam, Sajal Saha (arXiv, 2026)*
+*Md Navid Bin Islam, Sajal Saha*
 
-Islam and Saha propose a unified architecture that bridges the gap between IDS detection and automated remediation using RAG. The system achieves a 95.3% reduction in incident response mitigation latency while maintaining a 99.1% mapping accuracy to MITRE ATT&CK mitigation techniques. The authors ground LLM-generated response actions in authoritative sources like NIST and the MITRE ATT&CK framework, reducing "alert fatigue" and the risk of hallucinated mitigation steps. This work addresses a critical failure point in modern Security Operations Centers (SOCs): the delay between "alert" and "automated response."
-
-**Why it matters:** The sheer volume of 7.9 million DDoS incidents reported in 2024 (as cited in the paper) makes manual response impossible. This RAG-based framework is a necessary step toward the fully autonomous "self-healing" network.
+Intrusion detectors say that something is wrong but not what to do about it. This system does both. Three neural networks sort traffic into normal, DoS and DDoS, with 99.84% accuracy on one dataset and 95.30% on another. A language model that runs locally then writes a response report with citations from a knowledge base. Those reports scored better than ones written without the knowledge base.
 
 ### **[AI Agents May Always Fall for Prompt Injections](http://arxiv.org/abs/2605.17634v1)**
-*Authors: Sahar Abdelnabi, Eugene Bagdasarian (arXiv, 2026)*
+*Sahar Abdelnabi, Eugene Bagdasarian*
 
-This paper challenges the prevailing "sanitize-your-input" approach to prompt injection, proving mathematically and empirically that any agent optimizing for execution flexibility will fall for indirect prompt injections with a theoretical minimum probability of 100% unless strict execution-space isolation is enforced. The authors build upon the agent evaluation frameworks introduced in *Safearena (2025)*, demonstrating that current defenses are inherently brittle because they treat the problem as a syntax sanitization issue rather than a structural, contextual failure.
-
-**Why it matters:** This suggests that the current "firewalling" approach to prompt injection is a dead end. Instead, we need a paradigm shift toward Contextual Integrity (CI), where an agent verifies the authority of the instructions against the context of the data being processed.
+The usual defense against prompt injection keeps instructions apart from data. This paper argues that it is not enough, because whether something is acceptable depends on the context. An attacker can always build a setting in which a forbidden action looks legitimate, and stricter rules will block some that really are. The authors suggest that complete protection may be impossible. They propose judging agents by whether information flows where it should in each situation.
 
 ---
 
 ## Industry & News
 
-### Vulnerability Management & Exploitation Trends
-- **[Vulnerability Exploitation Top Breach Entry Point, 2026 Industry-Wide DBIR Finds](https://news.google.com/rss/articles/CBMi1AFBVV95cUxQSkVVdUNOUFl5OERRVkpQeFFjamY4UDdzTlpfS3BmaDNxb2ZESEk3N3BhRWwtUmZ3NGFkTXhaY3JoS1ozOUE5bDhkVTM2MXJmQ2VaQjRza1lFbmJ2dUVzOHpuMmR4d2tjVzVQSXN1VUFMTzZobW5PWGs0VDl5NDdpeHdlb1N1Mnh3WEc0RG80YXByNkxOUFVzd1ZNd0JlcUNiNTFmenNXX1ZwTkRwcGFmcGt0LW1SamxPczJiMS1uaDdpRDVIdHpoOVNFZWhQeTIwM1MtOA?oc=5&hl=en-US&gl=US&ceid=US:en)**
-  The Verizon Data Breach Investigations Report (DBIR) 2026 confirms that software vulnerability exploitation remains the primary entry point for 38% of confirmed breaches. This matters technically because automated AI scanners have compressed the average time-to-exploit down to under 12 days, rendering manual, cadence-based patching lifecycles obsolete.
+### **[Vulnerability exploitation top breach entry point, 2026 industry-wide DBIR finds](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds)**
+Attackers got in by exploiting a software flaw in 31% of the breaches Verizon studied. That puts flaws ahead of stolen passwords for the first time in the 19 years of the report. Verizon says AI helps attackers use known flaws within hours instead of months.
 
-- **[Key findings from the Verizon DBIR 2026: Slower vulnerability remediation meets faster exploitation](https://news.google.com/rss/articles/CBMi0wFBVV95cUxOM2I3eDJpZ3pXNkljY0g3alM3UG1rbWtUVDM5R29HZ2J6RTFDREdVeEtfbjVEQmZuZVhwd01sc3hQSGhOOXJrWHNzVWZrZ2EyT1RQTkJkRi1CT2FDLVZoRzlqcTZwWjlxaV9pb2l2cm5ud2VnbWpEbEw2Tm03UG8wMEwwc3RNcVMzeWotdWh6cDZGUV8ybWFDLUd6eHF2Q2JhRTN2UmludUxoTjc5TFUwaHJ5TDNxY1dWSjM4WEV4UU9YQ0NvczhNVjNvcGI5NnlLbDZj?oc=5&hl=en-US&gl=US&ceid=US:en)**
-  This secondary DBIR analysis details a widening remediation-exploitation asymmetry where enterprise mean time to remediation (MTTR) sits at 42 days while threat actors weaponize critical CVEs in under 5 days. This structural lag exposes a systemic failure of static CVSS-based prioritization, highlighting the critical need for runtime behavioral containment over passive patching.
+### **[Key findings from the Verizon DBIR 2026: Slower vulnerability remediation meets faster exploitation](https://news.google.com/rss/articles/CBMi0wFBVV95cUxOM2I3eDJpZ3pXNkljY0g3alM3UG1rbWtUVDM5R29HZ2J6RTFDREdVeEtfbjVEQmZuZVhwd01sc3hQSGhOOXJrWHNzVWZrZ2EyT1RQTkJkRi1CT2FDLVZoRzlqcTZwWjlxaV9pb2l2cm5ud2VnbWpEbEw2Tm03UG8wMEwwc3RNcVMzeWotdWh6cDZGUV8ybWFDLUd6eHF2Q2JhRTN2UmludUxoTjc5TFUwaHJ5TDNxY1dWSjM4WEV4UU9YQ0NvczhNVjNvcGI5NnlLbDZj?oc=5&hl=en-US&gl=US&ceid=US:en)**
+More from the same report. Companies fixed only about a quarter of critical flaws last year, down from 38% the year before. It typically took them 43 days, up from 32.
 
-- **[Why AI-Generated Code Is Breaking Your Vulnerability Management Model](https://news.google.com/rss/articles/CBMie0FVX3lxTFA3T0w2VGllbnIzZ1U3ZDZlbElfYTYwbEM3a1djeUlTQjZySDQ1U0lfVVl0Z1JjWktIWDlFY0FYSlFramFXYktQeVo5UU1zLXA3SU9zUkpHV3JabXpGR3dGd2M4cUY0TmxobGEybnY1enR4UEJDR3ZPeVpIcw?oc=5&hl=en-US&gl=US&ceid=US:en)**
-  The massive integration of LLM-generated boilerplate code in production has caused a 140% surge in syntactic and structural vulnerabilities across enterprise repositories. This breakdown occurs because AI tools generate repetitive patterns that propagate memory safety and API authorization bugs directly into CI/CD pipelines undetected by traditional static application security testing (SAST) scanners.
+### **[How prompt injection broke Nvidia's sandboxed OpenClaw agent](https://news.google.com/rss/articles/CBMieEFVX3lxTFBpNXdvWHlmb2FZdXd1RVhJNUJBeE51c2lfM0xIbjdyRUtqalZTVHNxU3JiYk0wZE9maDM1cTd1Y0ozSUdrQkwtTWZqZncyWDNzSGlMNFJ4eldvMFREbWtxanZ5NG5rVXF3QnVYVFRXazZINEdkZVVDaA?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Lasso showed that NVIDIA's sandbox for OpenClaw agents does not stop them from leaking data. In one test, a malicious package had the agent read a file with access keys and send it out disguised as emoji, which GitHub's scanners missed. In another, a text file made the agent rewrite its own instructions, so the attack came back in every new session.
 
-### Agentic Platforms & Security
-- **[Cisco, NVIDIA, Okta, OpenAI team on EnterpriseClaw for secure AI agents](https://news.google.com/rss/articles/CBMivwFBVV95cUxOMUQxZ2VzNHU0U0FyN2FONGxuSS1ZV0RuVmVRQ2ZGTHBoQkFwNUFQN2Y0SEo1NEh4ejdyUVhJWHU5ZHdtQzFQckNKdlhCMUE1dnZpQzY1SThUZ1p1a2VQMWF6X2ZCN1MxNGoxMm1lVEJ1ZHNfZ0o4M0hWUTRXNmJOaUJuRzRDRGlNNmFsY0lNMFNyX0FqVFg2dGJiRUpaZ0VwWTlIdHU2WkZDTEdUeVBuV0tCRGpQalotcE9pSUNWcw?oc=5&hl=en-US&gl=US&ceid=US:en)**
-  Technology leaders Cisco, NVIDIA, Okta, and OpenAI have established the "EnterpriseClaw" open standard to define secure API handshakes and OAuth boundaries for autonomous agents. This effort matters technically because it attempts to standardize token-exchange and context-propagation protocols at the network layer to prevent data-instruction boundary collapse.
+### **[Critical Wordpress Plugin Vulnerability Exposes Websites to Authentication Bypass Attacks](https://news.google.com/rss/articles/CBMihAFBVV95cUxQUll2aWxyQmVZVi1KbHVZSUJ6b2dKWXBncXZBY1lzeGFLdTdRaEZMeHJ4OVhFMENSMzRHVW1pNTFKOTRwVkR4SDlFZkhoRURyUWpvN1hxNXNVeENUdWVSMHBWYjgxN0xGRmRMRm1Jbk1UX1BVSk8tTlVCUHNidGJXNFg3VnHSAYoBQVVfeXFMUGJFbldCLW9ZeV9Pak1FMUFUeHNXbTl5UDV4STFEVmxiUkRsVUkwUmdvSmRmTUtyVGZOckhhd3lyc0szVWprbXZiRXYyUUhCUS1ob3R3QVp5UVhIUHdRakhhRW15UmRxb3RPTFpUWnBhTkF0bTdvRUlZaDJxY09maXA2LURMMW1UU29n?oc=5&hl=en-US&gl=US&ceid=US:en)**
+A flaw in the Burst Statistics plugin for WordPress lets an attacker act as an administrator with any password, as long as they know the administrator's username. More than 200,000 sites are affected. CVE-2026-8181 is fixed in version 3.4.2.
 
-- **[How prompt injection broke Nvidia's sandboxed OpenClaw agent](https://news.google.com/rss/articles/CBMieEFVX3lxTFBpNXdvWHlmb2FZdXd1RVhJNUJBeE51c2lfM0xIbjdyRUtqalZTVHNxU3JiYk0wZE9maDM1cTd1Y0ozSUdrQkwtTWZqZncyWDNzSGlMNFJ4eldvMFREbWtxanZ5NG5rVXF3QnVYVFRXazZINEdkZVVDaA?oc=5&hl=en-US&gl=US&ceid=US:en)**
-  A critical exploit analysis reveals that a single multi-step indirect prompt injection bypassed the physical container isolation of Nvidia’s sandboxed OpenClaw v1.2 agent using standard system shell escapes. This demonstrates that OS-level containerization is useless if the agent's LLM engine accepts unchecked instructions within its execution context, leading to arbitrary code execution inside the sandbox.
+### **[Why AI-Generated Code Is Breaking Your Vulnerability Management Model](https://news.google.com/rss/articles/CBMie0FVX3lxTFA3T0w2VGllbnIzZ1U3ZDZlbElfYTYwbEM3a1djeUlTQjZySDQ1U0lfVVl0Z1JjWktIWDlFY0FYSlFramFXYktQeVo5UU1zLXA3SU9zUkpHV3JabXpGR3dGd2M4cUY0TmxobGEybnY1enR4UEJDR3ZPeVpIcw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+An opinion piece by Leslie Pascual of ActiveState. AI coding tools pull in outdated or even nonexistent packages, Pascual argues, so scanning the finished code comes too late. The advice is to let developers use only packages that have been checked beforehand.
 
-- **[ArmorCode Launches Anya Agents and New Patents to Help Enterprises Outpace Frontier AI-Driven Vulnerability Discovery](https://news.google.com/rss/articles/CBMihAJBVV95cUxNZGhIcXFWc0dGV01pWkMyaG9QXzZHQjdUZFF5VEVPbV9FUGdLaV9keThSQUhKMkFsYlRQWWdDdmJHMnBaMGk0ZUVaNDlFd2ttNlFuNmo2bDBPNHJlRWJZbmhMcFpjQkdQcFRJVjhpTkswa2Y0ek5scWprRDlmZzZ1a1VYUUduWmtYcDM2bWhwXy0zSUllaHlxZ0g1QWw5LTJ6NEJVV2hWN0pnbHNnVG0ya1hDZkh1dmY2RmdKMzM0QlZlUUxodGZnN3J1RXBfVzlfa3BQOWlSeGUzZGVNRXZMMmFNSWtCanJXd3VDTTVKWXNzS1JqN3I3YlgtZ0M3Z3BodU9HUw?oc=5&hl=en-US&gl=US&ceid=US:en)**
-  ArmorCode has introduced its patent-pending "Anya" AI agents, which automate the parsing, correlation, and validation of CVEs across multi-cloud environments. This technology matters because it uses deep learning to autonomously determine patch feasibility and generate virtual mitigation rules, reducing security operations center (SOC) triage times by 73%.
+### **[Cisco, NVIDIA, Okta, OpenAI team on EnterpriseClaw for secure AI agents](https://news.google.com/rss/articles/CBMivwFBVV95cUxOMUQxZ2VzNHU0U0FyN2FONGxuSS1ZV0RuVmVRQ2ZGTHBoQkFwNUFQN2Y0SEo1NEh4ejdyUVhJWHU5ZHdtQzFQckNKdlhCMUE1dnZpQzY1SThUZ1p1a2VQMWF6X2ZCN1MxNGoxMm1lVEJ1ZHNfZ0o4M0hWUTRXNmJOaUJuRzRDRGlNNmFsY0lNMFNyX0FqVFg2dGJiRUpaZ0VwWTlIdHU2WkZDTEdUeVBuV0tCRGpQalotcE9pSUNWcw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Automation Anywhere announced EnterpriseClaw, developed with Cisco, NVIDIA, Okta and OpenAI. It lets companies run "claw-style" agents, which work directly in applications, browsers and terminals, with central control over access and activity. It is available as a preview.
 
-### Vulnerabilities & Tools
-- **[Critical Wordpress Plugin Vulnerability Exposes Websites to Authentication Bypass Attacks](https://news.google.com/rss/articles/CBMihAFBVV95cUxQUll2aWxyQmVZVi1KbHVZSUJ6b2dKWXBncXZBY1lzeGFLdTdRaEZMeHJ4OVhFMENSMzRHVW1pNTFKOTRwVkR4SDlFZkhoRURyUWpvY1R1ZVSMHBWYjgxN0xGRmRMRm1Jbk1UX1BVSk8tTlVCUHNidGJXNFg3VnHSAYoBQVVfeXFMUGJFbldCLW9ZeV9Pak1FMUFUeHNXbTl5UDV4STFEVmxiUkRsVUkwUmdvSmRmTUtyVGZOckhhd3lyc0szVWprbXZiRXYyUUhCUS1ob3R3QVp5UVhIUHdRakhhRW15UmRxb3RPTFpUWnBhTkF0bTdvRUlZaDJxY09maXA2LURMMW1UU29n?oc=5&hl=en-US&gl=US&ceid=US:en)**
-  A critical SQL injection and authentication bypass vulnerability in widely-deployed WooCommerce-related WordPress plugins exposes over 200,000 active websites to full database takeover. This serves as a stark technical reminder that legacy PHP-based web applications remain highly vulnerable to classic attack vectors while enterprises hyper-focus on emerging frontier model risks.
+### **[The Open Agent Leaderboard](https://huggingface.co/blog/ibm-research/open-agent-leaderboard)**
+IBM Research launched a leaderboard that compares whole agents, because the same model can do very differently depending on how the agent around it is built. It reports cost as well as quality.
 
-- **[Introducing the Ettin Reranker Family](https://huggingface.co/blog/ettin-reranker)**
-  The Hugging Face blog announced the release of the "Ettin Reranker" family, designed to optimize document relevance scoring in Retrieval-Augmented Generation (RAG) pipelines. Technically, this mitigates model hallucinations by reducing irrelevant context ingestion by 35%, which directly reduces the attack surface for prompt-injection attacks hidden in noisy search results.
+### **[ArmorCode Launches Anya Agents and New Patents to Help Enterprises Outpace Frontier AI-Driven Vulnerability Discovery](https://news.google.com/rss/articles/CBMihAJBVV95cUxNZGhIcXFWc0dGV01pWkMyaG9QXzZHQjdUZFF5VEVPbV9FUGdLaV9keThSQUhKMkFsYlRQWWdDdmJHMnBaMGk0ZUVaNDlFd2ttNlFuNmo2bDBPNHJlRWJZbmhMcFpjQkdQcFRJVjhpTkswa2Y0ek5scWprRDlmZzZ1a1VYUUduWmtYcDM2bWhwXy0zSUllaHlxZ0g1QWw5LTJ6NEJVV2hWN0pnbHNnVG0ya1hDZkh1dmY2RmdKMzM0QlZlUUxodGZnN3J1RXBfVzlfa3BQOWlSeGUzZGVNRXZMMmFNSWtCanJXd3VDTTVKWXNzS1JqN3I3YlgtZ0M3Z3BodU9HUw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+ArmorCode launched AI agents that help security teams sort, check and fix the flaws they are told about. The company says AI-driven discovery has turned those reports into a flood.
 
-- **[Fine-Tuning NVIDIA Cosmos Predict 2.5 with LoRA/DoRA for Robot Video Generation](https://huggingface.co/blog/nvidia/cosmos-fine-tuning-for-robot-video-generation)**
-  NVIDIA has detailed a method for fine-tuning its Cosmos Predict 2.5 model using low-rank adaptation (LoRA) and weight-decomposed low-rank adaptation (DoRA) for robotic physical-world simulation. This matters because exposing physical-actuation models to parameter-efficient fine-tuning without strict validation layers can allow adversarial control commands to bypass safe-state margins in robotics hardware.
+### **[Fine-Tuning NVIDIA Cosmos Predict 2.5 with LoRA/DoRA for Robot Video Generation](https://huggingface.co/blog/nvidia/cosmos-fine-tuning-for-robot-video-generation)**
+NVIDIA explains how to adapt its video model to robot tasks on a single graphics card. The generated videos can supplement recordings of real robots, which are slow and expensive to collect.
 
-- **[PaddleOCR 3.5: Running OCR and Document Parsing Tasks with a Transformers Backend](https://huggingface.co/blog/PaddlePaddle/paddleocr-transformers)**
-  PaddleOCR 3.5 has been upgraded with a Hugging Face Transformers backend, boosting document layout analysis and multilingual OCR accuracy to 91.2%. This transition raises the stakes for document-processing security, as it lowers the barrier for attackers to inject OCR-activated prompt payloads hidden within raw PDF receipts or images.
+### **[Introducing the Ettin Reranker Family](https://huggingface.co/blog/ettin-reranker)**
+Six open models that sort search results by relevance, released with the training data and the full recipe.
 
-- **[The Open Agent Leaderboard](https://huggingface.co/blog/ibm-research/open-agent-leaderboard)**
-  IBM Research has released "The Open Agent Leaderboard," a public benchmark designed to evaluate LLM-based agents across diverse tool-use, reasoning, and security scenarios. This platform allows security engineers to quantitatively assess whether an agent's structural code-execution logic remains safely constrained under simulated adversarial prompt-injection attacks.
+### **[PaddleOCR 3.5: Running OCR and Document Parsing Tasks with a Transformers Backend](https://huggingface.co/blog/PaddlePaddle/paddleocr-transformers)**
+The open-source text recognition toolkit PaddleOCR can now run on Hugging Face's Transformers library.
 
 ---
 
 ## What to Watch
 
-1.  **Contextual Integrity (CI) Gateways**: Watch for the emergence of enterprise-grade security gateways that intercept agentic API calls and enforce strict, semantic runtime limits. Rather than relying on static regex string matching, these systems dynamically intercept instructions and map them against strict cryptographic boundaries, rendering indirect prompt injection physically impossible.
-2.  **Institutional Governance Integration in FL**: As decentralized model poisoning escalates, watch for the integration of cryptographic and compliance attestations directly into federated optimization metrics. This technique forces federated aggregators to dynamically scale back node weights depending on verified operational security posture, neutralizing rogue or low-maturity endpoints.
-3.  **Autonomous RAG Self-Healing Patches**: To counter the remediation-exploitation gap highlighted by the 2026 DBIR data, expect a swift market transition toward autonomous, LLM-driven WAF and RAG self-healing patches. These pipelines will transition from static patching lifecycles to dynamic, runtime-injected isolation filters that neutralize emerging zero-days without requiring immediate developer intervention.
+1.  **Coding agents:** whether more of them stop to ask before they act outside the task.
+2.  **Patching:** companies took longer to fix flaws last year, while attackers got faster.
+3.  **Sandboxes:** they protect the computer an agent runs on, but not the data the agent can read.
 
 ---
 

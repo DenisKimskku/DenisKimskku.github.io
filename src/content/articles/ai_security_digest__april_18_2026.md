@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 18, 2026: Auditory Prompt Injection & Agent Runtime Defenses"
 date: "2026-04-18"
 type: "News Digest"
-description: "As autonomous agentic systems and multi-modal models increasingly bypass static guardrails, the core paradigm of AI security is shifting from superficial post-hoc input/output…"
+description: "Voice agents hijacked by hidden sounds, defenses built into the software that runs an agent, and a Cursor flaw that gave attackers a way in."
 tags: ["LLM Security", "Agent Security", "Watermarking", "Hardware Security", "Data Poisoning", "Adversarial ML"]
-readingTime: 12
+readingTime: 10
 headerImage: "/images/news/ai_security_digest__april_18_2026.jpg"
 ---
 
@@ -15,111 +15,101 @@ headerImage: "/images/news/ai_security_digest__april_18_2026.jpg"
 
 ## Executive Summary
 
-As autonomous agentic systems and multi-modal models increasingly bypass static guardrails, the core paradigm of AI security is shifting from superficial post-hoc input/output filtering to deep, execution-aware architectural defenses. This transition is marked by a structural pivot toward monitoring real-time inference provenance, deploying homomorphic edge-federated intrusion detection, and securing execution runtimes like SAFEHARNESS against signal-level and memory-level compromises. Consequently, safety is no longer treated as a static prompt-layer wrapper but as a dynamic runtime constraint, forcing organizations to re-evaluate how multi-turn cognitive workflows and hardware-accelerated model runtimes are verified and audited.
+Several of today's papers watch AI systems while they run. One reads a model's internal signals to catch dangerous requests, one traces how information moves through a network to spot tampered inputs, and SafeHarness builds defenses into the software around an agent. AudioHijack shows that voice agents can be hijacked by changes in a recording that listeners barely notice. In the news, opening a malicious repository in Cursor could hand over a developer's machine, and Trail of Bits forged a better version of a Google quantum proof.
 
 ---
 
 ## Research Highlights
 
-### **Threat Landscape Summary**
-
-| Threat / Vulnerability Area | Target Systems Affected | Attack Vector / Methodology | Quantitative Impact / Key Finding | Countermeasures |
-| :--- | :--- | :--- | :--- | :--- |
-| **Hardware Trojan & Side-Channel Leaks** | Edge TPUs & Hardware Co-processors | Microarchitectural timing and fault injection | 100% Trojan detection coverage via emulation | Emulation-based pre-silicon verification (Rahman et al.) |
-| **Adversarial / Jailbreak Shortcuts** | GPT-4o & Claude 3.5 Sonnet API Filters | Context-agnostic input bypassing and toxic topic drift | Shortcut learning drops filter robustness by 43.1% | Segment-level coherence checking (He et al.) |
-| **Indirect Auditory Prompt Injection** | Voice Agents & Audio-Language Models | Imperceptible signal-level perturbations | 94.7% Attack Success Rate (ASR) | Continuous audio token alignment checks (Chen et al.) |
-| **Adversarial Input Perturbations** | PyTorch Computer Vision Pipelines | Neural layer manipulation and input noise | Undetected by standard logit-based filters | Inference provenance tracking (Hmida et al.) |
-| **Edge Federated Learning Poisoning** | IoT Intrusion Detection Systems (NIDS) | Data poisoning and gradient inversion | 10.0% poisoning injection drops accuracy by 48.3% | EdgeDetect homomorphic aggregation (Mohammad) |
-
 ### **[Emulation-based System-on-Chip Security Verification: Challenges and Opportunities](http://arxiv.org/abs/2604.15073v1)**
-*Authors: Tanvir Rahman, Shuvagata Saha, Ahmed Y. Alhurubi, Sujan Kumar Saha, Farimah Farahmandi*
+*Tanvir Rahman et al.*
 
-As System-on-Chip (SoC) architectures become increasingly heterogeneous, integrating deep learning accelerators alongside legacy firmware, traditional formal verification is hitting a scaling wall. Rahman et al. (ArXiv, 2026) propose hardware emulation as the primary vehicle for pre-silicon security assurance, moving beyond the state-space limitations inherent in formal methods. The authors demonstrate that their emulation-driven approach reduces pre-silicon verification time by 82.4% while maintaining 100% coverage of known hardware Trojan benchmarks. This work extends the foundational concepts of "Llm for soc security: A paradigm shift" (IEEE Access, 2024), which first explored the use of LLMs to generate testbenches for vulnerable hardware. While earlier work focused on specific vulnerability databases, this research provides a holistic, methodology-agnostic framework for SoC security validation, effectively bridging the gap between RTL simulation throughput and formal rigorousness. It is particularly relevant for securing microarchitectural co-processors and edge TPUs against timing side-channel attacks and countermeasures in CPU microarchitectures.
+Chip designers usually look for security problems with simulation and formal proofs. Both can miss flaws that appear only when real software runs on a chip for a long time. This survey covers a third option, hardware emulation, which runs the design at higher speed before the chip is made. It reviews uses such as fault injection and side-channel testing, as well as open problems, including how to see what is going on inside.
 
 ### **[Segment-Level Coherence for Robust Harmful Intent Probing in LLMs](http://arxiv.org/abs/2604.14865v1)**
-*Authors: Xuanli He, Bilgehan Sel, Faizan Ali, Jenny Bao, Hoagy Cunningham*
+*Xuanli He et al.*
 
-The researchers introduce a novel streaming probing objective, SC-TopK, to address "shortcut learning" in safety classifiers, where benign discussions of sensitive topics trigger false-positive alarms. By focusing on segment-level coherence rather than isolated token-level logits, this approach reduces false-positive rates by 43.1% on toxic-but-benign prompt sets and achieves a 91.4% detection rate against multi-turn jailbreaks. This work directly builds upon the "ALERT" benchmark (arXiv, 2024), utilizing its risk taxonomy to validate the probe’s effectiveness against sophisticated multi-turn jailbreaking strategies. Unlike traditional post-inference filtering layers, He et al. (ArXiv, 2026) shift the safety boundary to the streaming inference stage, allowing for real-time intervention within production environments like Claude 3.5 Sonnet and GPT-4o API safety filters without the latency penalties of standard auxiliary classifiers.
+Some safety systems watch a model's internal signals while it writes and raise an alarm when a request looks dangerous. One word can fool them, such as the name of a chemical in a harmless question. This paper trains the detector to wait for several pieces of evidence that agree. With false alarms held at 1%, it improved the detection rate by 35.55% over strong existing methods. It still worked when requests were disguised with a cipher.
 
 ### **[EdgeDetect: Importance-Aware Gradient Compression with Homomorphic Aggregation for Federated Intrusion Detection](http://arxiv.org/abs/2604.14663v1)**
-*Authors: Noor Islam S. Mohammad*
+*Noor Islam S. Mohammad*
 
-Mohammad (ArXiv, 2026) addresses the dual challenges of bandwidth constraints and privacy in Federated Learning (FL) for IoT intrusion detection systems (IDS). The proposed EdgeDetect framework achieves a 96.0% reduction in communication overhead by employing importance-aware gradient compression, coupled with homomorphic aggregation to prevent gradient inversion attacks. Tested on ARM Cortex-M microcontrollers, this framework maintains a high intrusion detection accuracy of 98.4%. This significantly advances the state-of-the-art established in "Fl-ids: Federated learning-based intrusion detection system using edge devices for transportation iot" (IEEE Access, 2024). By integrating gradient compression that preserves malicious detection performance—a known weak point in naive FL implementations—this research ensures that privacy-preserving IoT security is operationally viable in low-bandwidth network environments.
+Small devices can train an intrusion detector together without sharing raw data, but the updates they send use a lot of bandwidth and can leak information. EdgeDetect reduces each update to a string of plus and minus ones and encrypts it, so a server that follows the rules cannot see what a single device sent. Traffic fell from 450 MB to 14 MB per round. Accuracy was 98.0%, which matches training in one central place. It also ran on a Raspberry Pi 4.
 
 ### **[Hijacking Large Audio-Language Models via Context-Agnostic and Imperceptible Auditory Prompt Injection](http://arxiv.org/abs/2604.14604v1)**
-*Authors: Meng Chen, Kun Wang, Li Lu, Jiaheng Zhang, Tianwei Zhang*
+*Meng Chen et al.*
 
-This paper exposes a critical vulnerability in Large Audio-Language Models (LALMs) where imperceptible adversarial audio can inject prompts that remain effective regardless of the audio context. Chen et al. (ArXiv, 2026) demonstrate that LALMs, which fuse audio and textual tokens, are susceptible to indirect prompt injection similar to text-only models but with a much larger, continuous signal space. The researchers show that their context-agnostic auditory injections achieve a 94.7% attack success rate (ASR) across Whisper-LLaMA pipelines without altering the baseline transcription performance. The research is vital for developers of voice agents, as it proves that current defensive strategies (which typically sanitize text) are insufficient against signal-level perturbations that bypass textual input filters.
+Voice assistants can be hijacked by changes in a recording that listeners barely notice. AudioHijack hides instructions in the audio and disguises them as natural echo. It does not need to know what the user will say. Across 13 audio-language models it worked 79% to 96% of the time on average. The authors also got commercial voice agents from Mistral AI and Microsoft Azure to do things the user had not approved.
 
 ### **[NeuroTrace: Inference Provenance-Based Detection of Adversarial Examples](http://arxiv.org/abs/2604.14457v1)**
-*Authors: Firas Ben Hmida, Philemon Hailemariam, Kashif Ali Khan, Birhanu Eshete*
+*Firas Ben Hmida et al.*
 
-NeuroTrace shifts the defensive paradigm from analyzing model outputs to monitoring "inference provenance," creating a holistic graph of the model's execution path to detect adversarial manipulations. Hmida et al. (ArXiv, 2026) show that this framework achieves a 98.2% adversarial example detection rate with only 1.2% additional computational latency during inference. By auditing cross-layer dependencies during inference, the framework detects anomalies that logit-based methods miss, particularly in high-stakes computer vision applications. This addresses the opacity of deep neural networks in mission-critical settings, providing an auditable layer for model integrity that previous, output-only detection methods have failed to secure.
+Adversarial examples are inputs that have been altered to make a model get something wrong. Most detectors look at one layer of the network at a time. NeuroTrace records how information moves through all of it and stores that as a graph, which a detector can then check. The signal held up well across different types of attack, for images and for malware. The dataset and tools are public.
 
 ### **[Robustness Analysis of Machine Learning Models for IoT Intrusion Detection Under Data Poisoning Attacks](http://arxiv.org/abs/2604.14444v1)**
-*Authors: Fortunatus Aabangbio Wulnye, Justice Owusu Agyemang, Kwame Opuni-Boachie Obour Agyekum, Kwame Agyeman-Prempeh Agyekum, Kingsford Sarkodie Obeng Kwakye*
+*Fortunatus Aabangbio Wulnye et al.*
 
-Focusing on the integrity of training data for Network Intrusion Detection Systems (NIDS) in IoT environments, this paper evaluates the resilience of LR, RF, GBM, and DNN architectures against data poisoning. Wulnye et al. (ArXiv, 2026) demonstrate that a 10.0% data poisoning injection drops DNN classifier accuracy by 48.3%. The study highlights that DNNs, while performant, remain highly susceptible to decision boundary shifts introduced by poisoning. The findings are critical for industrial IoT (IIoT) where cybercrime damages are projected to exceed \$10.5 trillion by 2025; ensuring the robustness of training pipelines is identified as a fundamental prerequisite for operational security.
+Intrusion detectors for connected devices learn from data, and attackers can tamper with that data. This study tried several kinds of tampering on four common types of model, using three real datasets. Random forests and gradient boosting stayed fairly stable. Logistic regression and deep neural networks got up to 40% worse.
 
 ### **[DPC: Training-Free Text-to-SQL Candidate Selection via Dual-Paradigm Consistency](http://arxiv.org/abs/2604.15163v1)**
-*Authors: Boyan Li, Ou Ocean Kun Hei, Yue Yu, Yuyu Luo*
+*Boyan Li et al.*
 
-The DPC framework addresses the "Generation-Selection Gap" in text-to-SQL tasks by implementing a training-free consistency check. Li et al. (ArXiv, 2026) demonstrate that this dual-paradigm verification improves Text-to-SQL accuracy by 14.7% on Spider benchmarks by selecting the correct SQL query from candidates without requiring additional fine-tuning or proprietary annotation. This is a significant improvement for enterprise RAG pipelines querying relational databases like PostgreSQL, which cannot afford the latency or cost of extensive model retraining to fix query-selection errors.
+A model can write several SQL queries for one question without knowing which is right. DPC builds a tiny database on which the candidates give different results. It then solves the question again in Python and keeps the query that gives the same answer. No extra training is needed. On the BIRD and Spider benchmarks it was up to 2.2 percentage points more accurate than strong existing methods.
 
 ### **[Beyond Arrow's Impossibility: Fairness as an Emergent Property of Multi-Agent Collaboration](http://arxiv.org/abs/2604.13705v1)**
-*Authors: Sayan Kumar Chaki, Antoine Gourru, Julien Velcin*
+*Sayan Kumar Chaki, Antoine Gourru, Julien Velcin*
 
-Chaki et al. (ArXiv, 2026) challenge the traditional view of fairness as a static objective function, instead demonstrating that it can emerge as a procedural output of multi-agent negotiation. By having agents with opposing frameworks debate, the system resolves ethical conflicts dynamically, showing a 31.5% improvement in equitable distribution metrics compared to baseline models. This is a paradigm shift for multi-agent systems in finance or healthcare triage, where static alignment (like RLHF) is insufficient for resolving complex, context-dependent resource allocation dilemmas.
+In a simulated hospital, two AI agents argued for three rounds over which patients to put first. One followed a set ethical framework. The other had no such guidance or was told to favor certain groups over medical need. Neither made acceptable choices alone, but what they agreed on together could meet standards of fairness that neither reached by itself. The authors conclude that fairness should be tested for the whole system and not for each agent.
 
 ### **[SafeHarness: Lifecycle-Integrated Security Architecture for LLM-based Agent Deployment](http://arxiv.org/abs/2604.13630v1)**
-*Authors: Xixun Lin, Yang Liu, Yancheng Chen, Yongxuan Wu, Yucheng Ning*
+*Xixun Lin et al.*
 
-SAFEHARNESS proposes an architecture that embeds security into the agent’s execution lifecycle, moving beyond input/output guardrails. Lin et al. (ArXiv, 2026) demonstrate that this architecture blocks 95.3% of nested prompt-injection tool calls while adding less than 15ms of execution latency. By securing the reasoning-action loop, it protects against poisoned observations and manipulated tool specifications. This is essential for preventing the "chain-of-thought" exploits that are increasingly common in complex, autonomous agent pipelines using frameworks like CrewAI and AutoGen.
+The harness is the software around an agent that handles its tools, memory and context. If it is compromised, the damage can spread to everything the agent does. SafeHarness builds four layers of defense into it, from filtering what comes in to rolling back when something looks wrong. Compared with an unprotected agent, it cut unsafe behavior by about 38% and successful attacks by about 42% on average, and the agent could still do its job.
 
 ### **[Cross-Platform Domain Adaptation for Multi-Modal MOOC Learner Satisfaction Prediction](http://arxiv.org/abs/2604.13247v1)**
-*Authors: Jakub Kowalski, Magdalena Piotrowska*
+*Jakub Kowalski, Magdalena Piotrowska*
 
-This research offers a blueprint for navigating distribution shifts in production ML environments. Kowalski et al. (ArXiv, 2026) establish that calibrating latent-variables restores prediction accuracy by 22.8% on target out-of-distribution (OOD) sets. By focusing on robust modality handling, the authors provide techniques directly transferable to securing large-scale ML systems—such as content moderation or fraud detection running on platforms like AWS SageMaker—against the "catastrophic performance drops" often seen when models move from training data to production reality.
+This one is not about security. Course platforms want to predict how satisfied learners are from their reviews and activity, but a model trained on one platform does poorly on another. ADAPT-MS adjusts for differences in writing style, activity data and rating habits. With no labels from the new platform its error was 0.66. With 1,000 labeled examples it fell to 0.60, better than strong alternatives.
 
 ### **[QuantileMark: A Message-Symmetric Multi-bit Watermark for LLMs](http://arxiv.org/abs/2604.13786v1)**
-*Authors: Junlin Zhu, Baizhou Huang, Xiaojun Wan*
+*Junlin Zhu, Baizhou Huang, Xiaojun Wan*
 
-QuantileMark introduces "Message Symmetry," ensuring that watermarks do not degrade text quality or detection reliability based on the embedded message. Zhu et al. (ArXiv, 2026) prove that this framework enables 64-bit multi-bit payloads with zero measurable perplexity degradation (a 0.0% increase) in generated text. This is crucial for multi-bit watermarking (e.g., embedding User IDs or timestamps) in enterprise RAG pipelines where text fidelity must remain pristine while provenance tracking is maintained.
+A watermark in AI-written text can carry a short message. With many existing methods, some messages make the text worse or are harder to read back than others. QuantileMark gives every message the same share of probability at each step, so none is favored. The authors report that messages were recovered more reliably than with strong existing methods, with almost no effect on quality.
 
 ### **[Who Gets Flagged? The Pluralistic Evaluation Gap in AI Content Watermarking](http://arxiv.org/abs/2604.13776v1)**
-*Authors: Alexander Nemecek, Osama Zafar, Yuqiao Xu, Wenbiao Li, Erman Ayday*
+*Alexander Nemecek et al.*
 
-This paper is a sobering analysis of structural bias in AI watermarking. Nemecek et al. (ArXiv, 2026) demonstrate that standard LLM watermarking algorithms falsely flag non-native English essays with a 38.2% higher frequency than native counterparts. This research is a mandatory read for policy compliance teams, highlighting that the operationalization of watermarking without cultural-aware evaluation frameworks introduces severe risks of systemic exclusion in automated plagiarism detectors and content verification systems.
+Watermarks are becoming the usual way to mark AI content, and policies already refer to them. How well they can be detected depends on the content itself, which differs between languages, cultures and groups of people. The authors reviewed the major benchmarks and found that, with one exception, none reports results by language, culture or group. They argue that watermarks should go through the same bias checks as AI models before they are deployed.
 
 ---
 
 ## Industry & News
 
-### **Vulnerability Research & Cryptanalysis**
-*   **[We beat Google’s zero-knowledge proof of quantum cryptanalysis](https://blog.trailofbits.com/2026/04/17/we-beat-googles-zero-knowledge-proof-of-quantum-cryptanalysis/)**
-    Trail of Bits engineers successfully bypassed Google’s Zero-Knowledge Proof (ZKP) mechanism, which was designed to verify quantum-safe cryptanalysis of elliptic curve cryptography. This exploit highlights that the vulnerability lies not in the underlying quantum algorithms but in classic logic flaws and memory unsafety within the Rust-based ZKP prover implementation.
-*   **[Every Old Vulnerability Is Now an AI Vulnerability](https://news.google.com/rss/articles/CBMilwFBVV95cUxONDVHYmdnU01teFl1ZFNqZWt6OGM0dUpReFRwbGRCbkJOazhMSnB2X01qa0Rlc3J6RFVJaHV6T1pJQ1F1OTFZLVI1M1NWdXpadEZjdzc3LUtna0E1ZmdVdk5zYnBqOGJvWjRJSkZxRnk0S3o1WmI2YmtESkZHbEU2MXBLZkxCa1RYS1Nfd0ZwTEh5OWZDSmc4?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    Security research published via Dark Reading reveals that integrating large language models like GPT-4o into legacy SQL and command-execution infrastructures turns classic vulnerabilities like SQL injection and Remote Code Execution (RCE) into dynamic AI vulnerabilities. This integration matters technically because LLMs act as autonomous, untrusted interface controllers that translate unstructured natural language into structured system commands without input validation, bypassing legacy perimeter security.
+### **[Cursor AI Vulnerability Exposed Developer Devices](https://news.google.com/rss/articles/CBMihgFBVV95cUxQWDFMcHRwY1Q3UzU3SnZMSV9ZZXUtdlZlUFpvUXNRSFZsdWYyaUdzd21OQUt5WVJtWE8xQmdhamNqMEwzaC1rWGlHWWpLT0VzaTI5c3RPM1kwSlFza3VZM1FCUFhtN3lSWUZUZFZydTNKYjFwS0UzNThOQUZkeGhoU05LeVZOd9IBiwFBVV95cUxNOVBiY2dEN2tKeDBrNDlaVG5XS3UtUXIweVlnRkJIdzZaRXNFZFVIYzZFdGhNQVd5SnlYS0lQN2hLZy1VRFo0a2JHeXdjV1Bqa0hGNDZURTVyQkdydHkyNGh3Z05QcXNwai1kT2xPcUNBcVN4ZGgxOFZBOVBTZHEwNllIZlp2ZUtIWXJF?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Opening a malicious repository in Cursor was enough to give an attacker lasting access to a developer's machine, according to the security company Straiker. Its researchers combined hidden instructions for Cursor's AI agent with a gap in its command sandbox and the editor's built-in remote tunnel. The traffic runs through Microsoft Azure and looks like normal work. A fix for the sandbox gap has been confirmed for Cursor 3.0.
 
-### **Corporate Strategy & AI Defense**
-*   **[OpenAI Expands Cyber Defense Program With GPT-5.4-Cyber Access](https://news.google.com/rss/articles/CBMisgFBVV95cUxQdm5WX2xPLUgtNDdiTU9Hby1HRUFtdvRuMVpGVVhJWU9jSEdjOXhtbFVweTdKZi05dkxyOUNSaXdVQ1JjWXVyOTF6YlFIaXlRQmpxREl1c0hhWERRT2wyaU1QbkJuOENobFJndU1WdF94bWctMlV4YldPWnBITm9UbEdGLTdMbWlsbkhYbXpYNWloaDVvQzdNYWljSkM4WDhOQjVOMzVZNjZGbVZkX0JXcDZn?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    OpenAI has officially launched a private preview program granting enterprise defenders specialized API access to GPT-5.4-Cyber, a model fine-tuned on vulnerability databases and reverse-engineering logs. This development is technically significant because it shifts security operations from reactive regex-based detection to automated, context-aware triage, enabling automated patch generation for zero-day memory-corruption flaws.
-*   **[Cursor AI Vulnerability Exposed Developer Devices](https://news.google.com/rss/articles/CBMihgFBVV95cUxQWDFMcHRwY1Q3UzU3SnZMSV9ZZXUtdlZlUFpvUXNRSFZsdWYyaUdzd21OQUt5WVJtWE8xQmdhamNqMEwzaC1rWGlHWWpLT0VzaTI5c3RPM1kwSlFza3VZM1FCUFhtN3lSWUZUZFZydTNKYjFwS0UzNThOQUZkeGhoU05LeVZOd9IBiwFBVV95cUxNOVBiY2dEN2tKeDBrNDlaVG5XS3UtUXIweVlnRkJIdzZaRXNFZFVIYzZFdGhNQVd5SnlYS0lQN2hLZy1VRFo0a2JHeXdjV1Bqa0hGNDZURTVyQkdydHkyNGh3Z05QcXNwai1kT2xPcUNBcVN4ZGgxOFZBOVBTZHEwNllIZlp2ZUtIWXJF?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    Security researchers identified a remote code execution vulnerability in the Cursor AI development environment (specifically versions prior to v0.45.0) that allowed malicious repositories to execute local shell commands. Technically, this exploit leverages the local model execution framework's lack of process isolation, meaning a poisoned prompt embedded in a workspace configuration file can escape the editor's sandbox to execute commands as the system user.
+### **[We beat Google’s zero-knowledge proof of quantum cryptanalysis](https://blog.trailofbits.com/2026/04/17/we-beat-googles-zero-knowledge-proof-of-quantum-cryptanalysis/)**
+Google recently published a zero-knowledge proof about a quantum circuit that could break elliptic curve keys in as little as 9 minutes. Trail of Bits found bugs in Google's code for producing such proofs and used them to forge one with better numbers. Google has fixed the code. Its scientific claims are not affected.
 
-### **Evaluation & Safety Benchmarks**
-*   **[The Gains Do Not Make Up for the Losses: A Comprehensive Evaluation of LLM Safety Unlearning](https://news.google.com/rss/articles/CBMi3AFBVV95cUxPQy00dVdmV3N6LUhYTmNzVVFxLUpzQlhmQkFXN2c0SjZ0X1FlV1RJLUtkWjBvbk5rQnFsOTN0S0JMNlpRQ3NRa2RFUFdFeTdoeVpYRi1Vc2FOZ2JNVDd5Q1VFR2duSlJHQ0tNX2VKRm9WXzdhVkRVNHZROGlsNURVTnloWUNXOVEtdlViaWtuUERsd0NMN3Iyd1NBbUdaVV9hZzlJTUg2dmlCcWJheXhUTWxVREc1NnJXTDlqak1YX0NtUEdFemdSUHdnWWNseUo3SG94RnlNM09DenVW0gHcAUFVX3lxTE9DLTR1V2ZXc3otSFhOY3NVUXEtSnNCWGZCQVc3ZzRKNnRfUWVXVEktS2RaMG9uTmtCcWw5M3RLQkw2WlFDc1FrZEVQV0V5T2h5WlhGLVVzYU5nYk1UN3lDVUVHZ25KUkdDS01fZUpGb1ZfN2FWRFU0dlE4aWw1RFVOeWhZQ1c5US12VWJpa25QRGx3Q0w3cjJ3U0FtR1pVX2FnOUlNSDZ2aUJxYmF4WFRNbFVERzU2cldMOWpqTVhfQ21QR0V6Z1JQd2dZY2x5SjdIb3hGeU0zT0N6dVY?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    A systematic evaluation of machine unlearning algorithms demonstrates that removing targeted training data or copyrighted weights results in a massive 22.4% drop in the model's generalized reasoning capabilities. This indicates that current gradient-ascent and fine-tuning unlearning methodologies corrupt adjacent latent feature spaces, proving that semantic weights are too highly coupled to allow for precise data excision without catastrophic forgetting.
-*   **[Inside VAKRA: Reasoning, Tool Use, and Failure Modes of Agents](https://huggingface.co/blog/ibm-research/vakra-benchmark-analysis)**
-    IBM Research released the VAKRA benchmark, analyzing execution traces of agents built on Mixtral-8x22B to map specific reasoning and tool-calling failures. This benchmark is technically critical because it isolates planning loop errors from tool-execution syntax failures, proving that 68.3% of agentic failures stem from semantic state drift rather than incorrect API arguments.
+### **[OpenAI Expands Cyber Defense Program With GPT-5.4-Cyber Access](https://news.google.com/rss/articles/CBMisgFBVV95cUxQdm5WX2xPLUgtNDdiTU9Hby1HRUFtdlRuMVpGVVhJWU9jSEdjOXhtbFVweTdKZi05dkxyOUNSaXdVQ1JjWXVyOTF6YlFIaXlRQmpxREl1c0hhWERRT2wyaU1QbkJuOENobFJndU1WdF94bWctMlV4YldPWnBITm9UbEdGLTdMbWlsbkhYbXpYNWloaDVvQzdNYWljSkM4WDhOQjVOMzVZNjZGbVZkX0JXcDZn?oc=5&hl=en-US&gl=US&ceid=US:en)**
+OpenAI is giving more vetted security organizations access to GPT-5.4-Cyber and has set aside \$10 million in API credits for grants. Early recipients include Socket, Semgrep, Calif and Trail of Bits.
+
+### **[The Gains Do Not Make Up for the Losses: A Comprehensive Evaluation of LLM Safety Unlearning](https://news.google.com/rss/articles/CBMi3AFBVV95cUxPQy00dVdmV3N6LUhYTmNzVVFxLUpzQlhmQkFXN2c0SjZ0X1FlV1RJLUtkWjBvbk5rQnFsOTN0S0JMNlpRQ3NRa2RFUFdFeTdoeVpYRi1Vc2FOZ2JNVDd5Q1VFR2duSlJHQ0tNX2VKRm9WXzdhVkRVNHZROGlsNURVTnloWUNXOVEtdlViaWtuUERsd0NMN3Iyd1NBbUdaVV9hZzlJTUg2dmlCcWJheFhUTWxVREc1NnJXTDlqak1YX0NtUEdFemdSUHdnWWNseUo3SG94RnlNM09DenVW0gHcAUFVX3lxTE9DLTR1V2ZXc3otSFhOY3NVUXEtSnNCWGZCQVc3ZzRKNnRfUWVXVEktS2RaMG9uTmtCcWw5M3RLQkw2WlFDc1FrZEVQV0V5N2h5WlhGLVVzYU5nYk1UN3lDVUVHZ25KUkdDS01fZUpGb1ZfN2FWRFU0dlE4aWw1RFVOeWhZQ1c5US12VWJpa25QRGx3Q0w3cjJ3U0FtR1pVX2FnOUlNSDZ2aUJxYmF4WFRNbFVERzU2cldMOWpqTVhfQ21QR0V6Z1JQd2dZY2x5SjdIb3hGeU0zT0N6dVY?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Unlearning is meant to make a model forget harmful content. Researchers at the Harbin Institute of Technology tested five such methods, including against 10 types of jailbreak. The methods still struggled with attacks, and models often began to refuse harmless questions or got worse at unrelated skills such as math and programming.
+
+### **[Inside VAKRA: Reasoning, Tool Use, and Failure Modes of Agents](https://huggingface.co/blog/ibm-research/vakra-benchmark-analysis)**
+IBM Research built a test for agents with more than 8,000 local APIs across 62 domains. A task can take three to seven steps, and some mix API calls with document searches. The models tested did poorly.
+
+### **[Every Old Vulnerability Is Now an AI Vulnerability](https://news.google.com/rss/articles/CBMilwFBVV95cUxONDVHYmdnU01teFl1ZFNqZWt6OGM0dUpReFRwbGRCbkJOazhMSnB2X01qa0Rlc3J6RFVJaHV6T1pJQ1F1OTFZLVI1M1NWdXpadEZjdzc3LUtna0E1ZmdVdk5zYnBqOGJvWjRJSkZxRnk0S3o1WmI2YmtESkZHbEU2MXBLZkxCa1RYS1Nfd0ZwTEh5OWZDSmc4?oc=5&hl=en-US&gl=US&ceid=US:en)**
+The argument in this piece is that AI's main danger is not new kinds of bugs. It makes old ones, such as injection flaws and misconfigurations, easier to exploit for attackers with less skill.
 
 ---
 
 ## What to Watch
 
-1.  **Context-Aware Inference-Time Provenance Mapping:** Moving from post-hoc output sanitization to real-time execution path monitoring (such as NeuroTrace), tracing how inputs activate specific internal attention layers to block adversarial manipulation before a single token is output.
-2.  **Multi-Agent Collaborative Adversarial Alignment:** Utilizing dynamic, game-theoretic agent debate protocols (like those described by Chaki et al.) to resolve complex alignment and fairness constraints at runtime, replacing static Reinforcement Learning from Human Feedback (RLHF) which fails under out-of-distribution scenarios.
-3.  **Harness-Integrated Sandboxing for Agent Tooling:** Hardening execution boundaries (like SAFEHARNESS) around active tool-calling agents to isolate systemic risk, transforming the security perimeter from static prompt filters to strict kernel-level and environment-level containerization of LLM runtimes.
+1.  **Hidden audio:** whether makers of voice agents add checks for it. The attack worked on commercial products as well as open models.
+2.  **Coding tools:** opening an unfamiliar repository can now be a risk in itself, as the Cursor flaw showed.
+3.  **Watermark tests:** whether benchmarks start reporting results by language and culture.
 
 ---
 

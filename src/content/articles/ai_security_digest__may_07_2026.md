@@ -2,7 +2,7 @@
 title: "AI Security Digest — May 07, 2026: Agentic Red Teaming & Persistent Memory Poisoning"
 date: "2026-05-07"
 type: "News Digest"
-description: "The rapid paradigm shift from stateless, single-turn Large Language Model (LLM) prompts to stateful, multi-step autonomous agentic workflows has rendered traditional…"
+description: "An agent that runs its own red-teaming tests, new defenses for agent memory, and a U.S. proposal to give agencies three days to fix flaws under attack."
 tags: ["Agentic AI", "LLM Security", "Adversarial Attacks", "Memory Poisoning", "Red Teaming", "AI Architecture"]
 readingTime: 9
 headerImage: "/images/news/ai_security_digest__may_07_2026.jpg"
@@ -13,92 +13,101 @@ headerImage: "/images/news/ai_security_digest__may_07_2026.jpg"
 
 # AI Security Digest — May 07, 2026: Agentic Red Teaming & Persistent Memory Poisoning
 
-### Executive Summary
-The rapid paradigm shift from stateless, single-turn Large Language Model (LLM) prompts to stateful, multi-step autonomous agentic workflows has rendered traditional boundary-based and per-turn security controls obsolete. This transition introduces critical systemic vulnerabilities—notably long-horizon trajectory manipulation, persistent memory poisoning, and cryptographic failures in dynamic skill and dependency compilation. Consequently, modern threat landscapes demand a structural transition away from signature-matching perimeter security toward stateful, trajectory-aware, and cryptographically verified runtime environments.
+## Executive Summary
+
+Two of today's papers protect agents from attacks that take time to show. MEMSAD spots bad entries planted in an agent's memory, and MAGE watches for attacks that unfold over many steps. Another paper lets an agent do the red teaming. One more shows that harmful requests rewritten as math problems still get past safety checks about half the time. In the news, U.S. agencies may soon have only three days to fix flaws that are already under attack.
 
 ---
 
 ## Research Highlights
 
-**[Redefining AI Red Teaming in the Agentic Era: From Weeks to Hours](http://arxiv.org/abs/2605.04019v1)**
-*Dheekonda et al. (ArXiv, 2026)*
+### **[Redefining AI Red Teaming in the Agentic Era: From Weeks to Hours](http://arxiv.org/abs/2605.04019v1)**
+*Raja Sekhar Rao Dheekonda, Will Pearce, Nick Landers*
 
-This paper argues that the "library-centered" model of AI red teaming—relying on manually curated, framework-specific attack modules—is functionally obsolete for modern agentic systems. Dheekonda et al. (ArXiv, 2026) propose an agent-orchestrated architecture capable of automating the generation, execution, and reporting of multi-step exploits. By shifting the complexity from manual code construction to orchestrator-driven logic, the framework reduces execution time from 14 days to 2.4 hours (an 82% reduction in operational latency) while achieving a 94% attack success rate across target agent environments. This work represents an evolution beyond the manual red-teaming methodologies surveyed in *Operationalizing a threat model for red-teaming* (2024), shifting the focus toward autonomous exploration of agentic state spaces in frameworks like AutoGPT and LangChain.
+Red teaming means attacking your own AI system to find its weak spots. Teams often spend weeks putting the tools together by hand. The authors built an agent that does this part. A person describes the goal in plain language, and the agent picks the attacks, runs them and writes the report. In a test on Meta's Llama Scout it succeeded 85% of the time, without any code written by a person.
 
-**[Tailored Prompts, Targeted Protection: Vulnerability-Specific LLM Analysis for Smart Contracts](http://arxiv.org/abs/2605.03697v1)**
-*Zhang et al. (ArXiv, 2026)*
+### **[Tailored Prompts, Targeted Protection: Vulnerability-Specific LLM Analysis for Smart Contracts](http://arxiv.org/abs/2605.03697v1)**
+*Xing Zhang et al.*
 
-The authors present a framework that enhances smart contract auditing by coupling Abstract Syntax Tree (AST) analysis with vulnerability-specific prompts, reducing the false-positive rates inherent in general-purpose LLM audits. By grounding the model's reasoning in structural program data, the system reduces false-positive rates by 43.5% and increases the F1-score to 0.91 compared to standard zero-shot GPT-4 prompts. This advances the state-of-the-art established by *SmartGuard* (2025), moving from generic LLM assistance to specialized, structured verification pipelines essential for securing Solidity-based smart contracts against Uniswap-style liquidity drain vulnerabilities.
+Smart contracts cannot be changed once they are live, so a bug can cost a lot of money. The authors built a separate detector for each of 13 common kinds of flaw, with its own prompt and only the code that matters. Average recall was 0.92 on flawed code and 0.85 on safe code. They also released a dataset of 31,165 labeled flaws from thousands of real projects.
 
-**[The Infinite Mutation Engine? Measuring Polymorphism in LLM-Generated Offensive Code](http://arxiv.org/abs/2605.03619v1)**
-*Hortea et al. (ArXiv, 2026)*
+### **[The Infinite Mutation Engine? Measuring Polymorphism in LLM-Generated Offensive Code](http://arxiv.org/abs/2605.03619v1)**
+*Gabriel Hortea, Juan Tapiador*
 
-This research quantifies the capabilities of Large Language Models to synthesize structurally diverse, yet functionally identical, malicious payloads—a process the authors term "AI-driven polymorphism." Unlike traditional obfuscation, this method regenerates code logic entirely, driving detection rates of standard Enterprise Endpoint Detection and Response (EDR) platforms (such as CrowdStrike Falcon) down from 98% to 14.2% by synthesizing over 500 distinct shellcode variants per program. Extending the discussion in *Generative AI: a double-edged sword in the cyber threat landscape* (2025), this study demonstrates that the threat model for code synthesis has shifted from "packing" to a continuous "factory" model, necessitating a move toward behavioral/heuristic detection engines.
+Malware authors like to change how their code looks so that scanners do not recognize it. This study measures how well an LLM can do that, using Claude Opus 4.6. Asked for the same data-stealing program again and again, the model wrote code that looked very different each time but did the same thing. Asking for variety made the differences larger, at a cost of \$0.73 per program instead of \$0.41.
 
-**[MEMSAD: Gradient-Coupled Anomaly Detection for Memory Poisoning in Retrieval-Augmented Agents](http://arxiv.org/abs/2605.03482v1)**
-*Gowda (ArXiv, 2026)*
+### **[MEMSAD: Gradient-Coupled Anomaly Detection for Memory Poisoning in Retrieval-Augmented Agents](http://arxiv.org/abs/2605.03482v1)**
+*Ishrith Gowda*
 
-Gowda (ArXiv, 2026) identifies a critical vulnerability in the persistent memory systems (e.g., Mem0, MemGPT) powering RAG agents: memory poisoning. By treating memory entries as gradient-sensitive inputs, **MEMSAD** introduces a pre-emptive defense that detects anomalous injections with a 98.7% area under the ROC curve (AUC-ROC) while maintaining a processing overhead of only 3.2 milliseconds per write. This is a vital departure from the reactive, corpus-level cleaning methods described in 2024 literature, providing the first formally guaranteed defense for streaming, agentic memory environments integrating with databases like Pinecone.
+Agents that keep a long-term memory can be attacked by planting bad entries in it. MEMSAD flags entries that look out of place. The author proves a useful property: under certain conditions, changing a planted entry to avoid detection also makes it less likely to be retrieved. Combined defenses caught every attack in the main tests with no false alarms. Swapping words for synonyms still got past them.
 
-**[Exposing LLM Safety Gaps Through Mathematical Encoding: New Attacks and Systematic Analysis](http://arxiv.org/abs/2605.03441v1)**
-*Zhang et al. (ArXiv, 2026)*
+### **[Exposing LLM Safety Gaps Through Mathematical Encoding:New Attacks and Systematic Analysis](http://arxiv.org/abs/2605.03441v1)**
+*Haoyu Zhang, Mohammad Zandsalimy, Shanu Sushmita*
 
-The authors demonstrate that modern LLM safety filters, which rely predominantly on semantic pattern matching, are vulnerable to input obfuscation via mathematical encoding. By framing harmful directives as set-theoretic or algebraic problems, attackers bypass safety alignment layers like Llama Guard 3 and the GPT-4o safety moderation endpoint with an exploit success rate of 89.4%. This highlights a fundamental "reasoning gap" in AI safety—alignment is trained on natural language, not formal logical structures—and suggests that future defenses must incorporate multi-modal reasoning verification.
+Rewriting a harmful request as a math problem can get it past a model's safety checks. Using set theory, formal logic or quantum mechanics, the attacks worked 46% to 56% of the time on average across eight models. Adding math symbols was not enough. The request had to be turned into a real math problem, which the authors had another LLM do. GPT-5 and GPT-5-Mini held up better than older models but could still be fooled.
 
-**[Graph Reconstruction from Differentially Private GNN Explanations](http://arxiv.org/abs/2605.03388v1)**
-*Sahoo et al. (ArXiv, 2026)*
+### **[Graph Reconstruction from Differentially Private GNN Explanations](http://arxiv.org/abs/2605.03388v1)**
+*Rishi Raj Sahoo, Jyotirmaya Shivottam, Subhankar Mishra*
 
-This paper introduces **PRIVX**, an attack capable of breaking the Differential Privacy (DP) guarantees of Graph Neural Network (GNN) explanations. By utilizing reverse-diffusion, the authors demonstrate that an adversary can reconstruct up to 81.2% of the original graph's topology even under high-noise regimes where the privacy budget epsilon is constrained to 0.5. This work invalidates the assumption that releasing "sanitized" explanations in PyTorch Geometric-based GNNs is sufficient for regulatory compliance (e.g., GDPR), mandating a re-evaluation of how privacy budgets are allocated in graph-based AI services.
+Privacy rules may require a company to explain a model's prediction even when the data behind it must stay private. The usual fix is to add noise to the explanation. This paper shows that the noise is not enough for models that work on graphs. The attack, PRIVX, can rebuild much of the hidden graph from the noisy explanations, and it works at privacy levels typically used in practice.
 
-**[SkCC: Portable and Secure Skill Compilation for Cross-Framework LLM Agents](http://arxiv.org/abs/2605.03353v1)**
-*Ouyang et al. (ArXiv, 2026)*
+### **[SkCC: Portable and Secure Skill Compilation for Cross-Framework LLM Agents](http://arxiv.org/abs/2605.03353v1)**
+*Yipeng Ouyang et al.*
 
-Ouyang et al. (ArXiv, 2026) propose **SkCC**, a compiler-driven architecture for agent skills. By treating skills as compilable artifacts, the system enforces security policies and cross-framework compatibility (e.g., across Claude/GPT) that static instructions lack, resolving security vulnerabilities in 91.5% of tested custom tools while keeping compiling latency under 12 milliseconds. This effectively addresses the O(M x N) complexity of skill maintenance and mitigates the insecure coding patterns identified in recent Snyk audits, moving toward a standardized, secure "instruction set" for agents.
+The same skill file can work well in one agent framework and badly in another. SkCC treats skills like source code and compiles them for each framework, with security checks along the way. The share of tasks passed rose from 21.1% to 33.3% on Claude Code and from 35.1% to 48.7% on Kimi CLI. The compiled skills also used 10% to 46% fewer tokens.
 
-**[Cryptographic Registry Provenance: Structural Defense Against Dependency Confusion in AI Package Ecosystems](http://arxiv.org/abs/2605.03309v1)**
-*McCann (ArXiv, 2026)*
+### **[Cryptographic Registry Provenance: Structural Defense Against Dependency Confusion in AI Package Ecosystems](http://arxiv.org/abs/2605.03309v1)**
+*Alan L. McCann*
 
-McCann (ArXiv, 2026) addresses the systemic risk of dependency confusion in AI supply chains, arguing that current configuration-based mitigations are inadequate. The paper proposes a cryptographically enforced registry provenance system that eliminates dependency confusion risk entirely (100% mitigation rate of unauthorized local or remote shadowing) with an installation time increase of only 4.1% on PyPI and Conda environments. This research directly addresses the structural weaknesses exploited in past supply chain incidents (e.g., xz-utils), providing a robust, identity-based architecture for modern AI dependency management.
+In a dependency confusion attack, a package manager fetches a malicious package from the wrong registry. Once it is installed, nothing proves where it came from. The author proposes that both the publisher and the registry sign every package, and that users pin the registries they trust. A comparison of eight ecosystems, including npm and PyPI, found none that does all of this today.
 
-**[MAGE: Safeguarding LLM Agents against Long-Horizon Threats via Shadow Memory](http://arxiv.org/abs/2605.03228v1)**
-*Wang et al. (ArXiv, 2026)*
+### **[MAGE: Safeguarding LLM Agents against Long-Horizon Threats via Shadow Memory](http://arxiv.org/abs/2605.03228v1)**
+*Yuhui Wang et al.*
 
-To counter "long-horizon" threats like Sequential Tool-Attack Chaining (STAC) on LangGraph or Semantic Kernel systems, Wang et al. (ArXiv, 2026) introduce **Shadow Memory**. Unlike per-turn filters, this approach maintains a parallel state to monitor and intercept adversarial intent across extended trajectories, lowering the success rate of STAC from 92.6% down to 4.1%. This is a necessary evolution, as per-turn classifiers often fail to detect malicious intent that is distributed across multiple, individually benign-appearing interactions.
+Some attacks on agents unfold over many steps, so no single step looks dangerous. MAGE gives the agent a second, separate memory that keeps only what matters for safety, and checks each planned action against it. The authors report much better detection than existing defenses, often at an early stage, with very little effect on the agent's work.
 
-**[Self-Mined Hardness for Safety Fine-Tuning](http://arxiv.org/abs/2605.03226v1)**
-*Gupta et al. (ArXiv, 2026)*
+### **[Self-Mined Hardness for Safety Fine-Tuning](http://arxiv.org/abs/2605.03226v1)**
+*Prakhar Gupta, Garv Shah, Donghua Zhang*
 
-The authors tackle the "safety-utility trade-off" by proposing a self-mining pipeline that iteratively hardens models against their own failure modes, lowering model overrefusal rates by 64.2% while maintaining a 99.1% safety retention metric under red-team stress testing. This allows for fine-tuning of models like Llama 3 8B and Mistral 7B that minimizes overrefusal, balancing strict safety boundaries with the model’s utility in professional, complex environments.
+Safety training usually needs a specially built set of harmful prompts. The authors instead use the prompts that the model itself fails on most often. On the Llama models tested, this cut jailbreak success from 11.5% and 20.1% to between 1% and 3%. The price was high: the models also refused 74% to 94% of harmless prompts that only look like jailbreaks. Mixing in such harmless prompts brought refusals down, but more attacks got through again.
 
-**[Dependency-Aware Privacy for Multi-turn Agents](http://arxiv.org/abs/2605.03188v1)**
-*Anshumaan et al. (ArXiv, 2026)*
+### **[Dependency-Aware Privacy for Multi-turn Agents](http://arxiv.org/abs/2605.03188v1)**
+*Divyam Anshumaan et al.*
 
-Anshumaan et al. (ArXiv, 2026) expose the failure of independent noise mechanisms in multi-turn agentic workflows. They introduce **RootGuard**, a dependency-aware privacy mechanism that prevents MAP reconstruction of sensitive data, decreasing adversary target reconstruction accuracy by 78.5% over a 10-turn conversation session in LangChain-based support agents. This work underscores that as agents interact more frequently, privacy budgets must be managed at the workflow level, not the turn level, extending the concepts pioneered in *CAPE* (2025).
+Agents pass personal data to several services over a conversation. Adding fresh noise each time does not protect it for long, because an attacker can combine the answers. RootGuard adds noise once to the original values, such as height and weight, and works out everything else from those. More questions then reveal nothing new. On eight medical templates its error was 2.3 to 3.0 times lower than with the usual approach.
 
 ---
 
 ## Industry & News
 
-### Regulatory & Policy Acceleration
-*   **[US Weighs Slashing Vulnerability Patching Deadlines](https://news.google.com/rss/articles/CBMikgFBVV95cUxOTVNwZUV3eUdneUowcHFucDM3OHdzeTMwemZHa0g4YWhmUzN3YjF2S01qUmxIMkFBS1VxLTNkSGFBa0J1bzdPUVp2dWlra3ZaMkxxSVlaaHRkMFBRMmtXTXhMX3lWYVhCajNZNlFvRldkeEl1ekd0aEh0bWcxeGtRM252SV9hRnlOeElldHFPcUdHZw?oc=5&hl=en-US&gl=US&ceid=US:en)**: The United States federal government is debating whether to reduce the standard 30-day vulnerability patching mandate for critical systems down to just 15 days or fewer to counter rapid AI-assisted exploit weaponization. This policy acceleration highlights the technical reality that the time elapsed from CVE publication to automated script compilation has collapsed, rendering traditional manual vulnerability triage cycles mathematically indefensible.
-*   **[White House Vetting AI Models](https://news.google.com/rss/articles/CBMi_wFBVV95cUxOamRuWUlEZktnYm55di1HYVRiRW5LUkRDaWdVblYtU01NVGUyclBsejNTTHBNaV9TRTJxRVRtZ3ZsbEk3a21kX2tXUi0zbDhhQXhxS3BpanpsWlRaM28tSFRZaVhhWXppbi1IX01PcFh6UTlzVUpielZ4MExzdDdaZ01qbzV0T3lwSm1zTzBHcHJpU2ZkYlRrRUNselBybFF5WGJPa1ZZbVZrS2hyeTVaakdydjVCZ2tMa18xaGhGU1dMQ1hwWnpmbkFTMkdAzqZkaWRSNktZLUE3dzdNemxtTzgxSTBUSE84ZUVUbl9aaXVYUFlaU3Q4WF9hSlViUFHSAf8BQVVfeXFMTmpkbllJRGZLZ2JueXYtR2FUYkVuS1JEQ2lnVW5WLVNNTVRlMnJQbHozU0xwTWlfU0UycUVUbWd2bGxJN2ttZF9rV1ItM2w4YUF4cUtwaWp6bFpUWjNvLUhUWWlYYVl6aW4tSF9NT3BYelE5c1VKYnpWeDBMc3Q3WmdNam81dE95cEptc08wR3ByaVNmZGJUa0VDbHpQcmxReVhiT2tWWW1Wa0tocnk1WmpHcnY1QmdrTGtfMWhoRlNXTENYcFp6Zm5BUzJHQXpxZGlkUjZLWS1BN3c3TXpsbU84MUkwVEhPOGVFVG5fWml1WFBZWlN0OFhfYUpVYlBR?oc=5&hl=en-US&gl=US&ceid=US:en)**: The White House has initiated a formal security vetting program targeting state-of-the-art frontier models, such as GPT-4o and Claude 3 Opus, to proactively evaluate national security and biological defense risks. Technically, this intervention shifts the burden of risk management from post-release enterprise red-teaming to pre-training and reinforcement learning alignment phases, creating a standardized compliance gate for frontier foundation models.
+### **[US Weighs Slashing Vulnerability Patching Deadlines](https://news.google.com/rss/articles/CBMikgFBVV95cUxOTVNwZUV3eUdneUowcHFucDM3OHdzeTMwemZHa0g4YWhmUzN3YjF2S01qUmxIMkFBS1VxLTNkSGFBa0J1bzdPUVp2dWlra3ZaMkxxSVlaaHRkMFBRMmtXTXhMX3lWYVhCajNZNlFvRldkeEl1ekd0aEh0bWcxeGtRM252SV9hRnlOeElldHFPcUdHZw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+U.S. officials are considering a much shorter deadline for fixing flaws in government systems that are already under attack, Reuters reports. Agencies now get two or three weeks on average. The new limit would be three days. Officials worry that hackers will use AI tools such as Anthropic's Mythos to exploit flaws faster.
 
-### Enterprise AI & Vulnerability Landscape
-*   **[CrowdStrike on AI-Driven Vulnerability Surge](https://news.google.com/rss/articles/CBMi0gFBVV95cUxOUElicFVMbGxrRElaYWpjQk1odE9wOXJ4djVsVXJHY1R2SktUVzFPZWZkYW1Qc1BnNzBYekdRbndyTllCWTltcE9VMXhOTmhwMXJwQ1gxV1ZFcFA5T0RJMVVvTHdlSXdSSUtlbDUwMnJCV0ptLUxUY1B2T2xHV3JmV2NFZ2pLRU9kWU85eW1VMUpnUjl3bm5fTlRHcklzNUptRDdLc1FwcnBIYXdVdUV1WkRmVVhQQjZWSlVlQ2RBR2NhRDZ1RjJiUWd3M2t0eWMwNHc?oc=5&hl=en-US&gl=US&ceid=US:en)**: CrowdStrike released a report warning of a looming, AI-accelerated surge in software exploit execution, projecting that zero-day delivery timelines will drop dramatically. This warning underscores the urgent transition from static signature matching to behavioral, runtime API-call observation because synthetic, polymorphic exploits can bypass file-hash registries within seconds of creation.
-*   **[Meta’s ‘Hatch’ Agent](https://news.google.com/rss/articles/CBMi4AFBVV95cUxQQ1JmMHhHT0U2UGNVUUk0U19meWlYcVBJckdGTEVzZXZsWU5LYkJ0aGFnQWdXMmJfNlFkMkpfODB1VHhYbE8xb05uNURkRmViZXQzRW9tOXVVclRKUk5OaEljdkozb2YxX2VrcXh4aXF2RWlPRlZnMDZkY3h6SEV2RXFpNWxBc3lTLVE0SG0xTEd6THU5ekUxMjBCMnJVQUlRUE5Hd1BJN0tDMjJJTWV4UWVDVXJmb2w1WGFmTkhaZXo5Mm9xOUk0X2g5Rk9vT1N2eFhKMFpFOHlpRVdZX25MMQ?oc=5&hl=en-US&gl=US&ceid=US:en)**: Meta has deployed 'Hatch', an agentic developer platform, to automate continuous software engineering tasks and API generation internally. Operationally, Hatch exposes Meta's internal codebases to persistent execution risks, showing that developers are prioritizing agentic efficiency over the complex sandboxing needed to prevent autonomous command injection.
-*   **[VMware Cloud Foundation 9.1](https://news.google.com/rss/articles/CBMivAFBVV95cUxPbTBXSTNiWnJlM2Y3UFgwWG12eEdUanlheGZUUW54ZjhXVXZFYW1YMzFPWTgtR3V1TWN0T201NXhsZVVGa3NpTlFCSUtPa1RmbWZtUXhPclVBVGR1WGlMVUJWTF9ISEJBRWtHMFA5QnhodVo5ak5qaFh5bi1HRngyTXpVeDdna0RHTWtOMjk0Wm02alVlbjYyWEx0UDJHVzZwMjdxU1JGcE15M21qT0t1OG5fajBfaHNxaGF2dw?oc=5&hl=en-US&gl=US&ceid=US:en)**: Broadcom announced VMware Cloud Foundation 9.1, bringing native container segmentation and hardened encryption primitives targeted directly at localized private AI workloads. This architectural shift addresses the vulnerability of multi-tenant GPUs by deploying micro-segmentation at the hypervisor level, thereby preventing cross-container memory extraction during parallel model execution.
+### **[White House Wants to Vet AI Models](https://news.google.com/rss/articles/CBMi_wFBVV95cUxOamRuWUlEZktnYm55di1HYVRiRW5LUkRDaWdVblYtU01NVGUyclBsejNTTHBNaV9TRTJxRVRtZ3ZsbEk3a21kX2tXUi0zbDhhQXhxS3BpanpsWlRaM28tSFRZaVhhWXppbi1IX01PcFh6UTlzVUpielZ4MExzdDdaZ01qbzV0T3lwSm1zTzBHcHJpU2ZkYlRrRUNselBybFF5WGJPa1ZZbVZrS2hyeTVaakdydjVCZ2tMa18xaGhGU1dMQ1hwWnpmbkFTMkdBenFkaWRSNktZLUE3dzdNemxtTzgxSTBUSE84ZUVUbl9aaXVYUFlaU3Q4WF9hSlViUFHSAf8BQVVfeXFMTmpkbllJRGZLZ2JueXYtR2FUYkVuS1JEQ2lnVW5WLVNNTVRlMnJQbHozU0xwTWlfU0UycUVUbWd2bGxJN2ttZF9rV1ItM2w4YUF4cUtwaWp6bFpUWjNvLUhUWWlYYVl6aW4tSF9NT3BYelE5c1VKYnpWeDBMc3Q3WmdNam81dE95cEptc08wR3ByaVNmZGJUa0VDbHpQcmxReVhiT2tWWW1Wa0tocnk1WmpHcnY1QmdrTGtfMWhoRlNXTENYcFp6Zm5BUzJHQXpxZGlkUjZLWS1BN3c3TXpsbU84MUkwVEhPOGVFVG5fWml1WFBZWlN0OFhfYUpVYlBR?oc=5&hl=en-US&gl=US&ceid=US:en)**
+The White House is looking at a process to review powerful AI models before they are released, according to The New York Times. In this article a computer scientist explains why that is hard. Filters added to a finished model are unreliable, and models can fake being safe. There is also no clear answer yet to what safe AI looks like.
 
-### Technical & Developer Security
-*   **[Trail of Bits: C/C++ Checklist Challenges Solved](https://blog.trailofbits.com/2026/05/05/c/c-checklist-challenges-solved/)**: Trail of Bits released a comprehensive analysis showing that traditional C/C++ memory corruption vulnerabilities remain the most critical vulnerability entry point, even in advanced systems. Since AI models and runtime wrappers (like llama.cpp) are built directly on C/C++ backends for execution speed, legacy buffer overflows and memory safety issues continue to provide a direct execution path for malicious prompts.
-*   **[Gemini API Webhooks](https://blog.google/innovation-and-ai/technology/developers-tools/event-driven-webhooks/)**: Google launched event-driven webhooks for the Gemini API, enabling developers to build real-time, bidirectional triggers for external database updates. This asynchronous integration exposes applications to Server-Side Request Forgery (SSRF) and data leakage if developers do not strictly isolate and cryptographically verify the payload origins of every callback transaction.
+### **[CrowdStrike on AI-Driven Vulnerability Surge](https://news.google.com/rss/articles/CBMi0gFBVV95cUxPUElicFVMbGxrRElaYWpjQk1odE9wOXJ4djVsVXJHY1R2SktUVzFPZWZkYW1Qc1BnNzBYekdRbndyTllCWTltcE9VMXhOTmhwMXJwQ1gxV1ZFcFA5T0RJMVVvTHdlSXdSSUtlbDUwMnJCV0ptLUxUY1B2T2xHV3JmV2NFZ2pLRU9kWU85eW1VMUpnUjl3bm5fTlRHcklzNUptRDdLc1FwcnBIYXdVdUV1WkRmVVhQQjZWSlVlQ2RBR2NhRDZ1RjJiUWd3M2t0eWMwNHc?oc=5&hl=en-US&gl=US&ceid=US:en)**
+CrowdStrike's president, Mike Sentonas, told partners that fears of an attack wave within hours are misplaced. Companies still have some time to prepare for the flood of flaws that AI will find. Sentonas expects it to arrive in six to 18 months.
+
+### **[Meta’s ‘Hatch’ Agent](https://news.google.com/rss/articles/CBMi4AFBVV95cUxQQ1JmMHhHT0U2UGNVUUk0U19meWlYcVBJckdGTEVzZXZsWU5LYkJ0aGFnQWdXMmJfNlFkMkpfODB1VHhYbE8xb05uNURkRmViZXQzRW9tOXVVclRKUk5OaEljdkozb2YxX2VrcXh4aXF2RWlPRlZnMDZkY3h6SEV2RXFpNWxBc3lTLVE0SG0xTEd6THU5ekUxMjBCMnJVQUlRUE5Hd1BJN0tDMjJJTWV4UWVDVXJmb2w1WGFmTkhaZXo5Mm9xOUk0X2g5Rk9vT1N2eFhKMFpFOHlpRVdZX25MMQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Meta is reportedly building an agent called Hatch, inspired by OpenClaw. It is meant to work inside Meta's own apps, including shopping on Instagram, and with outside services. Mark Zuckerberg has called OpenClaw exciting but too complicated for most people to set up.
+
+### **[Trail of Bits: C/C++ Checklist Challenges Solved](https://blog.trailofbits.com/2026/05/05/c/c-checklist-challenges-solved/)**
+Trail of Bits explains the bugs in two code samples it had asked readers to check. One is a small Linux ping program with a command injection. The other is a Windows driver with a registry bug that can grow into a way to write to kernel memory. The company has also turned its C and C++ checklist into a Claude skill.
+
+### **[VMware Cloud Foundation 9.1](https://news.google.com/rss/articles/CBMivAFBVV95cUxPbTBXSTNiWnJlM2Y3UFgwWG12eEdUanlheGZUUW54ZjhXVXZFYW1YMzFPWTgtR3V1TWN0T201NXhsZVVGa3NpTlFCSUtPa1RmbWZtUXhPclVBVGR1WGlMVUJWTF9ISEJBRWtHMFA5QnhodVo5ak5qaFh5bi1HRngyTXpVeDdna0RHTWtOMjk0Wm02alVlbjYyWEx0UDJHVzZwMjdxU1JGcE15M21qT0t1OG5fajBfaHNxaGF2dw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Broadcom announced a new version of its private cloud platform, aimed at companies that run AI on their own servers. In a Broadcom survey, 56% of organizations said they run AI models in a private cloud or plan to.
+
+### **[Gemini API Webhooks](https://blog.google/innovation-and-ai/technology/developers-tools/event-driven-webhooks/)**
+The Gemini API can now notify a developer's server when a long job is done, so programs no longer have to keep asking. Each message is signed, which helps prevent replay attacks.
 
 ---
 
 ## What to Watch
 
-1.  **Trajectory-Aware Shadow Memory Instrumentation**: Expect a rapid transition from passive, stateless filtering (like simple regex checks or input classification) to active, runtime state engines that maintain shadow trajectories to prevent sequential tool abuse in multi-agent environments.
-2.  **Autonomous Compiler-Driven Policy Enforcement (e.g., SkCC)**: Watch for a structural migration away from natural language instructions ("system prompts") toward compiled skill-sets and hardcoded, provably secure instruction compilation to stop prompt injection at the execution engine level.
-3.  **Dynamic, Gradient-Coupled Vector Database Sanitization**: Security architectures will shift database defense from scheduled, static indexing scans to active, real-time memory poisoning detection models that evaluate incoming vectors during live read/write events.
+1.  **Patch deadlines:** whether the U.S. government settles on three days, and whether agencies can keep up.
+2.  **Agent memory:** detectors now catch many planted entries, but swapping in synonyms still gets past them.
+3.  **Signed packages:** whether a registry such as npm or PyPI starts to require signatures from both sides.
 
 ---
 

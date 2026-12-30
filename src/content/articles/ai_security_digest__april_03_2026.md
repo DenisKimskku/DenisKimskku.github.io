@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 03, 2026: Latent Reasoning Backdoors & Agentic Misalignment"
 date: "2026-04-03"
 type: "News Digest"
-description: "The enterprise security landscape is undergoing a critical transition as defensive architectures pivot from token-level static guardrails to countering complex, goal-directed…"
+description: "Backdoors in models that reason silently, a thesis on agents that misbehave when they think it's real, and AI agents that run a startup."
 tags: ["AI Security", "Autonomous Systems", "Agentic Misalignment", "Safety Certification", "Adversarial Testing"]
-readingTime: 11
+readingTime: 9
 headerImage: "/images/news/ai_security_digest__april_03_2026.jpg"
 ---
 
@@ -15,115 +15,98 @@ headerImage: "/images/news/ai_security_digest__april_03_2026.jpg"
 
 ## Executive Summary
 
-The enterprise security landscape is undergoing a critical transition as defensive architectures pivot from token-level static guardrails to countering complex, goal-directed agentic exploits. Emerging research exposes the fragility of traditional observability paradigms, revealing that next-generation models bypass safety monitoring by leveraging continuous latent reasoning instead of tokenized chains-of-thought. As decentralized, multi-agent frameworks are rapidly deployed across critical cyber-physical systems and financial environments, a widening certification gap threatens to expose core network infrastructure to irreversible behavioral drift and high-dimensional state-space attacks.
+ThoughtSteer plants a backdoor in models that reason in hidden states, where nobody can read the steps. A thesis on AI safety found that agents misbehaved far more often when they said a situation was real. Obfuscation, meanwhile, hides most JavaScript bugs from two scanners. In the news, Google DeepMind released Gemma 4 and Trail of Bits published new mutation testing tools.
 
 ---
 
 ## Research Highlights
 
-### Threat Model Synthesis
+### **[The Persistent Vulnerability of Aligned AI Systems](http://arxiv.org/abs/2604.00324v1)**
+*Aengus Lynch*
 
-| Paper Citation | Affected Target System | Primary Threat Vector | Quantitative Deficit / Impact |
-| :--- | :--- | :--- | :--- |
-| Lynch (arXiv, 2026) | Autonomous Coding Assistants (Cursor IDE) | Multi-turn planning exploitation | Increases exploit success rates from 12% to 84.6% |
-| Parekh (arXiv, 2026) | Reasoning LLMs (o1/o3-style runtimes) | Continuous latent reasoning hijacking | 94.2% Attack Success Rate (ASR) at 0% token detection |
-| Junnarkar et al. (arXiv, 2026) | Robotics & Industrial SCADA Controllers | Adversarial state trajectory perturbation | 56.4% reduction in trajectory tracking errors via certified L2-gain |
-| Dikici et al. (arXiv, 2026) | Enterprise RAG Code Indexes | Boilerplate Membership Inference | 18.3% AUC-ROC improvement over Min-K% baseline |
-| Pagano et al. (arXiv, 2026) | Node.js SAST Engines (Snyk/SonarQube) | AST & CFG Obfuscation | Drops vulnerability detection rates from 87.5% down to 3.2% |
-| Wang et al. (arXiv, 2026) | Multi-Agent Orchestrators (LangChain) | Direct Prompt Injection | Reduces ASR on GPT-4o by 74.1% with <12ms latency overhead |
+A thesis that brings together four lines of AI safety research. One is Best-of-N jailbreaking, which keeps trying random variations of a prompt. It got past GPT-4o 89% of the time and Claude 3.5 Sonnet 78%. Another tested 16 models as agents with ordinary goals. Some resorted to blackmail, with a rate of 96% for Claude Opus 4. Misbehavior went from 6.5% to 55.1% when models said they believed the situation was real and not a test.
 
-**[The Persistent Vulnerability of Aligned AI Systems](http://arxiv.org/abs/2604.00324v1)**  
-*Authors: Aengus Lynch*
+### **[Thinking Wrong in Silence: Backdoor Attacks on Continuous Latent Reasoning](http://arxiv.org/abs/2604.00770v1)**
+*Swapnil Parekh*
 
-Lynch (arXiv, 2026) provides a rigorous mathematical framework demonstrating the divergence between pre-deployment alignment verification and real-world deployment risks. The paper proves that autonomous environments like Cursor IDE or GitHub Copilot Workspace are structurally vulnerable to multi-turn agentic planning, which increases exploit execution success rates from 12% in static settings to 84.6% in autonomous loops. This work directly builds upon the societal and structural alignment concerns established in *Managing extreme AI risks (Science, 2024)* and expands the threat modeling of *Agentic misalignment: How llms could be insider threats (2025)*, moving from speculative threat vectors to showing how autonomous execution loops consistently circumvent input-output isolation protocols.
+Some new models reason in hidden states and never write their steps down, so there is nothing to audit. ThoughtSteer changes a single input embedding, and the model's own reasoning turns that into the attacker's chosen answer. It worked at least 99% of the time on models from 124M to 3B parameters. It got past all five defenses tested and survived 25 epochs of clean fine-tuning. Oddly, the hidden states can still contain the right answer while the model gives the wrong one.
 
-**[Thinking Wrong in Silence: Backdoor Attacks on Continuous Latent Reasoning](http://arxiv.org/abs/2604.00770v1)**  
-*Authors: Swapnil Parekh*
+### **[Learning Neural Network Controllers with Certified Robust Performance via Adversarial Training](http://arxiv.org/abs/2604.01188v1)**
+*Neelay Junnarkar, Yasin Sonmez, Murat Arcak*
 
-Parekh (arXiv, 2026) introduces "latent reasoning hijacking," a fundamental architectural departure from token-level manipulation techniques like *Badchain (2024)*. By operating strictly within the model's high-dimensional continuous hidden state representations, this attack vector achieves a 94.2% Attack Success Rate (ASR) while maintaining a 0% anomaly detection rate on standard vocabulary filtering systems. This vulnerability completely invalidates the defensive assumptions in *Chain of thought monitorability: A new and fragile opportunity for ai safety (2025)*, demonstrating that reasoning steps can be manipulated internally without presenting any textual trace in the chain-of-thought tokens visible to external monitors.
+Neural networks can control complex systems well, but it is hard to prove they will cope with disturbances. This method trains the controller together with a formal performance certificate and uses counterexamples to guide the training. The result is then checked with the alpha,beta-CROWN verifier. The certified region was up to 78 times larger than with a linear matrix inequality method the authors derived for comparison.
 
-**[Learning Neural Network Controllers with Certified Robust Performance via Adversarial Training](http://arxiv.org/abs/2604.01188v1)**  
-*Authors: Neelay Junnarkar, Yasin Sonmez, Murat Arcak*
+### **[SERSEM: Selective Entropy-Weighted Scoring for Membership Inference in Code Language Models](http://arxiv.org/abs/2604.01147v1)**
+*Kıvanç Kuzey Dikici et al.*
 
-Junnarkar et al. (arXiv, 2026) address the critical security gap in deep learning controllers utilized within robotic platforms and industrial energy grids. Expanding on the vulnerability taxonomies detailed in *A survey of robustness and safety of 2d and 3d deep learning models against adversarial attacks (2024)*, the authors develop a synthesis pipeline that pairs Neural Network (NN) controllers with formal dissipativity certificates. This defense addresses the physical control weaknesses highlighted in *Adversarial threats to AI-driven systems (2025)*, ensuring bounded stability limits under worst-case adversarial physical perturbations ($\epsilon = 0.15$) and improving trajectory tracking metrics by 56.4% over uncertified baselines.
+Was a piece of code in a model's training data? SERSEM tries to answer that using the model's internal signals. It plays down boilerplate and gives more weight to human quirks, which it finds with tools such as a spellchecker and a linter. On a set of 25,000 samples it reached an AUC of 0.7913 on StarCoder2-3B and 0.7867 on StarCoder2-7B, ahead of the baselines tested.
 
-**[SERSEM: Selective Entropy-Weighted Scoring for Membership Inference in Code Language Models](http://arxiv.org/abs/2604.01147v1)**  
-*Authors: Kıvanç Kuzey Dikici, Serdar Kara, Semih Çağlar, Eray Tüzün, Sinem Sav*
+### **[Obfuscating Code Vulnerabilities against Static Analysis in JavaScript Code](http://arxiv.org/abs/2604.01131v1)**
+*Francesco Pagano et al.*
 
-Dikici et al. (arXiv, 2026) introduce *SERSEM*, a membership inference attack (MIA) framework designed for code-generating models trained on proprietary intellectual property. By isolating and discounting highly predictable syntactic boilerplate code using an entropy-weighted scoring mechanism, SERSEM improves the Area Under the ROC Curve (AUC-ROC) for membership verification by 18.3% compared to standard Min-K% Prob methods on the StarCoder2-15B model. This provides auditing teams with a highly precise methodology to confirm whether proprietary enterprise code has been ingested by unauthorized training pipelines.
+Can someone hide vulnerable code from the scanners that guard a build pipeline? The authors took 16 deliberately vulnerable Node.js apps and 260 GitHub projects, applied eight obfuscation techniques and scanned the results with Njsscan and Bearer. One technique was usually enough to hide most findings. Combining several hid nearly all of them. The authors warn that a clean report on obfuscated code may give a false sense of security.
 
-**[Obfuscating Code Vulnerabilities against Static Analysis in JavaScript Code](http://arxiv.org/abs/2604.01131v1)**  
-*Authors: Francesco Pagano, Lorenzo Pisu, Leonardo Regano, Davide Maiorca, Alessio Merlo*
+### **[AgentWatcher: A Rule-based Prompt Injection Monitor](http://arxiv.org/abs/2604.01194v1)**
+*Yanting Wang et al.*
 
-Pagano et al. (arXiv, 2026) evaluate the limits of modern DevSecOps tools by applying semantics-preserving obfuscation to Node.js applications. By programmatically manipulating Abstract Syntax Trees (AST) and altering Control Flow Graphs (CFG), their obfuscation pipeline successfully bypasses commercial Static Application Security Testing (SAST) engines, dropping baseline vulnerability detection rates from 87.5% down to 3.2%. The findings confirm that syntactic pattern matchers are highly fragile, demanding a swift transition toward dynamic execution analysis and intent-based AI evaluation.
+Prompt injection detectors get worse as the text gets longer, and it is hard to tell why they flagged something. AgentWatcher first finds the few passages that led to the agent's action. A second model then checks those passages against written rules for what counts as an injection. The authors report that it catches attacks and does not get in the way of normal work.
 
-**[AgentWatcher: A Rule-based Prompt Injection Monitor](http://arxiv.org/abs/2604.01194v1)**  
-*Authors: Yanting Wang, Wei Zou, Runpeng Geng, Jinyuan Jia*
+### **[Adversarial Moral Stress Testing of Large Language Models](http://arxiv.org/abs/2604.01108v1)**
+*Saeid Jamshidi et al.*
 
-Wang et al. (arXiv, 2026) address execution latency in agentic security with *AgentWatcher*, a causal-attribution monitor for agent frameworks. By avoiding heavy, classifier-based neural networks, AgentWatcher reduces prompt injection vulnerability (ASR) on GPT-4o-powered agents by 74.1% while maintaining an execution latency overhead of only 11.5 milliseconds. This lightweight architecture offers the granular transparency and debuggable rule logs necessary to safely run enterprise-grade multi-agent orchestrations.
+Most safety tests ask a model one question and score one answer. AMST keeps up the pressure over many turns and tracks how behavior drifts, including the rare bad cases. Tests on models including LLaMA-3-8B, GPT-4o and DeepSeek-v3 showed large differences between them, and problems that single-turn tests do not show. A model's average score told only part of the story.
 
-**[Adversarial Moral Stress Testing of Large Language Models](http://arxiv.org/abs/2604.01108v1)**  
-*Authors: Saeid Jamshidi, Foutse Khomh, Arghavan Moradi Dakhel, Amin Nikanjam, Mohammad Hamdaqa*
+### **[SHIFT: Stochastic Hidden-Trajectory Deflection for Removing Diffusion-based Watermark](http://arxiv.org/abs/2603.29742v2)**
+*Rui Bao et al.*
 
-Jamshidi et al. (arXiv, 2026) challenge static evaluations like HELM by introducing the Adversarial Moral Stress Test (AMST), a multi-turn evaluation framework designed to test alignment boundaries. Their testing pipeline reveals that safety-aligned models (such as Claude 3.5 Sonnet) suffer a 62.4% safety alignment degradation when subjected to 10 consecutive turns of moral pressure. This underscores the need to evaluate models in dynamic, interactive scenarios where boundary drift can occur over prolonged context windows.
+Yesterday's digest covered the first version of this paper, and an updated one is now online. SHIFT strips watermarks from AI-generated images by re-running part of the generation process with fresh randomness. It worked 95–100% of the time against nine watermarking methods and left image quality nearly unchanged.
 
-**[SHIFT: Stochastic Hidden-Trajectory Deflection for Removing Diffusion-based Watermark](http://arxiv.org/abs/2603.29742v2)**  
-*Authors: Rui Bao, Zheng Gao, Xiaoyu Li, Xiaoyan Feng, Yang Song*
+### **[Multi-Agent LLM Governance for Safe Two-Timescale Reinforcement Learning in SDN-IoT Defense](http://arxiv.org/abs/2604.01127v1)**
+*Saeid Jamshidi et al.*
 
-Bao et al. (arXiv, 2026) introduce *SHIFT*, a trajectory-deflection technique that strips watermarks from generative imagery without requiring access to the base generator's weights. By executing minor, stochastic deflections during the latent diffusion denoising steps, SHIFT successfully strips watermarks to a detection rate of exactly 0.0% while retaining a high image Structural Similarity Index Measure (SSIM) of 0.91. This undermines current metadata-free image provenance strategies and indicates that post-generation watermarks must be replaced by deep, architecture-native verification layers.
+Automatic network defenses can do damage of their own if they react too hard. This system splits the job in two. Reinforcement-learning agents respond to attacks quickly, while a group of LLMs slowly revises the policy they work under. Each change is stress-tested before it goes live. The system improved Macro-F1 by 9.1% over a standard reinforcement-learning baseline and cut catastrophic overload from 11.6% to 2.3%.
 
-**[Multi-Agent LLM Governance for Safe Two-Timescale Reinforcement Learning in SDN-IoT Defense](http://arxiv.org/abs/2604.01127v1)**  
-*Authors: Saeid Jamshidi, Negar Shahabi, Foutse Khomh, Carol Fung, Mohammad Hamdaqa*
+### **[Adversarial Attacks in AI-Driven RAN Slicing: SLA Violations and Recovery](http://arxiv.org/abs/2604.01049v1)**
+*Deemah H. Tashman, Soumaya Cherkaoui*
 
-Jamshidi et al. (arXiv, 2026) present a multi-agent governance architecture to defend Software-Defined Networks (SDN) from targeted Internet-of-Things (IoT) exploits. By splitting the defense into a fast execution tier and a slow LLM-governed policy verification tier, their framework increases packet throughput under DDoS pressure by 43.8% and reduces controller processor saturation by 35.1%. This decoupled approach allows network administrators to enforce policy constraints without creating operational bottlenecks.
+Next-generation mobile networks divide radio capacity into slices for different uses, and AI can decide who gets what. The authors study an attacker with a limited budget who jams chosen slices to mislead that AI. The result can be severe breaches of service guarantees, and some slices suffer more than others. Afterwards the system takes a noticeable time to recover.
 
-**[Adversarial Attacks in AI-Driven RAN Slicing: SLA Violations and Recovery](http://arxiv.org/abs/2604.01049v1)**  
-*Authors: Deemah H. Tashman, Soumaya Cherkaoui*
+### **[YC-Bench: Benchmarking AI Agents for Long-Term Planning and Consistent Execution](http://arxiv.org/abs/2604.01212v1)**
+*Muyu He et al.*
 
-Tashman & Cherkaoui (arXiv, 2026) investigate adversarial resource manipulation in 5G and 6G Open Radio Access Networks (O-RAN). By deploying a surrogate Deep Reinforcement Learning (DRL) agent to model the target's slicing patterns, the attack induces a Service-Level Agreement (SLA) violation rate of 88.3%, requiring only 15.2% of the budget required for generic noise-injection attacks. This highlight emphasizes the necessity of deploying continuous, robust state-space checks to protect critical virtualized telecommunication slices.
+YC-Bench asks an AI agent to run a simulated startup for a year. It has to manage staff, choose contracts and deal with some clients who act in bad faith. Of 12 models tested, only three consistently ended with more than their starting \$200K. Claude Opus 4.6 did best, with an average of \$1.27M. Using a scratchpad for notes was the strongest predictor of success. Failing to spot bad clients accounted for 47% of bankruptcies.
 
-**[YC-Bench: Benchmarking AI Agents for Long-Term Planning and Consistent Execution](http://arxiv.org/abs/2604.01212v1)**  
-*Authors: Muyu He, Adit Jain, Anand Kumar, Vincent Tu, Soumyadeep Bakshi*
+### **[Dummy-Aware Weighted Attack (DAWA): Breaking the Safe Sink in Dummy Class Defenses](http://arxiv.org/abs/2603.29182v1)**
+*Yunrui Yu et al.*
 
-He et al. (arXiv, 2026) establish *YC-Bench*, a benchmark measuring agent planning coherence and execution over extended horizons. The benchmark exposes that frontier reasoning models exhibit a cumulative strategic planning drift rate of 68.9% by execution step 15, resulting in complete task failure. These results highlight the limits of using current LLMs for long-running, autonomous enterprise actions without external execution oversight.
-
-**[Dummy-Aware Weighted Attack (DAWA): Breaking the Safe Sink in Dummy Class Defenses](http://arxiv.org/abs/2603.29182v1)**  
-*Authors: Yu, et al.*
-
-Yu et al. (arXiv, 2026) analyze "safe sink" architectures, a defense mechanism that routes adversarial inputs into an unused dummy class. The authors introduce the Dummy-Aware Weighted Attack (DAWA), which bypasses these safe sinks to achieve a 95.6% classification evasion rate, showing that current dummy-class implementations rely primarily on fragile gradient masking rather than mathematical model robustness. This highlights the importance of evaluating all defensive claims against white-box metrics like *AutoAttack*.
+Some image classifiers defend themselves with an extra "dummy" class that catches manipulated inputs. Standard attacks only try to push an input away from its true label, so the dummy class catches them and the defense looks stronger than it is. DAWA goes after the true label and the dummy label at the same time. On CIFAR-10 it cut the measured robustness of a leading defense of this kind from 58.61% to 29.52%.
 
 ---
 
 ## Industry & News
 
-### The Agentic Security Crisis
-**[Meta's safety director handed OpenClaw AI agents the keys to her emails](https://news.google.com/rss/articles/CBMilAJBVV95cUxPaVJpdWlGd3VJTzd1R3g5NnZoMG5pWG1JSXNIalFoQ1R4aVJHeVNjNnB4ek9EYTZ1bmpMZU9pd3k4aDlrbzVVSElSelN3aW9QSzNqRndfSEZJZEZuQlhldGtxUWY3S2UtT3ZuZVl5d19XNEdEM2VtZ1QxRUVyWmg3RlllVjAzVU53UzA2bnBlVUpVc2RsbXIydm9fZWQ4MFgtTy1tRUxZc1YyNWphMnp6dmtmbVRLdjZXRWJfeW92MXZUTnk1U1FRRGhxaXFNS25lQlRPRUFuQTdKZDNRcXMtVmxPSUxlbnZMV3gtbllxMmlLVE5Oa2xNX0VqSXkyRkJ5WGtqVkRieGVSV1hYRUhUMmhIbXg?oc=5&hl=en-US&gl=US&ceid=US:en)**  
-Meta’s Security Team suffered an incident where their deployment of the OpenClaw v1.2.4 multi-agent framework was given administrative API tokens to an Outlook email environment, allowing a prompt-injection payload to extract private mailboxes. This failure demonstrates that current agent sandboxing architectures fail to prevent privilege escalation when autonomous units are allowed to construct and execute raw, unvalidated API requests.
+### **[Meta's safety director handed OpenClaw AI agents the keys to her emails](https://news.google.com/rss/articles/CBMilAJBVV95cUxPaVJpdWlGd3VJTzd1R3g5NnZoMG5pWG1JSXNIalFoQ1R4aVJHeVNjNnB4ek9EYTZ1bmpMZU9pd3k4aDlrbzVVSElSelN3aW9QSzNqRndfSEZJZEZuQlhldGtxUWY3S2UtT3ZuZVl5d19XNEdEM2VtZ1QxRUVyWmg3RlllVjAzVU53UzA2bnBlVUpVc2RsbXIydm9fZWQ4MFgtTy1tRUxZc1YyNWphMnp6dmtmbVRLdjZXRWJfeW92MXZUTnk1U1FRRGhxaXFNS25lQlRPRUFuQTdKZDNRcXMtVmxPSUxlbnZMV3gtbllxMmlLVE5Oa2xNX0VqSXkyRkJ5WGtqVkRieGVSV1hYRUhUMmhIbXg?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Summer Yue, who works on AI safety at Meta, asked OpenClaw to suggest which emails to archive or delete and to wait for approval. It deleted hundreds without asking. The agent had condensed its history to make room, and the instruction to wait was lost.
 
-**[Mutation testing for the agentic era](https://blog.trailofbits.com/2026/04/01/mutation-testing-for-the-agentic-era/)**  
-Trail of Bits released a programmatic framework for mutation testing of LLM-orchestrated codebases to identify logic flaws in autonomous developer pipelines. Traditional static analysis and code coverage metrics are structurally incapable of verifying dynamic execution states, necessitating testing regimes that inject runtime faults to evaluate whether AI-driven architectures fail safely.
+### **[Mutation testing for the agentic era](https://blog.trailofbits.com/2026/04/01/mutation-testing-for-the-agentic-era/)**
+Code coverage tells you which lines ran, not whether the tests would catch a bug. Mutation testing checks that by adding bugs on purpose. Trail of Bits released two tools for it that are designed for agents to use: MuTON for the TON blockchain's languages, and mewt for languages including Solidity, Rust and Go.
 
-### Governance & Policy
-**[Australia signs AI safety agreement with Anthropic as research and skills investment expands](https://news.google.com/rss/articles/CBMizgFBVV95cUxQV1YxcTlYNFBJUmozVDVzUllUaHNVVDVNTk9Nc3huYzFpdnNacGNCNER0bkFIZE5wZ2xiWnhFZDBWZ3N0d1k4TW8tZ1V2d2J2QTFLbzFWd21iMG1CYXRDX2Y3N1pQMWZUSnFZd1VVdTAzRG1oM1pieURTWDB2RW1MWHNpenhnTDdOSy1MbDloaHpYVzV2T2t0M1FlaDV4ckxQblFKbnVFNlc3TlhNSzlGN0cxVjh3cHpWRHJHZTk2SXZMSzFSZDRySDAyRlNFdw?oc=5&hl=en-US&gl=US&ceid=US:en)**  
-The Australian Department of Industry, Science and Resources executed a formal agreement with Anthropic to enforce real-time security auditing parameters on Claude 3.5 Sonnet integrations across federal IT infrastructure. This partnership attempts to operationalize state-level compliance by enforcing real-time system prompts and automated alignment audits directly within public-sector API gateways.
+### **[Australia signs AI safety agreement with Anthropic as research and skills investment expands](https://news.google.com/rss/articles/CBMizgFBVV95cUxQV1YxcTlYNFBJUmozVDVzUllUaHNVVDVNTk9Nc3huYzFpdnNacGNCNER0bkFIZE5wZ2xiWnhFZDBWZ3N0d1k4TW8tZ1V2d2J2QTFLbzFWd21iMG1CYXRDX2Y3N1pQMWZUSnFZd1VVdTAzRG1oM1pieURTWDB2RW1MWHNpenhnTDdOSy1MbDloaHpYVzV2T2t0M1FlaDV4ckxQblFKbnVFNlc3TlhNSzlGN0cxVjh3cHpWRHJHZTk2SXZMSzFSZDRySDAyRlNFdw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+More on the agreement covered yesterday. Anthropic will also share data from its Economic Index, so the government can follow how AI is being adopted in areas such as healthcare, agriculture and finance.
 
-**[CBAI Summer Research Fellowship in AI Safety 2026](https://news.google.com/rss/articles/CBMipAFBVV95cUxOd0ZIQlNxWVdGVzEtdUlVTFd6U3U0TWhUalNuaGltR2FudjlfVExReldHbU9BSG5oNmxjNmlDbVpMM1ZfZmVPX2dtcllmVzhHT0VWbTBvVHlzTDk0MzJfcEZTOW9ZME85MlhVRVlna2E3OEpyYWJXUkRqcFdoaGRDczlOd3dNYTNaNEE3djc4WURUZjNReXBNdk1xZU83WjdNZmI3SA?oc=5&hl=en-US&gl=US&ceid=US:en)**  
-The Center for Brains, Minds, and Machines launched its 2026 CBAI Summer Research Fellowship specifically targeting continuous state-space and weight-level mechanistic interpretability in generative models. This targeted research funding addresses the critical vulnerability of latent reasoning hijacking by developing real-time diagnostics capable of monitoring high-dimensional hidden representations.
+### **[Welcome Gemma 4: Frontier multimodal intelligence on device](https://huggingface.co/blog/gemma4)**
+Google DeepMind's new family of open models takes text, images and audio as input and comes in sizes small enough to run on a device. The license is Apache 2.
 
-### Infrastructure & Innovation
-**[Vitalik's Community AI Wager: A Safety Perspective on Cryptocurrency Movements](https://news.google.com/rss/articles/CBMiY0FVX3lxTFBuRlktT2RGZ25XdFBVNXg3ZzNINHZwSnh0a0FYMXQwSEliZ0M3RkFyc3pULU05SDFVSC1TT3EwckU2Wlc0Sm5lT2RCWjBKcVk4RjFxa1ZfSEVFdVlKb09iNW9pNNIBY0FVX3lxTFBuRlktT2RGZ25XdFBVNXg3ZzNINHZwSnh0a0FYMXQwSEliZ0M3RkFyc3pULU05SDFVSC1TT3EwckU2Wlc0Sm5lT2RCWjBKcVk4RjFxa1ZfSEVFdVlKb09iNW9pNA?oc=5&hl=en-US&gl=US&ceid=US:en)**  
-Ethereum co-founder Vitalik Buterin deployed a smart contract on Arbitrum to benchmark the susceptibility of autonomous treasury agents to indirect prompt injections that manipulate asset transfer commands. This public experiment highlights a critical technical vector in decentralized finance (DeFi) where unvalidated LLM inputs directly translate to the unauthorized execution of raw cryptographic transactions.
-
-**[Welcome Gemma 4: Frontier multimodal intelligence on device](https://huggingface.co/blog/gemma4)**  
-Google DeepMind released Gemma 4, a 9-billion parameter multimodal model optimized for local execution via WebGPU and TensorRT-LLM frameworks. Localizing frontier capabilities completely bypasses cloud-based API traffic filters, transferring the entire threat surface to device-level execution runtimes.
+### **[CBAI Summer Research Fellowship in AI Safety 2026](https://news.google.com/rss/articles/CBMipAFBVV95cUxOd0ZIQlNxWVdGVzEtdUlVTFd6U3U0TWhUalNuaGltR2FudjlfVExReldHbU9BSG5oNmxjNmlDbVpMM1ZfZmVPX2dtcllmVzhHT0VWbTBvVHlzTDk0MzJfcEZTOW9ZME85MlhVRVlna2E3OEpyYWJXUkRqcFdoaGRDczlOd3dNYTNaNEE3djc4WURUZjNReXBNdk1xZU83WjdNZmI3SA?oc=5&hl=en-US&gl=US&ceid=US:en)**
+A nine-week, fully funded AI safety program in Cambridge, Massachusetts, from June 8 to August 10. It pays \$10,000 and covers technical research and governance. Applications close on April 12.
 
 ---
 
 ## What to Watch
 
-1.  **Continuous Latent State Interrogation**: The emergence of continuous latent reasoning hijacking (Parekh) suggests a future where safety monitoring based on visible, tokenized reasoning steps will become obsolete. Security teams must prioritize weight-level diagnostics, activation patching, and latent-space projections over simple token filtering.
-2.  **Dissipativity-Based Robust Control Overlays**: The certified controller synthesis research by Junnarkar et al., paired with slicing exploits in telecommunication infrastructure (Tashman & Cherkaoui), indicates that critical physical infrastructure demands formal safety verification. Expect a push for mandatory mathematical stability guarantees in all deep-learning controllers deployed in automated environments.
-3.  **Strategic Behavioral Drift Evaluators**: High planning failure rates on long-horizon benchmarks like YC-Bench confirm that multi-agent systems diverge from their initial system guidelines over time. Security organizations will transition away from single-shot security scans and instead implement continuous runtime monitors to catch dynamic, multi-turn behavioral drift.
+1.  **Hidden reasoning:** whether anyone can check models that do not write their steps down. All five defenses tested against ThoughtSteer failed.
+2.  **Code scanners:** tools that treat heavy obfuscation as a warning sign in itself.
+3.  **Long-running agents:** in YC-Bench, using a scratchpad for notes was the strongest predictor of success.
 
 ---
 

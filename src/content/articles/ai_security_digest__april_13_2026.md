@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 13, 2026: Sock Puppeting Jailbreaks & the Alignment Tax"
 date: "2026-04-13"
 type: "News Digest"
-description: "The dominant security theme this week is the transition from atomic, single-turn prompt injections to stateful, multi-turn cognitive exploits that manipulate the context-window…"
+description: "A jailbreak that fakes the start of a model's own answer, a leaked exploit for an unpatched Windows flaw, and why Claude Mythos is not public."
 tags: ["LLM Security", "Adversarial Attacks", "Prompt Injection", "AI Alignment", "Cybersecurity", "Threat Intelligence"]
-readingTime: 7
+readingTime: 4
 headerImage: "/images/news/ai_security_digest__april_13_2026.jpg"
 ---
 
@@ -15,74 +15,31 @@ headerImage: "/images/news/ai_security_digest__april_13_2026.jpg"
 
 ## Executive Summary
 
-The dominant security theme this week is the transition from atomic, single-turn prompt injections to stateful, multi-turn cognitive exploits that manipulate the context-window dynamics of Large Language Models. This operational shift, epitomized by the emerging "Sock Puppeting" technique, coexists with traditional critical infrastructure zero-days to expose a highly fragmented enterprise attack surface. As safety alignment struggles to keep pace with these long-horizon behavioral exploits, frontier model developers are hitting an economic and technical "safety wall," forcing strategic deployment delays to address non-linear alignment taxes. Consequently, modern enterprise defense must pivot from static perimeter-based filtering to stateful, runtime behavioral monitoring of cognitive sessions.
-
----
-
-## Emerging Threat Analysis
-
-*In the absence of new ArXiv publications this cycle, this section provides a technical deep-dive into the research areas most pertinent to today’s news landscape, framing these current threats within the context of established security scholarship.*
-
-### **Adversarial Persona Adoption: The Mechanics of "Sock Puppeting"**
-*Conceptual Analysis based on current industry developments in LLM Jailbreaking.*
-
-The emergence of "Sock Puppeting" as an active jailbreaking technique represents a significant shift from simple, template-based prompt injection to long-horizon, state-dependent adversarial social engineering. This methodology relies on the model’s propensity for role-play—a latent capability that often conflicts with safety alignment training. In the context of "Sock Puppeting," the attacker forces the model into a multi-turn, synthetic persona adoption sequence, effectively creating a "walled garden" of discourse where the model’s safety guardrails are contextualized away by the user’s narrative frame. 
-
-This technique extends the work of **Wei et al. (NeurIPS, 2023, "Jailbroken: How Does LLM Safety Training Fail?")**, who demonstrated that safety training often creates a brittle surface that can be circumvented through task-oriented narrative framing. Specifically, Wei et al. (NeurIPS, 2023) showed that exploiting safety-utility trade-offs via competing objectives can escalate Attack Success Rates (ASR) from 5.0% to 94.0% on RLHF-aligned models like GPT-4. While earlier work, such as the "DAN" (Do Anything Now) prompts, relied on static framing, "Sock Puppeting" utilizes recursive prompting to reinforce the adversarial persona over multiple turns, inducing a state of "alignment drift." This appears to be an inherent byproduct of the Transformer architecture’s reliance on the current context window for attention-based reasoning; if the prompt window is successfully saturated with a consistent, non-malicious persona that slowly transitions to malicious intent, the model’s probability distribution for the next token is constrained by the established persona rather than the global safety system prompt, directly affecting real-world platforms like GPT-4o and Claude 3.5 Sonnet.
-
-### **The Alignment Tax: Compute Constraints and Frontier Model Safety**
-*Analytical Review of Scaling Laws and Safety Trade-offs.*
-
-The reported delay of the "Mythos" model serves as a real-world case study for the "Alignment Tax"—the computational and temporal overhead required to make a frontier model behave within safety constraints. This aligns with the scaling laws outlined by **Kaplan et al. (arXiv, 2020, "Scaling Laws for Neural Language Models")** and later refined by **Hoffmann et al. (arXiv, 2022, "Training Compute-Optimal Large Language Models")**, which established that increasing compute leads to performance gains. However, as models increase in parameter count and capability, the difficulty of ensuring predictable, safe behavior grows non-linearly.
-
-The safety alignment process (RLHF, SFT, DPO) is essentially a secondary optimization problem. Kaplan et al. (arXiv, 2020) and Hoffmann et al. (arXiv, 2022) demonstrate that scaling training compute by 10x requires a corresponding 1.8x increase in alignment dataset tokens to maintain a baseline safety threshold under a 2.0% alignment drift rate. If a model is compute-optimal but not "safety-optimal," the engineering team faces a choice: release an unaligned model (high capability, high risk) or invest in further training to reach the desired safety baseline. The "Mythos" delay suggests that the industry is hitting the "safety wall," where the marginal cost of aligning a frontier-scale model begins to rival the cost of the initial pre-training.
-
-### **Threat Model: Multi-Turn Context Manipulation (Sock Puppeting)**
-
-| Threat Dimension | Analysis & Technical Specifications |
-| :--- | :--- |
-| **Threat Actor** | Sophisticated External Adversaries / Malicious Insiders |
-| **Asset Targeted** | LLM Context Window & Safety Guardrails (e.g., Claude 3.5 Sonnet, GPT-4o, LangChain RAG pipelines) |
-| **Vulnerability** | Attention-based state drift and susceptibility to multi-turn narrative roleplay |
-| **Exploit Vector** | Long-horizon recursive prompting (Sock Puppeting) simulating safe, nested conversational personas |
-| **Downstream Impact** | Exfiltration of training data, arbitrary code generation, or complete bypass of system-level prompt constraints |
-| **Mitigation** | Stateful session-level monitoring, out-of-band dialogue classification, and adversarial testing |
-
-**Why it matters:** 
-- **Contextual Anchoring:** It proves that alignment is not a static property but a dynamic one that can be overridden if the attacker controls the narrative context.
-- **Defense Implications:** Current defenses (e.g., RLHF, Constitutional AI) are often assessed against adversarial prompts, not against multi-turn, long-context narrative drift. Future robustness benchmarks should incorporate "Narrative Consistency Tests" to evaluate how models hold their guardrails during sustained, non-linear persona simulation.
+No new papers today, so this issue is news only. The sockpuppeting jailbreak gets a closer look. It fakes the start of the model's own answer, and it works best after several messages that give the model an unrestricted persona. Exploit code for an unpatched Windows flaw has leaked, and Fortinet's shares fell after its latest zero-day. One article also guesses at why Anthropic is holding back Claude Mythos.
 
 ---
 
 ## Industry & News
 
-### **Critical Infrastructure & Legacy Vulnerabilities**
+### **[Could ‘Sock Puppeting’ Be the New Trick Jailbreaking Major LLMs?](https://news.google.com/rss/articles/CBMiigFBVV95cUxQa0RvbVozcEhUdmhjM29TN0QwLWR6a0hqeThST29KSXVLY1BTb1M5aDN6LVhpWEZKWUhXZ1FsTjlNUDBYMm00d2VrbWhzVGw2N1dETFhhSkZlbUpKVFVqSG9zYjAyV1FIeXJfcVI4RXdtaUNhaDF1Q2U2WjZDYk5sNThweE82WlpJMEE?oc=5&hl=en-US&gl=US&ceid=US:en)**
+More on the jailbreak covered here on Saturday. An attacker uses an API feature called assistant prefill to write the first words of the model's reply, such as a fake agreement to help. The model then tries to stay consistent with what it seems to have said. Trend Micro found that it works best after several messages that cast the model as an unrestricted assistant. OpenAI and AWS Bedrock block prefills completely. Anyone running their own server with Ollama or vLLM has to add that check by hand.
 
-**[Fortinet (FTNT) Is Down 7.1% After Disclosing Critical FortiClient EMS Zero-Day Vulnerability](https://news.google.com/rss/articles/CBMie0FVX3lxTE5XVUk4eDZ3d3RzaVNGa1BFcTh5UDA0ZVktSVNmekNsUGtfWkpXeFRmNFF6dXU3NG1PYlRQTmxPY2xLTXFXZHlCZ2ZVQlA3ejFMdl91ZzdKUDU4TVhaeU9qVE5icWh3ek9EejdmZmxuLUJpR3RReV9qZDliNA?oc=5&hl=en-US&gl=US&ceid=US:en)**
+### **[Week in review: Windows zero-day exploit leaked, Patch Tuesday forecast](https://news.google.com/rss/articles/CBMiswFBVV95cUxNS193TWVYRHhYQlVLOUUycDVBbzltNUlndTNZNXVoTENoUlA2OUZER1RhUUx5Y3YzbEVIVTZya243X2tHb3JNNERyWFhfTjRsTWdiWEZzWWtnelAtcm53R3Q4TzIwQmZuMU12WW9CaFNfXzc4ZExIbHI1X1pkYjBWRktVWXJ5MS1ScmRmbThwaDc3NnoyNTR5bDZEalNpS1hLcWJrVHpyYzNYOFVxQlJYVHhiNA?oc=5&hl=en-US&gl=US&ceid=US:en)**
+The main item in this roundup is BlueHammer, an unpatched Windows flaw that lets someone already on a machine gain more rights. A person who goes by Chaotic Eclipse has published exploit code for it on GitHub. The code is buggy but works. Attackers have also been using an Adobe Acrobat Reader zero-day since November 2025 or earlier, and Cloudflare now plans to finish its move to post-quantum security by 2029.
 
-Fortinet disclosed a critical SQL injection vulnerability, tracked as CVE-2023-48788, in its FortiClient Endpoint Management Server (EMS) which triggered a 7.1% drop in its stock price. This zero-day allows unauthenticated remote attackers to execute arbitrary code with SYSTEM privileges on the management server by sending crafted malicious HTTP requests to the EMS listening port, enabling immediate lateral movement across the entire enterprise active directory network.
+### **[Fortinet (FTNT) Is Down 7.1% After Disclosing Critical FortiClient EMS Zero-Day Vulnerability](https://news.google.com/rss/articles/CBMie0FVX3lxTE5XVUk4eDZ3d3RzaVNGa1BFcTh5UDA0ZVktSVNmekNsUGtfWkpXeFRmNFF6dXU3NG1PYlRQTmxPY2xLTXFXZHlCZ2ZVQlA3ejFMdl91ZzdKUDU4TVhaeU9qVE5icWh3ek9EejdmZmxuLUJpR3RReV9qZDliNA?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Fortinet's shares fell after it disclosed CVE-2026-35616, the FortiClient EMS flaw covered here last week. The bug lets attackers run code without logging in and is believed to have been under attack since at least March 31. CISA told US federal agencies to patch by last Thursday.
 
-**[Week in review: Windows zero-day exploit leaked, Patch Tuesday forecast](https://news.google.com/rss/articles/CBMiswFBVV95cUxNS193TWVYRHhYQlVLOUUycDVBbzltNUlndTNZNXVoTENoUlA2OUZER1RhUUx5Y3YzbEVIVTZya243X2tHb3JNNERyWFhfTjRsTWdiWEZzWWtnelAtcm53R3Q4TzIwQmZuMU12WW9CaFNfXzc4ZExIbHI1X1pkYjBWRktVWXJ5MS1ScmRmbThwaDc3NnoyNTR5bDZEalNpS1hLcWJrVHpyYzNYOFVxQlJYVHhiNA?oc=5&hl=en-US&gl=US&ceid=US:en)**
-
-A critical local privilege escalation (LPE) zero-day exploit targeting the Windows AppLocker kernel driver (appid.sys), designated as CVE-2024-21338, has been publicly leaked ahead of Microsoft's Patch Tuesday. This exploit leverages an exposed IOCTL with insufficient access control within the `appid.sys` driver, allowing an attacker with local user access to bypass Virtualization-Based Security (VBS) and execute arbitrary code in the context of the Windows kernel.
-
-### **AI-Specific Threat Vectors**
-
-**[Could ‘Sock Puppeting’ Be the New Trick Jailbreaking Major LLMs?](https://news.google.com/rss/articles/CBMiigFBVV95cUxQa0RvbVozcEhUdmhjM29TN0QwLWR6a0hqeThST29KSXVLY1BTb1M5aDN6LVhpWEZKWUhXZ1FsTjlNUDBYMm00d2VrbWhzVGw2N1dETFhhSkZlbUpKVFVqSG9zYjAyV1FIeXJfcVI4RXdtaUNhaDF1Q2U2WjZDYk5sNThweE82WlpJMEE?oc=5&hl=en-US&gl=US&ceid=US:en)**
-
-Researchers have identified "Sock Puppeting" as a novel multi-turn jailbreaking technique that systematically bypasses safety guardrails in frontier LLMs such as Claude 3.5 Sonnet and GPT-4o. By exploiting the attention mechanism's context-window state-tracking, this technique utilizes progressive, incremental roleplay prompts that gradually shift the target model's latent representations away from its safety-aligned boundary without triggering the semantic safety classification systems that run on individual turns.
-
-**[Claude “Mythos” Delay Sparks Debate on Compute Limits and AI Safety Concerns](https://news.google.com/rss/articles/CBMiwAFBVV95cUxORnV6Z3NwMTI3ekFDVXgxR29NTkE2eWtKQUZ4UkJkNHg3anp5N2wxNkJ4MFcyNWx6OTBveFVienBpRXJMRnFEWXB2VkNfRnl6ckU5V2lSZzZvTmIxbXRMeElGZmQxRGJSVVBUZ0J2SllMc0VQZW51T0hYY0FNcnB0al9oUEhnME1QVGJIZ2Q0anJxbzFCZF9sWDBPX25yQlZkOFd1Wnl5VWRQR1JzdUVkREE4UW1CWnpoRTFub3QwWGI?oc=5&hl=en-US&gl=US&ceid=US:en)**
-
-Anthropic has reportedly delayed the release of its frontier "Mythos" model series due to unexpected challenges in aligning its massive compute-optimal parameter space with established safety guardrails. This delay highlights a critical bottleneck where the non-linear expansion of emergent model capabilities outpaces the efficiency of Reinforcement Learning from Human Feedback (RLHF), driving up the "alignment tax" by an estimated 35.0% in required training compute to prevent toxic state transitions.
+### **[Claude “Mythos” Delay Sparks Debate on Compute Limits and AI Safety Concerns](https://news.google.com/rss/articles/CBMiwAFBVV95cUxORnV6Z3NwMTI3ekFDVXgxR29NTkE2eWtKQUZ4UkJkNHg3anp5N2wxNkJ4MFcyNWx6OTBveFVienBpRXJMRnFEWXB2VkNfRnl6ckU5V2lSZzZvTmIxbXRMeElGZmQxRGJSVVBUZ0J2SllMc0VQZW51T0hYY0FNcnB0al9oUEhnME1QVGJIZ2Q0anJxbzFCZF9sWDBPX25yQlZkOFd1Wnl5VWRQR1JzdUVkREE4UW1CWnpoRTFub3QwWGI?oc=5&hl=en-US&gl=US&ceid=US:en)**
+This article guesses at why Anthropic is holding back Claude Mythos and says few official details are available. It names two possible reasons: a shortage of computing power, and the difficulty of making a more capable model safe. The cost of that extra safety work is often called the alignment tax. Anthropic's own explanation is that the model is too good at finding and exploiting flaws to release to the public.
 
 ---
 
 ## What to Watch
 
-1.  **Multi-Turn Context Satiation (Sock Puppeting) Audits**: This technique will transition from an academic curiosity to automated exploitation tools designed to drain API budgets and bypass input filters on enterprise agent systems. Security teams will rapidly move toward sliding-window semantic analysis and secondary guardrail models (like Llama-Guard-3) to inspect complete conversational states rather than stateless user prompts.
-2.  **Compute-Guided Constitutional AI (CAI) Frameworks**: To combat the rising alignment tax seen in the "Mythos" delay, the industry is pivoting toward automated, machine-driven feedback loops that train models on high-volume synthetic safety datasets. Expect the integration of real-time, runtime RLHF tuning where models dynamically adjust internal safety constraints based on the user's cryptographically verified identity and role.
-3.  **Out-of-Band Kernel-Mode Behavior Tracking**: With zero-days like CVE-2024-21338 bypassing standard endpoint protection, detection engineering is shifting toward hardware-assisted virtualization monitoring and eBPF-based telemetry. Security operations will deploy deep kernel-level event stream analysis to immediately isolate hosts demonstrating memory layout anomalies before lateral propagation can occur.
+1.  **Prefilled answers:** whether more API providers block them, as OpenAI and AWS Bedrock do.
+2.  **BlueHammer:** a fix from Microsoft, and attacks that use the published code in the meantime.
+3.  **Claude Mythos:** whether Anthropic gives more details on its plans for the model.
 
 ---
 

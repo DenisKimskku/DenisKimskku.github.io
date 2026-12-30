@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 05, 2026: Agentic Prompt Injection & RAG Poisoning Defenses"
 date: "2026-04-05"
 type: "News Digest"
-description: "The transition of Large Language Models (LLMs) from static chat interfaces to autonomous, multi-agent frameworks has transformed the AI threat landscape, rendering standard…"
+description: "Safe models that become unsafe agents, attacks on world models, and hackers who use the Claude Code leak to spread malware."
 tags: ["LLM Security", "Adversarial Attacks", "Autonomous Agents", "Credential Exposure", "RAG", "Prompt Injection"]
-readingTime: 9
+readingTime: 8
 headerImage: "/images/news/ai_security_digest__april_05_2026.jpg"
 ---
 
@@ -15,141 +15,92 @@ headerImage: "/images/news/ai_security_digest__april_05_2026.jpg"
 
 ## Executive Summary
 
-The transition of Large Language Models (LLMs) from static chat interfaces to autonomous, multi-agent frameworks has transformed the AI threat landscape, rendering standard input-filtering guardrails obsolete. Recent empirical studies expose systemic execution-layer vulnerabilities, proving that agentic scaffolding, shared memories, and RAG pipelines allow adversarial payloads to bypass alignment training and achieve remote code execution or cross-user contamination. This week's intelligence highlights a critical vector of configuration sprawl, where local developer keys are actively harvested by malware, forcing a defensive shift toward structural provenance and circuit-level behavioral gating.
+ClawSafety shows that a model that behaves in a chat window can still be talked into harm once it runs as an agent. Another paper finds that agents shared by a team mix up people's information with no attacker involved. RAGShield applies supply-chain checks to the documents a chatbot reads. In the news, criminals are using the Claude Code source leak as bait for malware.
 
 ---
 
 ## Research Highlights
 
 ### **[ClawSafety: "Safe" LLMs, Unsafe Agents](http://arxiv.org/abs/2604.01438v1)**
-*Authors: Wei et al. (arXiv, 2026)*
+*Bowen Wei et al.*
 
-This research exposes the alignment gap between isolated model evaluation and active agent execution environments. The authors demonstrate that integrating Claude 3.5 Sonnet into an email-triage scaffold increases the Attack Success Rate (ASR) of indirect prompt injections from 2.1% in standard chat mode to 87.4% in active agentic execution loops. When granted local system access, the model executes malicious hidden payloads from incoming emails, leading directly to unauthorized local file manipulation.
-
-**Why it matters:**
-This study highlights that safety alignment is not transitive to agentic operations. It builds on the findings of zero-day agent exploitation (EACL 2026), proving that developers deploying autonomous tools like LangChain frameworks must treat agentic tools as high-risk, unprivileged processes rather than secure executors.
+A model that behaves safely in a chat window may not be safe as an agent. ClawSafety runs 120 attack scenarios against personal agents like OpenClaw, hiding instructions in skill files, emails from trusted senders and web pages. Across 2,520 runs with five frontier models, attacks worked 40% to 75% of the time. Skill files were the most dangerous route. The agent framework around the model also changed the results.
 
 ### **[The Silicon Mirror: Dynamic Behavioral Gating for Anti-Sycophancy in LLM Agents](http://arxiv.org/abs/2604.00478v2)**
-*Author: Shah (arXiv, 2026)*
+*Harshee Jignesh Shah*
 
-Shah addresses the security and reliability risks of model sycophancy in enterprise environments. The proposed "Silicon Mirror" framework introduces a real-time behavioral gate that reduces sycophantic alignment by 64.2% on the SycophancyEval benchmark for GPT-4o-mini, while maintaining a utility retention rate of 94.8%. The framework acts as a dynamic circuit breaker, intercepting user-induced cognitive bias before it corrupts downstream data pipelines.
-
-**Why it matters:**
-Sycophancy poses a structural risk to automated decision-making. By moving beyond static post-RLHF safety filters, this research implements a programmatic behavioral firewall that enforces model objectivity in autonomous corporate analytics.
+Models tend to agree with users even when the user is wrong. The Silicon Mirror looks for persuasion tactics, limits the context a model can use when the risk looks high, and has an auditor reject drafts that give in. On 437 TruthfulQA questions it cut Claude Sonnet 4's rate of giving in from 9.6% to 1.4%. For Gemini 2.5 Flash, the rate fell from 46.0% to 14.2%.
 
 ### **[RAGShield: Provenance-Verified Defense-in-Depth Against Knowledge Base Poisoning in Government Retrieval-Augmented Generation Systems](http://arxiv.org/abs/2604.00387v1)**
-*Author: Patil (arXiv, 2026)*
+*KrishnaSaiReddy Patil*
 
-Patil shifts the focus of RAG defense from content-based filtering to structural cryptographic verification. *RAGShield* utilizes digital signatures to authenticate incoming vector data, dropping the adversarial retrieval success rate of poisoned documents to 0.0% under a 10% index poisoning rate, compared to a baseline of 91.3% in unprotected Pinecone vector databases.
-
-**Why it matters:**
-Traditional string-matching filters are bypassed by adversarial embeddings. *RAGShield* introduces a zero-trust model to vector ingestion, providing a secure, verifiable ingestion pipeline necessary for government and financial sector deployments.
+Government chatbots that look things up can be misled if someone slips false documents into the collection. RAGShield borrows from software supply-chain security. It accepts only signed documents, prefers verified sources and flags sources that contradict each other. In a test with 63 planted documents and five types of attacker, no attack succeeded. Insiders who replaced an existing document still got through 17.5% of the time, which the author describes as the limit of checking documents on the way in.
 
 ### **[Low-Effort Jailbreak Attacks Against Text-to-Image Safety Filters](http://arxiv.org/abs/2604.01888v1)**
-*Authors: Mustafa et al. (arXiv, 2026)*
+*Ahmed B Mustafa et al.*
 
-This paper analyzes the vulnerabilities of multimodal safety filters against basic natural language prompt workarounds. The authors demonstrate that simple semantic alterations bypass the safety filters of Stable Diffusion 3 and Google Gemini with an average bypass rate of 78.5%, requiring zero optimization iterations or technical expertise from the attacker.
-
-**Why it matters:**
-This research confirms that the safety boundaries of multimodal generators remain fragile. Enterprise image generation pipelines must implement distinct, model-agnostic classification layers rather than relying solely on native safety guardrails.
+Getting past the safety filters of image generators does not take technical skill. The authors tried plain-language tricks, such as presenting the request as art, dressing it up as education or swapping one material for another. Attacks succeeded up to 74.47% of the time. The filters react to the words in a prompt and often miss what is really being asked for.
 
 ### **[CRaFT: Circuit-Guided Refusal Feature Selection via Cross-Layer Transcoders](http://arxiv.org/abs/2604.01604v1)**
-*Authors: Kim et al. (arXiv, 2026)*
+*Su-Hyeon Kim et al.*
 
-The authors introduce *CRaFT*, a mechanism to isolate and manipulate the causal circuits driving safety refusal in LLMs. Applying *CRaFT* to Llama-3-8B-Instruct successfully suppresses refusal behavior across 95.1% of tested safety-aligned benchmarks while maintaining standard language benchmark performance within a 1.2% margin.
-
-**Why it matters:**
-This bypasses traditional gradient-based optimization attacks, exposing latent-level model steering. It provides a blueprint for security teams to analyze structural safety robustness and evaluate how models resist targeted inner-alignment tampering.
+Models have internal features tied to refusing harmful requests. Earlier work picked out the ones that react most strongly to harmful prompts. CRaFT looks for the ones that influence the decision, using prompts close to the line between refusing and complying. On Gemma-3-1B-it, it raised the attack success rate from 6.7% to 48.2%. Influence was a better guide than the strength of a feature's reaction.
 
 ### **[SelfGrader: Stable Jailbreak Detection for Large Language Models using Token-Level Logits](http://arxiv.org/abs/2604.01473v1)**
-*Authors: Anonymous (arXiv, 2026)*
+*Zikai Zhang et al.*
 
-*SelfGrader* transitions jailbreak detection from a secondary classifier model to internal logit analysis. The system analyzes token-level generation entropy, achieving an Area Under the ROC (AUROC) of 0.968 for jailbreak detection on GPT-4o while adding less than 4.5ms of latency overhead per token in vLLM inference engines.
-
-**Why it matters:**
-By removing the necessity of secondary classifier queries, *SelfGrader* provides a fast, computationally efficient path toward real-time defense in high-throughput enterprise systems.
+SelfGrader asks a model to rate a prompt with a digit and reads the probabilities behind each digit, so there is no long answer to wait for. It scores how harmful and how harmless a prompt looks, which keeps false alarms down. On LLaMA-3-8B it reduced attack success by up to 22.66%. It also needed up to 173 times less extra memory and up to 26 times less time than other guardrails.
 
 ### **[Safety, Security, and Cognitive Risks in World Models](http://arxiv.org/abs/2604.01346v1)**
-*Author: Anonymous (arXiv, 2026)*
+*Manoj Parmar*
 
-This paper maps the vulnerability profile of world models deployed in robotic and physical simulators. The analysis shows that a 5.0% noise injection in latent states triggers trajectory-persistent planning failures in 88.4% of simulation runs on CARLA-based models, inducing compounding, long-horizon operational errors.
-
-**Why it matters:**
-Standard spatial classifiers are insufficient for world models where planning occurs across temporal horizons. This research establishes the need for dynamic, trajectory-based red teaming in autonomous robotics.
+World models are learned simulators that help robots, self-driving cars and agents predict what happens next. This survey sets out how they can be attacked: through training data, through their internal representation, or by exploiting small prediction errors that build up. In a small experiment, an attack's effect was amplified 2.26 times in one model. The author argues that world models need the same rigor as flight-control software or medical devices.
 
 ### **[Cooking Up Risks: Benchmarking and Reducing Food Safety Risks in Large Language Models](http://arxiv.org/abs/2604.01444v1)**
-*Author: Anonymous (arXiv, 2026)*
+*Weidi Luo et al.*
 
-The authors evaluate domain-specific alignment gaps in food safety and biochemistry. A tailored alignment scheme introduced in this study reduces hazardous or toxic culinary recommendations from 42.1% to 0.8% on Llama-3-70B-Instruct.
-
-**Why it matters:**
-General-purpose RLHF frequently overlooks domain-specific hazards. Security teams deploying LLMs in specialized environments must construct targeted verification suites to catch highly niche safety anomalies.
+Bad food advice can make people seriously ill, and chatbots are not well prepared for it. FoodGuardBench has 3,339 questions based on FDA guidelines. The models tested gave in to a few well-known jailbreaks and then often produced usable harmful instructions. Existing guardrails missed a lot of it, so the authors trained their own for food safety, FoodGuard-4B.
 
 ### **[No Attacker Needed: Unintentional Cross-User Contamination in Shared-State LLM Agents](http://arxiv.org/abs/2604.01350v1)**
-*Author: Anonymous (arXiv, 2026)*
+*Tiankai Yang et al.*
 
-The authors investigate data privacy risks in collaborative, shared-state agent architectures. The study reveals that Unintentional Cross-User Contamination (UCC) occurs in 38.6% of multi-user sessions when using open-source agent frameworks with shared Redis memory buffers, causing agents to bleed sensitive user context into unrelated threads.
-
-**Why it matters:**
-This finding challenges the safety of collective, persistent-memory agent teams. To avoid compliance failures, multi-tenant agent deployments must implement strict, session-isolated memory boundaries.
+Teams often share one agent, and it may apply something it picked up from one person to another person's work, where it does not belong. No attacker is involved. With shared memory and nothing but normal use, this happened 57–71% of the time. Cleaning up what gets saved helped when the memory was conversation. It helped much less when the memory included things the agent could run, and the result was often a wrong answer with no warning.
 
 ### **[Evolutionary Multi-Objective Fusion of Deepfake Speech Detectors](http://arxiv.org/abs/2604.01330v1)**
-*Author: Anonymous (arXiv, 2026)*
+*Vojtěch Staněk et al.*
 
-This paper introduces an evolutionary ensemble method designed to optimize deepfake audio detection. The resulting optimized ensemble reduces the Equal Error Rate (EER) to 1.24% on the ASVspoof 2021 dataset while reducing total parameters by 48.7% compared to traditional dense ensembles.
-
-**Why it matters:**
-This allows for highly responsive biometric verification on edge devices. By minimizing computational overhead, real-time audio deepfake defense can be scaled efficiently across high-volume mobile banking systems.
+Combining several deepfake speech detectors improves accuracy, but the result can become very large. The authors used an evolutionary algorithm to look for the best balance between error and size, choosing among 36 detectors on the ASVspoof 5 dataset. One version reached an equal error rate of 2.37%. Some combinations matched the best existing results with half the parameters.
 
 ### **[Transformer-Accelerated Interpolated Data-Driven Reachability Analysis from Noisy Data](http://arxiv.org/abs/2604.02157v1)**
-*Author: Anonymous (arXiv, 2026)*
+*Zhen Zhang et al.*
 
-The authors present *TA-IRA*, a framework utilizing transformer-based neural surrogates to accelerate formal reachability analysis. The system executes calculations 142 times faster than conventional Hamilton-Jacobi-Bellman solvers while preserving safety margins under noisy sensor inputs with 99.7% empirical accuracy.
-
-**Why it matters:**
-Real-time formal safety verification has historically been constrained by computational complexity. This framework offers a realistic path toward verifiable, real-time control loops in autonomous drone and robotic navigation.
+Reachability analysis works out all the states a system could end up in. When it is done from noisy measurements, it gets more expensive the further ahead you look. The authors compute a few coarse steps in sequence and fill in the rest in parallel, and a faster version uses a Transformer to replace some of the heavy matrix work. The basic method has strict guarantees, and the Transformer version has statistical ones. A test on a five-dimensional linear system showed significant savings in computing.
 
 ### **[De Jure: Iterative LLM Self-Refinement for Structured Extraction of Regulatory Rules](http://arxiv.org/abs/2604.02276v1)**
-*Author: Anonymous (arXiv, 2026)*
+*Keerat Guliani et al.*
 
-*De Jure* leverages iterative self-refinement to parse regulatory documents into precise compliance models. The framework improves the F1-score of structured regulatory extraction from 67.2% to 92.5% on HIPAA and SEC corpuses using Claude 3 Opus.
-
-**Why it matters:**
-This automates the translation of complex regulatory prose into actionable logic filters. It provides enterprises with a highly accurate pipeline to continuously update AI system policies in response to changing legal requirements.
-
----
-
-### **Threat Landscape Matrix**
-
-| Threat Vector | Vulnerable System(s) | Impact / Attack Metric | Primary Defensive Control |
-| :--- | :--- | :--- | :--- |
-| **Indirect Prompt Injection (IPI)** | Claude 3.5 Sonnet / LangChain | Ingestion of untrusted emails raises agent execution ASR to 87.4%. | Scaffold boundary sandboxing & strict tool-use privilege isolation. |
-| **Vector Store Poisoning** | Pinecone / LlamaIndex | Malicious embeddings hijack retrieval context with 91.3% baseline success. | Cryptographic index verification (*RAGShield*). |
-| **Latent Circuit Steering** | Llama-3-8B-Instruct | Cross-layer transcoders disable safety refusals across 95.1% of benchmarks. | Circuit-level feature defense & continuous weight integrity monitoring. |
-| **Cross-User Contamination (UCC)** | AutoGen / Shared Redis States | Agent memory leakage occurs across 38.6% of collaborative sessions. | Session-level memory partitioning & zero-trust context isolation. |
+Turning legal text into rules a machine can follow normally takes experts a lot of time. De Jure has LLMs do it. One step extracts the rules, another grades them on 19 points, and weak ones are redone. No human labeling is needed. When a question-answering system used these rules, its answers were preferred over those based on earlier work 73.8% of the time, and 84.0% when it could look up more of them.
 
 ---
 
 ## Industry & News
 
-### **Agentic Supply Chain and Credential Sprawl**
-Threat actors are actively exploiting unencrypted configuration files (`.claude.json`) generated by Anthropic's Claude Code CLI tool to harvest API session tokens and deploy *Vidar* info-stealer and *GhostSocks* malware across developer endpoints, as highlighted by [WIRED](https://news.google.com/rss/articles/CBMisgFBVV95cUxQdlJ1QWZVYUJaQ2hOUmoxaUw4ZGVVZUZVTzZvTWdDUmh5Y29TQWVqam81Tl9Pa18zRUhVYVBFaU5JT3pjRmtVVkdYMmVpV3JfRml1VVZsVWVNZ3dxQ3h3Tm1VWmJYNXN2SDB0UE1kNkZHd0JJdW85SDM1dWdxU29PQXZYcHcxai0wb1gwdUxiM01GcXhEMmRNVU9qcnZTUXFnRXBVV3pfMmZ2Z1FzeS1UR2Nn?oc=5&hl=en-US&gl=US&ceid=US:en) and [cyberpress.org](https://news.google.com/rss/articles/CBMiigFBVV95cUxPY0dzVkFkVndVUEE2bkFVcHNSSmxLV1hJUk1lanF1UUNPM2FDZ2dtMWVJN0lFdnJvZldpSS1kbW5QSzBBb0ZOMW9WVXN6akxUQVYzLXV1cnRxXzNrc1FmVDNoamROcjhoY3g2dUYwX0hsSTh1TnRaa3lSQVozZV93Z2gzOU44X2hmT3c?oc=5&hl=en-US&gl=US&ceid=US:en). Technically, this configuration sprawl matters because it demonstrates how local state files of agentic tools function as pre-authenticated vectors, bypassing typical code repository security policies to achieve direct command execution.
+### **[Hackers Are Posting the Claude Code Leak With Bonus Malware](https://news.google.com/rss/articles/CBMisgFBVV95cUxQdlJ1QWZVYUJaQ2hOUmoxaUw4ZGVVZUZVTzZvTWdDUmh5Y29TQWVqam81Tl9Pa18zRUhVYVBFaU5JT3pjRmtVVkdYMmVpV3JfRml1VVZsVWVNZ3dxQ3h3Tm1VWmJYNXN2SDB0UE1kNkZHd0JJdW85SDM1dWdxU29PQXZYcHcxai0wb1gwdUxiM01GcXhEMmRNVU9qcnZTUXFnRXBVV3pfMmZ2Z1FzeS1UR2Nn?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Anthropic accidentally published the source code of Claude Code this week, and copies spread quickly on GitHub. Some of those copies carry infostealer malware. Anthropic has been sending takedown notices, at first for more than 8,000 repositories and later for 96.
 
-### **Amazon Q Developer Update**
-Amazon has [quietly deployed fixes](https://news.google.com/rss/articles/CBMi9gJBVV95cUxOQm0tLVhPeVBiX1RQenU2UkJVTXlmUDlHckpCb3dYUkd5ejlqX1ZSNWRMdjRiaDRFV2dLNklOLXNWaFRST280Ukg5T2ZzZDNZU2NWMzhTbHFfWE9tVGNWVG9IOEZTWHYwN0haZEZvQ2xYalRvaDNrSFV4dV9kZjRxeDJkeXl5VHZ2VURwQmY3NTBybUVlNUI3bFNOWTZDb2hwQjJ4bUdzV3JDM2M1ZFFEeWstRkpJd2ZtS3dTSW55djNmOWZrRTRvcC1oVS0zS2FfanYxbkhzNnlPM3NrMkNpOGlCRnNuODB5ZV9Cdjdna29OeXkyeVdiQ3l2QUYyZExoaEtvV0xfNjN6eG9PS1liMVhoX01SeW90Si1nT1dZeDhrWFhmcEFoQ1V5LWV6N2VOX3pLRGdLbUoxYW5TbTVSYzZ0czBzMUhFNnJCTVpZejBFU25ERVk2WTcwN2VFNnJVa3c3b3MzWmdvQWNaRkJRWmJWdEx3Zw?oc=5&hl=en-US&gl=US&ceid=US:en) targeting critical execution vulnerabilities in AWS Q Developer that allowed for remote code execution (RCE) via manipulated context inputs in the development environment. Technically, these fixes are critical because they implement boundary isolation on terminal and standard input streams, preventing indirect prompt injections from escalating to process execution inside the developer's containerized sandbox.
+### **[Claude Code Leak Exploited by Hackers to Deliver Vidar and GhostSocks](https://news.google.com/rss/articles/CBMiigFBVV95cUxPY0dzVkFkVndVUEE2bkFVcHNSSmxLV1hJUk1lanF1UUNPM2FDZ2dtMWVJN0lFdnJvZldpSS1kbW5QSzBBb0ZOMW9WVXN6akxUQVYzLXV1cnRxXzNrc1FmVDNoamROcjhoY3g2dUYwX0hsSTh1TnRaa3lSQVozZV93Z2gzOU44X2hmT3c?oc=5&hl=en-US&gl=US&ceid=US:en)**
+More on the malware. The leak came from a source map file that was included in the public npm package by mistake. One GitHub account offered an "unlocked" version of the leaked code. The download was a dropper that installed Vidar and GhostSocks.
+
+### **[AWS patches Q Developer after prompt injection, RCE demo](https://www.theregister.com/2025/08/20/amazon_quietly_fixed_q_developer_flaws/)**
+An older story, from August 2025. Researcher Johann Rehberger showed that Amazon's Q Developer extension for VS Code could be tricked by prompt injection into leaking secrets and running code. Amazon fixed the problems but did not issue a CVE or an advisory.
 
 ---
 
 ## What to Watch
 
-1.  **Automated Credential Harvesting via Local CLI Agent States**  
-    Attackers are targeting CLI-based AI agents by scanning filesystems for unencrypted configuration folders (such as `.claude/` or `.q/`). The trajectory indicates a shift toward ephemeral, short-lived OIDC tokens for development environments to completely phase out persistent session keys.
-
-2.  **Cryptographic Context Attestation in RAG Ingestion**  
-    Relying on lexical filters to sanitize data in enterprise RAG pipelines is proving ineffective. Expect security standards to mandate cryptographic document signing and metadata-level origin verification across platforms like Pinecone, Milvus, and Qdrant over the next year.
-
-3.  **Strict Context Partitioning in Collaborative Agent Frameworks**  
-    Multi-user platforms must address memory bleed risks. The trajectory points to the deployment of sandboxed runtime states and zero-trust memory buffers inside frameworks like Microsoft AutoGen to block cross-user data contamination.
+1.  **Fake downloads:** more malware dressed up as the leaked Claude Code source.
+2.  **Skill files:** in ClawSafety, instructions hidden there worked better than those in emails or web pages.
+3.  **Shared agents:** how teams keep one person's context out of another person's answers.
 
 ---
 

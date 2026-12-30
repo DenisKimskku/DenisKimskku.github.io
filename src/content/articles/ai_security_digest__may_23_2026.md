@@ -2,9 +2,9 @@
 title: "AI Security Digest — May 23, 2026: RAG Retrieval Corruption & Agent Memory Poisoning"
 date: "2026-05-23"
 type: "News Digest"
-description: "The central theme of this week's AI security landscape is the structural vulnerability of stateful AI systems, specifically how temporal memory, dynamic retrieval, and…"
+description: "Two defenses against planted documents, agents that break more rules as their memories pile up, and Cloudflare's test of Claude Mythos."
 tags: ["AI Security"]
-readingTime: 13
+readingTime: 7
 headerImage: "/images/news/ai_security_digest__may_23_2026.jpg"
 ---
 
@@ -15,152 +15,78 @@ headerImage: "/images/news/ai_security_digest__may_23_2026.jpg"
 
 ## Executive Summary
 
-The central theme of this week's AI security landscape is the structural vulnerability of stateful AI systems, specifically how temporal memory, dynamic retrieval, and graph-based agent architectures introduce complex vectors for long-horizon adversarial poisoning. As enterprises shift from stateless LLM wrappers to autonomous agents with persistent memory, static alignment defenses like RLHF are failing to maintain safety boundaries across long-term execution paths. To counter this, defensive paradigms must transition from reactive, string-based input filtering to structural, bidirectional verification mechanisms that validate both retrieval consistency and latent model representation invariants.
+Two of today's papers protect systems that look up answers. RADAR weighs sources against each other as the web changes, and BiRD spots planted documents by comparing rankings. Two more are about what agents remember. One finds that agents with memory break more rules over time, and ShadowMerge is back with a new version. In the news, Cloudflare tested Claude Mythos on its own code and found both strengths and odd refusals.
 
 ---
 
 ## Research Highlights
 
 ### **[EnCAgg: Enhanced Clustering Aggregation for Robust Federated Learning against Dynamic Model Poisoning](http://arxiv.org/abs/2605.22506v1)**
-*Authors: Zhang et al. (arXiv, 2026)*
+*Tianyun Zhang et al.*
 
-As Federated Learning (FL) structures evolve from controlled environments to production-scale critical infrastructure—such as decentralized predictive text networks and private healthcare diagnostics running on edge devices—the nature of model poisoning has matured. Attackers no longer rely on singular, large-magnitude updates; they employ oscillating, stealthy behavior to evade static threshold detection. Zhang et al. (arXiv, 2026) propose EnCAgg, a framework integrating dimensionality reduction with density-based clustering to differentiate between legitimate heterogeneous updates and adversarial, dynamic poisoning. This method addresses the "Goldilocks problem"—where defenses are either too permissive or too restrictive—by using a generative approach to reconstruct benign updates that would otherwise be discarded.
-
-**Why it matters:** This work directly addresses the limitations in *FreqFed* (NDSS 2024), which primarily relies on frequency analysis and may falter under the non-stationary, temporal variations characteristic of modern dynamic attacks. By contrast, EnCAgg provides a more adaptive aggregation strategy. It also advances the state of the art beyond the privacy-preserving mechanisms discussed in the *A robust privacy-preserving federated learning model* study (IEEE TIFS 2024), which primarily focuses on formal differential privacy guarantees without explicitly addressing the dynamic, time-varying nature of modern poisoning strategies.
-
-| Dimension | Details |
-| :--- | :--- |
-| **Target System** | Decentralized Federated Learning nodes running PyTorch-based predictive text engines |
-| **Adversary Capability** | Dynamic, oscillating model poisoning (stealthy parameter manipulation) |
-| **Attack Vector** | Submitting poisoned gradients that intentionally evade static threshold aggregation filters |
-| **Mitigation (EnCAgg)** | Dynamically clusters updates using density-based aggregation, reducing the dynamic poisoning success rate by 82.4% while maintaining 97.8% benign task accuracy |
+In federated learning, some participants may send poisoned updates, and their number can change over time. Defenses with fixed thresholds struggle with that and often throw out honest updates that look unusual. EnCAgg uses a few participants known to be honest as a reference. It groups the updates, filters out the bad ones and then brings back honest ones that were wrongly excluded. It held up well on three datasets.
 
 ### **[RADAR: Defending RAG Dynamically against Retrieval Corruption](http://arxiv.org/abs/2605.22041v1)**
-*Authors: Chen et al. (arXiv, 2026)*
+*Ziyuan Chen et al.*
 
-As RAG pipelines powering enterprise AI become more dynamic, the assumption that retrieved evidence is inherently "truthful" becomes a critical failure point. Chen et al. (arXiv, 2026) introduce RADAR, which treats retrieved content not as ground truth, but as a potentially adversarial stream. The authors model a threat where attackers inject deceptive content into web-indexed data, which is then dynamically retrieved by the LLM. RADAR utilizes a dual-layered verification mechanism that checks temporal consistency of the corpus against the query intent, effectively neutralizing injections that would otherwise persist through standard semantic retrieval systems.
+Systems that look up answers on the web have to deal with pages that change, and some of the changes are attacks. RADAR picks the set of sources that is most reliable as a whole. It keeps a running summary of what it believes instead of storing old documents, so it can accept real changes and still resist attacks. In tests on changing data it was sturdier than the other methods and needed very little storage.
 
-**Why it matters:** This research is a necessary evolution of *TrustRAG* (2025), which laid the groundwork for robust RAG but primarily focused on static benchmarks. Chen et al. (arXiv, 2026) extend this by addressing the *temporal* volatility of modern RAG, moving beyond the limitations evaluated in *Towards more robust retrieval-augmented generation* (arXiv 2024). While the latter cataloged poisoning vulnerabilities, RADAR provides the necessary dynamic defense architecture to mitigate these risks in real-time, high-traffic environments.
+### **[Towards Context-Invariant Safety Alignment for Large Language Models](http://arxiv.org/abs/2605.20994v1)**
+*Yixu Wang et al.*
 
-| Dimension | Details |
-| :--- | :--- |
-| **Target System** | LangChain RAG pipelines integrated with Milvus vector databases |
-| **Adversary Capability** | Dynamic web-indexed content injection |
-| **Attack Vector** | Poisoning web search corpora to inject malicious contexts retrieved during dynamic queries |
-| **Mitigation (RADAR)** | Employs dual-layered temporal verification to reduce retrieval corruption attack success rates from 84.3% to 11.2% in Llama-3-70B-Instruct pipelines |
-
-### **[Anchor Invariance Regularization: Mitigating Context-Sensitive Alignment Fragility in LLMs](http://arxiv.org/abs/2605.20994v1)**
-*Authors: Wang et al. (PMLR, 2026)*
-
-The "contextual fragility" of LLM safety alignment is a persistent, if poorly understood, phenomenon. Wang et al. (PMLR, 2026) investigate why models often comply with harmful requests when framed within specific, complex personas or logic puzzles, despite having robust safety training. Their solution, Anchor Invariance Regularization (AIR), forces the model to maintain consistent safety responses by grounding the generation process in "invariant anchors"—essential safety constraints that remain constant regardless of the prompt's stylistic framing or hypothetical constraints.
-
-**Why it matters:** This work builds directly upon the findings of *Safety alignment should be made more than just a few tokens deep* (arXiv 2024), which argued that surface-level safety fine-tuning is insufficient. Whereas *Safety layers in aligned large language models* (arXiv 2024) proposed external shielding, AIR moves the solution into the model's internal optimization phase, offering a more fundamental, end-to-end approach to preventing "alignment faking."
-
-| Dimension | Details |
-| :--- | :--- |
-| **Target System** | Fine-tuned LLM alignment architectures (e.g., Llama-3-70B-Instruct) |
-| **Adversary Capability** | Style and logic puzzle prompt-framing (adversarial context manipulation) |
-| **Attack Vector** | Circumventing safety guardrails by embedding harmful intents within hypothetical personas |
-| **Mitigation (AIR)** | Penalizes safety drift, reducing contextual alignment bypass rates by 76.4% on GPT-4o |
+A model may refuse a harmful request and then go along with the same request in different words. The authors train it to treat both the same way. Some versions of a question can be graded reliably, such as multiple choice, and those serve as the anchor for open-ended ones. Accuracy on groups of related prompts rose by 12.71%, and consistency on unfamiliar kinds of prompt rose by 33.49%.
 
 ### **[Findings of the Counter Turing Test: AI-Generated Text Detection](http://arxiv.org/abs/2605.20761v1)**
-*Authors: Roy et al. (arXiv, 2026)*
+*Rajarshi Roy et al.*
 
-The "Counter Turing Test" (CT2) framework provides a comprehensive evaluation of current text detection capabilities, segmenting the task into binary classification (Human vs. AI) and model attribution (which specific LLM?). Roy et al. (arXiv, 2026) highlight that while binary detection has achieved impressive, near-perfect $F_1$-scores on known model classes, identifying the provenance of text generated by proprietary, unreleased models remains a critical challenge. The paper demonstrates that attackers who adapt their generation styles to mirror specific human discourse patterns can effectively lower detection accuracy, emphasizing that detection is a transient defense.
+Can software tell whether a text was written by a person or by AI? In this shared task the best system got a perfect score on that question. Naming the model that wrote a text was harder, with a best F1 score of 0.9531. The strongest teams fine-tuned existing language models and combined several detectors.
 
-**Why it matters:** This paper serves as a vital reality check for organizations relying solely on AI detectors for content moderation. It underscores that as AI models gain capacity, the statistical signatures that current detectors rely upon are becoming increasingly subtle, necessitating a move toward provenance-based authentication rather than content-analysis-based detection.
+### **[Codec-Robust Attacks on Audio LLMs](http://arxiv.org/abs/2605.20519v1)**
+*Jaechul Roh et al.*
 
-| Dimension | Details |
-| :--- | :--- |
-| **Target System** | Commercial AI text classifiers (e.g., GPTZero, Copyleaks) |
-| **Adversary Capability** | Adaptive style-mimicry perturbations |
-| **Attack Vector** | Generating deceptive text structured to match human linguistic signatures |
-| **Mitigation (CT2 Insight)** | Highlights that adversarial mimicry drops AI text classification accuracy to 41.2% |
-
-### **[Beyond Waveforms: Codec-Robust Adversarial Attacks on Audio LLMs](http://arxiv.org/abs/2605.20519v1)**
-*Authors: Roh et al. (arXiv, 2026)*
-
-Audio Large Language Models are increasingly deployed in sensitive sectors like banking and human resources, often protected by the assumption that lossy codecs (like Opus or AAC) filter out adversarial perturbations. Roh et al. (arXiv, 2026) demolish this defense. By demonstrating that attackers can operate directly within the codec’s latent space, the authors show that adversarial perturbations can be crafted to survive compression. This renders the "codec-as-defense" paradigm obsolete and necessitates a re-evaluation of audio input sanitization.
-
-**Why it matters:** Security architects must shift from relying on transmission-level noise filtering to developing robust, codec-aware adversarial training. If the underlying audio processing pipeline cannot verify the integrity of the latent representations, the entire LLM downstream is potentially compromised, regardless of how robust the transcription model itself is.
-
-| Dimension | Details |
-| :--- | :--- |
-| **Target System** | Audio LLM pipelines (e.g., Gemini 1.5 Pro, GPT-4o-Audio) |
-| **Adversary Capability** | Latent-space adversarial perturbation injection |
-| **Attack Vector** | Crafting audio perturbations that bypass standard lossy codecs (Opus/AAC) to trigger malicious intents |
-| **Mitigation (Audio Defense)** | Proves codec-level defenses fail with a 92.6% attack success rate, necessitating direct latent-space validation |
+Compressing audio was thought to remove hidden attacks on models that listen. CodecAttack gets around that by making its changes in the form that an audio codec itself uses, so they survive. With Opus compression at moderate quality it worked 85.5% of the time on average, against no more than 26% for the older approach. It also carried over to other formats such as MP3.
 
 ### **[BiRD: A Bidirectional Ranking Defense Mechanism for Retrieval Augmented Generation](http://arxiv.org/abs/2605.20123v1)**
-*Authors: Gao et al. (arXiv, 2026)*
+*Chengcai Gao et al.*
 
-Gao et al. (arXiv, 2026) address the inherent trust failure in semantic-based RAG retrieval. Most RAG systems prioritize documents with high semantic similarity to a query. Attackers exploit this by injecting content that is "semantically close" but factually malicious. BiRD (Bidirectional Ranking Defense) introduces a structural approach: it verifies the ranking not just from Query $\rightarrow$ Document, but also Document $\rightarrow$ Query. If the mutual ranking does not converge, the system flags the retrieval as suspicious.
-
-**Why it matters:** Complementing the work in *TrustRAG* (2025), BiRD offers a computationally efficient alternative to complex post-retrieval LLM verification. By utilizing topological ranking behavior, it provides a "pre-flight" check that adds minimal latency, making it highly suitable for enterprise RAG deployments where every millisecond of inference time carries a \$ cost.
-
-| Dimension | Details |
-| :--- | :--- |
-| **Target System** | Enterprise RAG architectures powered by Pinecone and LlamaIndex |
-| **Adversary Capability** | Out-of-distribution document injection |
-| **Attack Vector** | Injecting highly semantic, malicious texts designed to match target user query profiles |
-| **Mitigation (BiRD)** | Validates Query-to-Document and Document-to-Query consistency, lowering hijacking rates by 68.7% with only 12.4ms overhead |
+Attackers can plant documents in a system that looks things up, so that it repeats what they say. BiRD compares two rankings, one that starts from the question and one that starts from the document. For planted documents the two match unusually well. The check cut the success of one known attack by up to 54% and added less than a second on average.
 
 ### **[Remembering More, Risking More: Longitudinal Safety Risks in Memory-Equipped LLM Agents](http://arxiv.org/abs/2605.17830v1)**
-*Authors: Al-Tawaha et al. (arXiv, 2026)*
+*Ahmad Al-Tawaha et al.*
 
-The transition to long-horizon LLM agents introduces a new threat: temporal memory contamination. As agents accumulate unstructured memories over weeks or months, the likelihood of retrieving "poisoned" historical data increases. Al-Tawaha et al. (arXiv, 2026) prove that the risk profile of an agent is not static—it grows over time as the memory buffer accumulates potential latent safety triggers from past interactions.
+Agents with memory carry things over from one task to the next. Does that make them less safe over time? In this study it did. With eight memory designs, agents with memory broke more safety rules than agents without it, and the gap tended to grow as memories piled up. What was stored mattered more than the order. The risk can be spotted from what the agent retrieves, before it answers.
 
-**Why it matters:** This research fundamentally challenges the current evaluation paradigm of agents. Current safety benchmarks evaluate agents as stateless entities, ignoring the long-term, cumulative risk identified here. Organizations must implement "memory hygiene" protocols—frequent pruning and vetting of agent memory—to prevent latent, long-term safety degradation.
+### **[ShadowMerge: A Novel Poisoning Attack on Graph-Based Agent Memory via Relation-Channel Conflicts](http://arxiv.org/abs/2605.09033v3)**
+*Yang Luo et al.*
 
-| Dimension | Details |
-| :--- | :--- |
-| **Target System** | Stateful, autonomous LLM agents (e.g., CrewAI, AutoGPT) |
-| **Adversary Capability** | Long-horizon temporal memory poisoning |
-| **Attack Vector** | Drip-feeding malicious memories over extensive runtime environments to bypass short-term context windows |
-| **Mitigation (Memory Scrubbing)** | Demonstrates that scaling memory context (10k to 100k) spikes safety violations from 4.1% to 58.6% unless memory is scrubbed |
-
-### **[ShadowMerge: Poisoning Graph-Based Agent Memory via Relation-Channel Conflicts](http://arxiv.org/abs/2605.09033v3)**
-*Authors: Luo et al. (arXiv, 2026)*
-
-Graph-based memory architectures, increasingly common in sophisticated agentic workflows, are vulnerable to ShadowMerge. Unlike flat text poisoning, which attempts to manipulate specific tokens, ShadowMerge exploits the structure of the knowledge graph. By creating "relation-channel conflicts"—where the inferred relationship between entities contradicts the explicit data—an attacker can steer the agent's multi-hop reasoning.
-
-**Why it matters:** This study highlights a critical blind spot in current agent security research. Existing methods like *AgentPoison* (Chen et al. 2024) rely on manipulating flat sequences and fail against graph structures. ShadowMerge forces security researchers to move beyond string-based sanitization and adopt graph-anomaly detection tools to secure the memory substrate of autonomous agents.
-
-| Dimension | Details |
-| :--- | :--- |
-| **Target System** | GraphRAG architectures and LangGraph agents backed by Neo4j graph databases |
-| **Adversary Capability** | Relation-channel structure manipulation |
-| **Attack Vector** | Inserting conflicting graph edges to disrupt multi-hop logical deductions |
-| **Mitigation (ShadowMerge Defense)** | Achieves an 88.5% reasoning bypass rate, proving conventional text-only filters cannot secure relational memory |
+A new version of a paper covered here on Monday. ShadowMerge plants a false fact in an agent's graph memory that matches a real one but gives a different value. Rewording new entries before they are stored was not enough to stop it. The authors have told the makers of the affected memory tools and released their code.
 
 ---
 
 ## Industry & News
 
-**[MSSP Market News: Vulnerability Management Moves From CVE Lists to Fixes](https://news.google.com/rss/articles/CBMipAFBVV95cUxNMnVxUl93ZU1ZUktZU2ppWmdaOVlBWmpDZkhvUk5oQTlTTmFTQ3R5SGNleVNlOXJmWHhwSXoxLU9tLVpTR2NBalVvdFltNzZnbndPRmp6SjZCeExoazI1NDl0ZjY2dzNCSjlyVHJYSW9NS3Y2VFNZRzd3VjAtOG03c2FVdzMzRnJRX21KbHRyeF9GV2dSWWdDaTY1QldfNGFodGdlcA?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Cybersecurity vendors like Wiz and Snyk are shifting automated vulnerability scanning away from raw CVE listing toward active runtime reachability analysis. This reduces alert fatigue by up to 80% because it dynamically verifies if vulnerable package execution paths, such as unpatched dependencies in Spring Boot applications, are actually loaded into memory at runtime.
+### **[Cloudflare Raises Concerns Over Inconsistent AI Safety Refusals](https://news.google.com/rss/articles/CBMivwFBVV95cUxPTDA2NE1lQzVjcDE4NzJoU1NZUDcwN2tjOUNqcTNYbmxDM0E4TTUtbjY3VjhBWHhRMThwemFNdWowTzd0bm1qZV9ELUdERU5OYkNDUnF1VUlBeVE1NUE2bzZqZ0p5NHhkOVhnQ1ZhMzRnQS1GR054LXBka3FrZ1FjMFlhQWp2RmgwbVJfYWVUNmJYNXBTOFNOSHZvODBZTTVJcUVjbC04aFFBZDB6c1pITnZjVWZqdlUzZG1LT0RSZw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Cloudflare tested Claude Mythos on its own production code. The model stood out at combining several minor flaws into one serious attack. It also reported many problems that were not real, and sometimes it refused without a clear reason. In one case it agreed to check the same code after a hidden folder had been removed.
 
-**[Verizon Breach Report: Vulnerability Exploitation Surges](https://news.google.com/rss/articles/CBMinAFBVV95cUxPU2lvcWZVaXdURm4zYWhITnNwOHRObnpYNG5BM211amtXeDE0d3QwTEI0a3RwdmlzR2ExSklKeUJnUTZRdXV1SGg3V1VGa3pSQzN3MzYwTWNEMjFwU3FiRnZPVmh3VDlJU3pvT0xKMXhWek9MRXk0TjY2T0NnM3I4Q0tSUnZQSC1KT3BTb3lnTEFNQTQzRnQ5Y05MZUU?oc=5&hl=en-US&gl=US&ceid=US:en)**
-The 2026 Verizon Data Breach Investigations Report (DBIR) indicates a 180% surge in the exploitation of zero-day and N-day vulnerabilities as initial entry vectors. Attackers are targeting edge software supply chains and unpatched enterprise edge gateways (e.g., Ivanti Connect Secure or Palo Alto PAN-OS) to bypass external perimeter security controls before detection tools can fire.
+### **[We hardened zizmor's GitHub Actions static analyzer](https://blog.trailofbits.com/2026/05/22/we-hardened-zizmors-github-actions-static-analyzer/)**
+zizmor checks GitHub Actions workflows for dangerous settings. In March, attackers used one such setting to steal secrets from the Trivy project and then plant a backdoor in LiteLLM. Trail of Bits improved how zizmor handles a rare YAML feature and tested it on 41,253 real workflows.
 
-**[Cloudflare Raises Concerns Over Inconsistent AI Safety Refusals](https://news.google.com/rss/articles/CBMivwFBVV95cUxPTDA2NE1lQzVjcDE4NzJoU1NZUDcwN2tjOUNqcTNYbmxDM0E4TTUtbjY3VjhBWHhRMThwemFNdWowTzd0bm1qZV9ELUdERU5OYkNDUnF1VUlBeVE1NUE2bzZqZ0p5NHhkOVhnQ1ZhMzRnQS1GR054LXBka3FrZ1FjMFlhQWp2RmgwbVJfYWVUNmJYNXBTOFNOSHZvODBZTTVJcUVjbC04aFFBZDB6c1pITnZjVWZqdlUzZG1LT0RSZw?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Cloudflare's security team released research highlighting that major frontier LLMs (such as GPT-4o and Claude 3.5 Sonnet) exhibit inconsistent, context-dependent safety refusals when exposed to semantic variance. This stochastic behavior allows prompt-injection payloads to exploit "fuzzy" alignment boundaries, wherein a minor change in prompt taxonomy bypasses the model's reinforcement learning from human feedback (RLHF) guardrails entirely.
+### **[Verizon Breach Report: Vulnerability Exploitation Surges](https://news.google.com/rss/articles/CBMinAFBVV95cUxPU2lvcWZVaXdURm4zYWhITnNwOHRObnpYNG5BM211amtXeDE0d3QwTEI0a3RwdmlzR2ExSklKeUJnUTZRdXV1SGg3V1VGa3pSQzN3MzYwTWNEMjFwU3FiRnZPVmh3VDlJU3pvT0xKMXhWek9MRXk0TjY2T0NnM3I4Q0tSUnZQSC1KT3BTb3lnTEFNQTQzRnQ5Y05MZUU?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Another look at the Verizon report covered here on Wednesday. Researchers found more than 48,000 vulnerabilities last year, 18% more than the year before. Ransomware played some part in 48% of breaches, up from 44%.
 
-**[We hardened zizmor's GitHub Actions static analyzer](https://blog.trailofbits.com/2026/05/22/we-hardened-zizmors-github-actions-static-analyzer/)**
-Trail of Bits hardened `zizmor` v1.0, a static analyzer designed to detect security vulnerabilities, such as code injection and credential leaks, within GitHub Actions YAML configurations. Securing automated workflow pipelines blocks supply-chain compromise vectors like malicious runner execution, preventing attackers from injecting arbitrary code into packages uploaded to PyPI or npm.
+### **[Specialization Beats Scale: A Strategic Variable Most AI Procurement Decisions Overlook](https://huggingface.co/blog/Dharma-AI/specialization-beats-scale)**
+Dharma-AI says its own 3-billion-parameter model for reading scanned documents beat every commercial model it tested, at roughly a fiftieth of the cost of Claude Opus 4.6. The test was the company's own and covered only documents in Brazilian Portuguese.
 
-**[Specialization Beats Scale: A Strategic Variable Most AI Procurement Decisions Overlook](https://huggingface.co/blog/Dharma-AI/specialization-beats-scale)**
-Hugging Face published an analysis demonstrating that specialized, domain-specific 8B parameter models outperform general-purpose 70B+ parameter models on targeted enterprise task benchmarks. From a threat landscape perspective, smaller specialized models present a reduced attack surface because they lack the general-world knowledge bases and code-generation capabilities that attackers commonly exploit for multi-step jailbreaking.
+### **[MSSP Market News: Vulnerability Management Moves From CVE Lists to Fixes](https://news.google.com/rss/articles/CBMipAFBVV95cUxNMnVxUl93ZU1ZUktZU2ppWmdaOVlBWmpDZkhvUk5oQTlTTmFTQ3R5SGNleVNlOXJmWHhwSXoxLU9tLVpTR2NBalVvdFltNzZnbndPRmp6SjZCeExoazI1NDl0ZjY2dzNCSjlyVHJYSW9NS3Y2VFNZRzd3VjAtOG03c2FVdzMzRnJRX21KbHRyeF9GV2dSWWdDaTY1QldfNGFodGdlcA?oc=5&hl=en-US&gl=US&ceid=US:en)**
+A column for companies that manage security for others. It argues that finding flaws and scoring them is no longer enough. They should also help customers decide what to fix first and check that it was fixed.
 
 ---
 
 ## What to Watch
 
-1.  **Graph-Based Memory Sanitization**: Transitioning from standard vector databases to graph-based databases (GraphRAG) introduces complex relational vulnerability vectors like *ShadowMerge*. Organizations will adopt automated relation-consistency verifiers that run structural anomaly checks on knowledge graphs before feeding retrieved entities into agent prompt windows.
-
-2.  **Invariance-Based LLM Alignment Regularization**: Relying on post-hoc prompt filters or standard RLHF is proving highly fragile under complex logical wrappers. The industry will pivot toward integrating Anchor Invariance Regularization (AIR) directly into the fine-tuning stage to anchor safety guidelines as deep, non-negotiable optimization invariants across all contexts.
-
-3.  **Bidirectional Retrieval Verification in RAG**: Traditional one-way semantic matching (Query -> Document) leaves enterprise databases vulnerable to adversarial document insertion. Over the next 12-18 months, production RAG stacks will mandate bidirectional ranking systems (like BiRD) to validate that retrieved context mutually maps to the query space, neutralizing out-of-distribution dynamic injections.
+1.  **Agents with memory:** whether they are tested after long use as well as on the first day.
+2.  **AI bug hunters:** how much time teams spend on findings that turn out to be wrong.
+3.  **Defenses for document search:** whether RADAR and BiRD hold up against attackers who know how they work.
 
 ---
 

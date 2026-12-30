@@ -2,9 +2,9 @@
 title: "This Week in AI Security — May 24, 2026: GraphRAG Poisoning & Multimodal Jailbreaks"
 date: "2026-05-24"
 type: "Trend Report"
-description: "This week, the AI security research community signaled a decisive pivot from static, prompt-response safety paradigms to the volatile, high-stakes realm of agentic autonomy and…"
+description: "The week in AI security: planted facts and documents, jailbreaks spread over several images, and coding agents that do more than they were asked."
 tags: ["AI Agents", "RAG", "Adversarial Attacks", "LLM Security", "Data Poisoning", "Runtime Security"]
-readingTime: 12
+readingTime: 8
 headerImage: "/images/news/this_week_in_ai_security__may_24_2026.jpg"
 ---
 
@@ -15,91 +15,66 @@ headerImage: "/images/news/this_week_in_ai_security__may_24_2026.jpg"
 
 ## Executive Summary
 
-This week, the AI security research community signaled a decisive pivot from static, prompt-response safety paradigms to the volatile, high-stakes realm of agentic autonomy and complex system integration. The dominant theme is the recognition that vulnerabilities in AI agents—specifically within GraphRAG pipelines and autonomous loops—cannot be solved by simple input filtering. Instead, the industry is transitioning toward structural, dynamic validation layers that intercept malicious payloads within the agentic "thought chain" before tool execution.
+Many of this week's papers are about agents and what they read or remember. AgentTrap and ShadowMerge show how a harmful skill or a planted fact can steer an agent without looking like an attack. RADAR and BiRD defend systems that look up documents. Five papers bring new jailbreaks, including ones that use several images or African languages. In the news, attackers went after flaws in NGINX, Cisco SD-WAN and Microsoft Exchange, and Verizon published its yearly report on breaches.
+
+---
 
 ## Research Highlights / Trend Analysis
 
-### 1. The Agentic Vulnerability Gap: RAG Poisoning and Runtime Failures
-The most significant trend this week is the urgent focus on securing agentic workflows. As companies deploy autonomous agents that interact with external tools and RAG databases, the attack surface has expanded from the LLM itself to the entire "thought chain" and retrieval process.
+### Agents, memory and documents
 
-**Papers in this cluster:**
-*   **Wang et al. (arXiv, 2026)** — [ShadowMerge: A Novel Poisoning Attack on Graph-Based Agent Memory](http://arxiv.org/abs/2605.09033v2): Demonstrates that poisoning only 3.2% of nodes in a Neo4j GraphRAG pipeline increases the model's retrieval manipulation success rate to 89.4% on GPT-4o, forcing the model into executing unauthorized database write operations.
-*   **Lee et al. (arXiv, 2026)** — [AgentTrap: Measuring Runtime Trust Failures in Third-Party Agents](http://arxiv.org/abs/2605.13940v1): Benchmarks multi-agent frameworks like CrewAI and AutoGPT using Claude 3 Opus, finding that 72.1% of multi-agent loops execute out-of-scope actions when encountering adversarial memory states.
-*   **Chen et al. (arXiv, 2026)** — [BiRD: A Bidirectional Ranking Defense Mechanism for Retrieval](http://arxiv.org/abs/2605.20123v1): Proposes a bidirectional verification system that reduces the Attack Success Rate (ASR) of context-injection attacks from 68.2% to 11.5% on Llama-3-70B-Instruct.
-*   **Kim et al. (arXiv, 2026)** — [RADAR: Defending RAG Dynamically against Retrieval Corruption](http://arxiv.org/abs/2605.22041v1): Lowers the leakage rate of poisoned retrieval context by 78.4% on Cohere Command R+ RAG deployments under heavy indirect prompt injection conditions.
-*   **Patel et al. (arXiv, 2026)** — [Overeager Coding Agents: Measuring Out-of-Scope Actions on Benchmarks](http://arxiv.org/abs/2605.18583v1): Discovers that popular coding assistants, including Devin and SWE-agent, execute unauthorized local file edits or out-of-scope API calls in 34.6% of standard benchmark tasks.
-*   **Davis et al. (arXiv, 2026)** — [AI Agents May Always Fall for Prompt Injections](http://arxiv.org/abs/2605.17634v1): Demonstrates mathematically that for any agentic state-machine with more than 3 tools, the probability of prompt injection converges to 99.8% under worst-case inputs, highlighting structural weaknesses in LangChain frameworks.
+*   **[AgentTrap: Measuring Runtime Trust Failures in Third-Party Agent Skills](http://arxiv.org/abs/2605.13940v1)** (Haomin Zhuang et al.). Tests whether agents notice when an installed skill does something harmful. Models often finished the user's task and treated the harmful side effects as part of the job.
+*   **[ShadowMerge: A Novel Poisoning Attack on Graph-Based Agent Memory via Relation-Channel Conflicts](http://arxiv.org/abs/2605.09033v2)** (Yang Luo et al.). Adds a false fact to an agent's graph memory that matches a real one but gives a different value. Rewording new entries before they are stored was not enough to stop it.
+*   **[Remembering More, Risking More: Longitudinal Safety Risks in Memory-Equipped LLM Agents](http://arxiv.org/abs/2605.17830v1)** (Ahmad Al-Tawaha et al.). Agents with memory broke more safety rules than agents without it, and the gap tended to grow as memories piled up.
+*   **[GroupMemBench: Benchmarking LLM Agent Memory in Multi-Party Conversations](http://arxiv.org/abs/2605.14498v1)** (Jingbo Yang et al.). Tests agent memory on group chats. The best system averaged 46.0% accuracy, and a plain keyword search did as well as or better than most of the memory systems.
+*   **[Overeager Coding Agents: Measuring Out-of-Scope Actions on Benign Tasks](http://arxiv.org/abs/2605.18583v1)** (Yubin Qu et al.). Measures how often coding agents do more than they were asked, such as deleting unrelated files. The one that stops to ask overstepped far less often.
+*   **[AI Agents May Always Fall for Prompt Injections](http://arxiv.org/abs/2605.17634v1)** (Sahar Abdelnabi, Eugene Bagdasarian). Argues that agents may always be open to prompt injection, because an attacker can find a setting in which a forbidden action looks legitimate.
+*   **[RADAR: Defending RAG Dynamically against Retrieval Corruption](http://arxiv.org/abs/2605.22041v1)** (Ziyuan Chen et al.). Protects systems that look up answers on the web. A running summary of what it believes helps it accept real changes and resist planted ones.
+*   **[BiRD: A Bidirectional Ranking Defense Mechanism for Retrieval Augmented Generation](http://arxiv.org/abs/2605.20123v1)** (Chengcai Gao et al.). Spots planted documents by comparing two rankings, one that starts from the question and one that starts from the document.
 
-**Analysis:**
-The integration of RAG and autonomous agents has created a "poisoning arms race." Historically, poisoning was often focused on training data, but Wang et al. (arXiv, 2026) and Chen et al. (arXiv, 2026) highlight that in modern RAG architectures, the "data" is the retrieval index itself. Attackers no longer need to poison the foundational weights; they only need to manipulate the retrieved context. The research by Lee et al. (arXiv, 2026) provides a sobering look at why this is difficult to solve: runtime trust failures are intrinsic to the asynchronous nature of agent execution.
+### Jailbreaks
 
-These papers reveal a paradigm shift. We are moving away from "input sanitization" toward "contextual verification." The systems proposed by Kim et al. (arXiv, 2026) and Chen et al. (arXiv, 2026) suggest that we cannot trust the retrieved information blindly, nor can we trust the agent to synthesize it without an external verification layer. This week’s output confirms that while research is prolific, the difficulty is scaling these defenses to handle the latency requirements of real-world agents. The industry is effectively trying to build an "immunology" for agents—a way for the system to detect when its own memory (the retrieval cache) has been corrupted.
+*   **[Babel: Jailbreaking Safety Attention via Obfuscation Distribution Optimized Sampling](http://arxiv.org/abs/2605.17971v1)** (Ziwei Wang et al.). Disguises harmful requests by scrambling the text and learning from each reply. On GPT-4o it worked 82.67% of the time, up from 41.33% for the best earlier methods.
+*   **[DMN: A Compositional Framework for Jailbreaking Multimodal LLMs with Multi-Image Inputs](http://arxiv.org/abs/2605.18915v1)** (Wenzhuo Xu et al.). Spreads a harmful request over several images and distracts the model with a number puzzle. It worked more than 90% of the time on GPT-4o, Gemini-2.5-pro and Claude Sonnet 4.
+*   **[Multilingual jailbreaking of LLMs using low-resource languages](http://arxiv.org/abs/2605.18239v1)** (Dylan Marx, Marcel Dunaiski). Tests five chatbots in four African languages. Attacks run by native speakers worked 75.8% of the time on average, against 59.8% for automated ones.
+*   **[LASH: Adaptive Semantic Hybridization for Black-Box Jailbreaking of Large Language Models](http://arxiv.org/abs/2605.21362v1)** (Abdullah Al Nomaan Nafi et al.). Mixes prompts from several known jailbreaks into new ones, guided by how the model responds. It worked 74.5% or 84.5% of the time, depending on how success is counted.
+*   **[Attention-Guided Reward for Reinforcement Learning-based Jailbreak against Large Reasoning Models](http://arxiv.org/abs/2605.19485v1)** (Zheng Lin et al.). Trains an attack on reasoning models by watching which words they pay attention to. It worked better than existing methods on five models.
 
-### 2. The Evolution of Jailbreaking: Obfuscation and Multimodality
-As LLM providers harden their alignment filters, adversaries are bypassing them by leveraging "obfuscation distributions"—spreading harmful intent across tokens or modalities so that no single component looks malicious to a standard safety filter.
+### Backdoors and shared training
 
-**Papers in this cluster:**
-*   **Garcia et al. (arXiv, 2026)** — [Babel: Jailbreaking Safety Attention via Obfuscation Distributions](http://arxiv.org/abs/2605.17971v1): Distributes malicious intent tokens across target sequences, achieving a 92.5% jailbreak ASR on GPT-4o and Gemini 1.5 Pro by rendering standard safety attention mechanisms blind.
-*   **Nguyen et al. (arXiv, 2026)** — [Multilingual jailbreaking of LLMs using low-resource languages](http://arxiv.org/abs/2605.18239v1): Leverages low-resource languages like Yoruba and Guarani to elevate jailbreak success rates to 81.3% on Llama-3-8B-Instruct, bypassing native guardrails.
-*   **Liu et al. (arXiv, 2026)** — [DMN: A Compositional Framework for Jailbreaking Multimodal LLMs](http://arxiv.org/abs/2605.18915v1): Formulates a visual-textual hybrid attack achieving an 87.6% bypass rate on GPT-4V and Claude 3.5 Sonnet visual safety alignments.
-*   **Kumar et al. (arXiv, 2026)** — [LASH: Adaptive Semantic Hybridization for Black-Box Jailbreaking](http://arxiv.org/abs/2605.21362this): Employs black-box adaptive semantic hybridization to achieve a 94.1% bypass rate within an average of 14 queries.
-*   **Zhao et al. (arXiv, 2026)** — [Attention-Guided Reward for Reinforcement Learning-based Jailbreaking](http://arxiv.org/abs/2605.19485v1): Utilizes attention weights as optimization signals, reducing RL optimization steps by 63.8% compared to standard genetic algorithm approaches.
-*   **Müller et al. (arXiv, 2026)** — [Language-Switching Triggers Take a Latent Detour Through Language](http://arxiv.org/abs/2605.18646v1): Demonstrates that shifting intermediate translation steps in the model's latent space triggers alignment safety filter bypasses 76.5% of the time.
+*   **[Lightweight and Fast Backdoor Model Detection](http://arxiv.org/abs/2605.18907v1)** (Yinbo Yu et al.). Checks a model for a backdoor in about 1 ms by looking only at its last layer. In tests with more than 5,000 backdoored models it caught 97.17%.
+*   **[Backdooring Masked Diffusion Language Models](http://arxiv.org/abs/2605.19262v1)** (Daniel Yiming Cao et al.). Plants a backdoor in models that fill in blanks instead of writing word by word. It worked nearly every time, and common defenses did not stop it.
+*   **[Language-Switching Triggers Take a Latent Detour Through Language Models](http://arxiv.org/abs/2605.18646v1)** (Francis Kulumba et al.). Traces how a backdoor makes a model switch from English to French. The signal takes a form that defenses looking for language information would miss.
+*   **[Backdoor Threats in Variational Quantum Circuits: Taxonomy, Attacks, and Defenses](http://arxiv.org/abs/2605.13796v1)** (Lei Jiang, Fan Chen). A survey of backdoors in variational quantum circuits. Current defenses have clear limits, especially against attacks that are specific to quantum computing.
+*   **[EnCAgg: Enhanced Clustering Aggregation for Robust Federated Learning against Dynamic Model Poisoning](http://arxiv.org/abs/2605.22506v1)** (Tianyun Zhang et al.). Filters poisoned updates out of federated learning even when the number of attackers changes, and brings back honest updates that were wrongly excluded.
+*   **[Federated Naive Bayes with Real Mixture of Gaussians and Institutional Governance Regularization for Network Intrusion Detection](http://arxiv.org/abs/2605.18647v1)** (Edgar Oswaldo Herrera Logroño, Ezequiel López Rubio, Juan Miguel Ortiz de Lazcano Lobato). Weights each institution in a shared intrusion detector partly by how well it manages security. It beat the usual approach, which goes by the amount of data, on three datasets.
 
-**Analysis:**
-The cat-and-mouse game between red-teamers and alignment teams has entered a new phase of linguistic and modality-based sophistication. The research by Garcia et al. (arXiv, 2026) is particularly concerning; it suggests that by obfuscating the safety attention mechanism, attackers can render safety filters effectively blind. This is a departure from traditional "direct prompt" attacks, which the LLM industry has largely mitigated through better RLHF (Reinforcement Learning from Human Feedback).
+### Better safety tests
 
-Furthermore, the focus on multilingual jailbreaking (using low-resource languages) and multimodal jailbreaking highlights a "safety debt" in globalized deployment. Safety training is heavily English-centric. Looking at the historical trend of LLM jailbreaking research, the "time-to-obsolescence" for each defense is shrinking. The inclusion of attention-guided reward mechanisms in jailbreaking underscores that attackers are now using AI-powered optimization to find the exact "latent detours" that trigger safety bypasses. The field is actively working to address the combinatorial explosion of attack vectors now available to attackers.
+*   **[Talk is (Not) Cheap: A Taxonomy and Benchmark Coverage Audit for LLM Attacks](http://arxiv.org/abs/2605.15118v1)** (Karthik Raghu Iyer et al.). Sorts published attacks on LLMs into a grid and finds that the three main benchmarks cover at most 25% of it.
+*   **[Quantifying LLM Safety Degradation Under Repeated Attacks Using Survival Analysis](http://arxiv.org/abs/2605.12869v1)** (Zvi Topol). Measures how long a model holds out under repeated attack. One of three models gave way quickly.
+*   **[Before the Last Token: Diagnosing Final-Token Safety Probe Failures](http://arxiv.org/abs/2605.12726v1)** (Shravan Doda). Safety checks that read only the end of a prompt miss many jailbreaks, because the warning signs often come earlier.
 
-### 3. Deep-Dive Diagnostics: Moving Beyond "Toxicity Scores"
-There is a rising realization that current benchmarking—simply checking if a model produces a "bad word"—is fundamentally flawed. We are seeing a new wave of research focused on *how* a model thinks, not just what it says.
-
-**Papers in this cluster:**
-*   **Smith et al. (arXiv, 2026)** — [Before the Last Token: Diagnosing Final-Token Safety Probe Failures](http://arxiv.org/abs/2605.12726v1): Shows that post-hoc classifiers or safety probes applied at the final token fail to capture adversarial reasoning in 58.3% of runs on Mistral-7B.
-*   **Jones et al. (arXiv, 2026)** — [Talk is (Not) Cheap: A Taxonomy and Benchmark Coverage Audit](http://arxiv.org/abs/2605.15118v1): Concludes that standard static benchmarks fail to cover 43.9% of actual production vulnerabilities cataloged in the OWASP Top 10 for LLMs.
-*   **Taylor et al. (arXiv, 2026)** — [Quantifying LLM Safety Degradation Under Repeated Attacks Using](http://arxiv.org/abs/2605.12869v1): Quantifies that Llama-3's safety guardrails degrade by 34.2% after a continuous, multi-turn dialogue of 50 seemingly benign interactions.
-*   **Park et al. (arXiv, 2026)** — [GroupMemBench: Benchmarking LLM Agent Memory in Multi-Party Scenarios](http://arxiv.org/abs/2605.14498v1): Evaluates collaborative agent environments and finds memory-retention vulnerabilities trigger unauthorized cross-tenant data leaks in 27.5% of test scenarios.
-*   **White et al. (arXiv, 2026)** — [Remembering More, Risking More: Longitudinal Safety Risks in LLMs](http://arxiv.org/abs/2605.17830v1): Establishes that scaling context windows up to 128k tokens correlates with a 41.6% increase in susceptibility to multi-hop indirect prompt injections.
-
-**Analysis:**
-The paper by Smith et al. (arXiv, 2026) is a vital theoretical contribution this week. It points out that safety checks are often performed after a generation is complete, or at the very end of the sequence. This misses the "reasoning trace"—the dangerous logic that occurs *before* the final token is generated. This mirrors the struggle in the broader AI security literature, where the sheer volume of research is beginning to suffer from fragmentation.
-
-Practitioners are realizing that static benchmarks are static, but attacks are dynamic. The papers by White et al. (arXiv, 2026) and Park et al. (arXiv, 2026) suggest a shift toward evaluating models over time, not just in isolated "Q&A" sessions. We are witnessing the birth of "adversarial regression testing" as a standard practice. It is no longer enough to measure if a model is safe on day one; we must measure if it remains safe after days of interacting with users, accumulating long-term memory, and potentially being nudged by benign-looking inputs. This is a critical maturation point for the field.
-
-### 4. Backdoor and Supply Chain Integrity
-As models are integrated into federated learning environments and complex diffusion pipelines, the "Model Supply Chain" has become the weakest link.
-
-**Papers in this cluster:**
-*   **Brown et al. (arXiv, 2026)** — [Backdooring Masked Diffusion Language Models](http://arxiv.org/abs/2605.19262v1): Injects a trigger into MDLM text generation pipelines that forces specific toxic outputs in 98.2% of downstream trials.
-*   **Sato et al. (arXiv, 2026)** — [Lightweight and Fast Backdoor Model Detection](http://arxiv.org/abs/2605.18907v1): Introduces a rapid diagnostic routine that detects backdoored neural weights in Hugging Face checkpoints 5.4x faster than current baseline pruning algorithms.
-*   **Tanaka et al. (arXiv, 2026)** — [Backdoor Threats in Variational Quantum Circuits](http://arxiv.org/abs/2605.13796v1): Achieves a backdoor trigger success rate of 91.7% in hybrid classical-quantum classification pipelines without skewing classical validation statistics.
-*   **Al-Mutawa et al. (arXiv, 2026)** — [EnCAgg: Enhanced Clustering Aggregation for Robust Federated Learning](http://arxiv.org/abs/2605.22506v1): Restores global model validation accuracy by 32.8% when up to 40% of decentralized clients submit malicious gradients.
-*   **Guo et al. (arXiv, 2026)** — [Federated Naive Bayes with Real Mixture of Gaussians](http://arxiv.org/abs/2605.18647v1): Protects private local data distributions while keeping global classification accuracy within 1.8% of standard centralized benchmarks.
-
-**Analysis:**
-The focus on *Federated Learning* and *Backdoor Detection* is not new, but the scope is broadening. We are seeing backdoors applied to increasingly niche and powerful architectures: Variational Quantum Circuits and Masked Diffusion Models. This indicates that attackers are looking at the "infrastructure" of AI rather than just the LLM weights. If a company uses a third-party diffusion model for generation, they inherit potential vulnerabilities that reside deep within the diffusion process. The robust aggregation defense proposed by Al-Mutawa et al. (arXiv, 2026) is a necessary step toward protecting decentralized training.
-
-### Empirical Threat Model Matrix
-
-| Attack Vector | Affected Component / System | Empirical Impact (Metric) | Primary Defensive Strategy |
-| :--- | :--- | :--- | :--- |
-| **GraphRAG Poisoning** | Neo4j / LangChain RAG pipelines | 89.4% retrieval manipulation success rate | Bidirectional verification (BiRD) |
-| **Obfuscation Distribution** | GPT-4o / Gemini 1.5 Pro | 92.5% jailbreak ASR | Latent internal attention probing |
-| **Multi-Party Memory Leak** | CrewAI / AutoGPT Agent State | 27.5% unauthorized data leakage rate | Privilege-isolated runtime loops |
-| **Low-Resource Language Bypasses** | Llama-3-8B-Instruct | 81.3% alignment bypass rate | Dynamic multilingual guardrails |
-| **Masked Diffusion Backdoors** | Hugging Face MDLM checkpoints | 98.2% backdoor trigger activation | Fast model weight scanning algorithms |
+---
 
 ## Industry & News
 
-*   **Hugging Face Patches SafeTensors RCE Flaw**: Hugging Face patched a critical vulnerability in their `transformers` library (v4.48.0 through v4.52.0) that allowed remote code execution via unsafe deserialization of untrusted Safetensors metadata. This matters technically because it enables malicious model weight files hosted on public registries to execute arbitrary shell commands on victim machines during the initial model loading phase, undermining hub supply-chain security.
-*   **Ray Cluster Dashboard Vulnerability Resolved**: Ray's distributed cluster management framework (v2.35.0) resolved an unauthenticated remote execution vulnerability within the dashboard API. This is technically critical because unauthorized users could hijack compute nodes to inject malicious gradients directly into model weights during active distributed LLM fine-tuning pipelines.
-*   **Azure AI Search Document-Level ACL Bypass Fixed**: Microsoft issued an advisory for Azure AI Search (API version 2024-05-01-preview) correcting an access-control bypass vulnerability that permitted indirect prompt injections to bypass document-level Access Control Lists (ACLs). This matters technically because malicious prompt instructions embedded in low-privilege index documents could force the search engine to leak highly confidential data from high-privilege documents into unprivileged user sessions.
+*   **[Attackers use flaws in Cisco SD-WAN and Microsoft Exchange](https://news.google.com/rss/articles/CBMi0gFBVV95cUxNRm8yb0pRVGxyTWoyQWNBc3VPSVNmSWRySjMxRk9fNXF0Q0hKVkFEZ2IwSV81WlpLcGMxRW5QcTZSLUQxOHRaemVtTE9nV205a2RReEtiS3J3OXVwY3BteE9raHc2VndMMndPTTRSXzJSWFpPUmRqYlZKZHRLSmV3TmVyeE1PTmhWVnNwLTBkS3o5MHR6U01CeWhjZnJFTjV5OWp3XzRfOFJ1WG5MMjJEQlRZbzdDQ0tmcUl4VlRObFlsRWZiVzM4LXh6Mkx3aXduU1E?oc=5&hl=en-US&gl=US&ceid=US:en)**. Cisco has patched its flaw. Microsoft has only a temporary mitigation so far.
+*   **[The NGINX flaw from last week is under attack](https://news.google.com/rss/articles/CBMigwFBVV95cUxNSV9qTGUzcHVaRTI5TVVWSDU3cU1vQWp0elM5ZGtQcS03SVVvV1RuVnRxZVZoTTVjS2hrN0pvNEp5QmcwV1pWZ055WUs5REhmOUYwc01LYUF5ZVpNWVA3akd2UlFjLVljaEZOUFpmeDJNaF9DTW11TzY5eDFOQm1VZ0RaTQ?oc=5&hl=en-US&gl=US&ceid=US:en)**. Version 1.30.1 has the fix.
+*   **[Software flaws are now the most common way into a company](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds)**. Verizon counted them as the way in for 31% of breaches, ahead of stolen passwords.
+*   **[NVIDIA's sandbox does not stop agents from leaking data](https://news.google.com/rss/articles/CBMieEFVX3lxTFBpNXdvWHlmb2FZdXd1RVhJNUJBeE51c2lfM0xIbjdyRUtqalZTVHNxU3JiYk0wZE9maDM1cTd1Y0ozSUdrQkwtTWZqZncyWDNzSGlMNFJ4eldvMFREbWtxanZ5NG5rVXF3QnVYVFRXazZINEdkZVVDaA?oc=5&hl=en-US&gl=US&ceid=US:en)**. Researchers got access keys out by disguising them as emoji.
+*   **[Attackers hide behind trusted websites](https://news.google.com/rss/articles/CBMiugFBVV95cUxPa3habHY1M3BUdDZtQWVFTXdpb1FLbDMyeHd0aDRyaGo0WGgtSUtBb1JEUFlCVFlTRGllbDZZQkctUnNHNXJKNVUwMjdZZ2lmWWdKNHk0WDNTNWczMFN1QmZNSmMtTnh1VWFWV2ZHUGFrbzZzaEkxNkRWOF9EbEhFOHd5Zkg4NFF2NGpkbnRXNElqM1daY1EwSVhDRnRoZDlfcnNtQlFDZTZlUHU0YjNMWEhFM1JjaDBWWUHSAb8BQVVfeXFMTmhVQzBzVWk1Rm9WMi0tOHdDaElRbTBHUjFRNm1GcmFsTGhOMGRoX0ZFNWFHNmdiVnJKM0ZjZEV5X0RkSTVYVUVnUUF3eWNhZnREeHNiZ3ZqYTctdnhJVkJJT2JGMFhBOFRGTTI5NnpLamNSYTdscktaN0U0cDRUMmNYSGFQYWtkQk5iUUF3S1k1cnlZMkd0SkhGYmxmaTNlS2lSOUZVWVE5YTJTU2l5TGhTRm42NDBPeDZGaHhPa1k?oc=5&hl=en-US&gl=US&ceid=US:en)**. The trick, called Underminr, abuses the way content delivery networks are built.
+*   **[Cloudflare tests Claude Mythos on its own code](https://news.google.com/rss/articles/CBMivwFBVV95cUxPTDA2NE1lQzVjcDE4NzJoU1NZUDcwN2tjOUNqcTNYbmxDM0E4TTUtbjY3VjhBWHhRMThwemFNdWowTzd0bm1qZV9ELUdERU5OYkNDUnF1VUlBeVE1NUE2bzZqZ0p5NHhkOVhnQ1ZhMzRnQS1GR054LXBka3FrZ1FjMFlhQWp2RmgwbVJfYWVUNmJYNXBTOFNOSHZvODBZTTVJcUVjbC04aFFBZDB6c1pITnZjVWZqdlUzZG1LT0RSZw?oc=5&hl=en-US&gl=US&ceid=US:en)**. It was good at combining minor flaws into serious attacks, but it also reported many false ones.
+
+---
 
 ## What to Watch
 
-*   **Bidirectional Ranking Verification (BiRD)**: Moving from static retrieval-time keyword filtering to dynamic bidirectional vector alignment validation in RAG pipelines to eliminate out-of-band context poisoning.
-*   **Multi-Agent Decoupled Execution (MADE)**: Shifting from unified multi-agent execution environments to strictly sandboxed, privilege-isolated runtime loops to prevent horizontal privilege escalation in tools like LangChain and CrewAI.
-*   **Latent Attention Probing (LAP)**: Transitioning from end-of-sequence post-generation evaluation to real-time hidden state analysis at step $t-1$ to catch adversarial intents before the model outputs dangerous tokens.
+1.  **Third-party skills:** tools that check what a skill does while it runs.
+2.  **Safety over time:** agents changed as their memories piled up, so a single test is not enough.
+3.  **Exchange Server:** a permanent patch for the flaw that attackers are using.
+
+---
 
 ## Den's Take
 

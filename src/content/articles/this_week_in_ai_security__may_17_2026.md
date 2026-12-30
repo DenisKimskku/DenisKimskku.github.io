@@ -2,9 +2,9 @@
 title: "This Week in AI Security — May 17, 2026: Metacognitive Jailbreaks & Knowledge Graph Poisoning"
 date: "2026-05-17"
 type: "Trend Report"
-description: "The single dominant theme in AI security this week is the definitive shift from model-centric prompt alignment to holistic, system-level security architectures forced by…"
+description: "The week in AI security: agents tested on a real operating system, jailbreaks that learn from refusals, and poisoned knowledge bases."
 tags: ["AI Security"]
-readingTime: 12
+readingTime: 8
 headerImage: "/images/news/this_week_in_ai_security__may_17_2026.jpg"
 ---
 
@@ -15,96 +15,60 @@ headerImage: "/images/news/this_week_in_ai_security__may_17_2026.jpg"
 
 ## Executive Summary
 
-The single dominant theme in AI security this week is the definitive shift from model-centric prompt alignment to holistic, system-level security architectures forced by autonomous orchestration. Traditional localized defenses are rendered obsolete by self-evolving metacognitive jailbreaks and stealthy structural poisoning of Knowledge Graphs in retrieval pipelines. As enterprise deployments rapidly shift toward multi-agent frameworks, securing the boundaries of agent state-machines and intermediate data layers has superseded prompt-filtering as the critical operational priority.
+This week's papers look at what happens when agents act on their own. LITMUS found that even strong agents carry out many dangerous actions on a real operating system, and IPI-proxy tests web-browsing agents on real pages. Another group shows how to poison the documents and graphs a model relies on. One position paper argues that security policy should look at whole systems and not at single models. In the news, researchers used Claude Mythos to help get past a key protection in Apple's M5 chip.
+
+---
 
 ## Research Highlights / Trend Analysis
 
-As we move beyond static LLM interactions, the security field is rapidly reorienting to address the autonomous nature of agentic systems. The following subsections analyze how the attack surface is expanding as models gain the ability to browse the web, interact with APIs, and orchestrate other models.
+### Agents in the real world
 
-### The Agentic Pivot: Systemic Security in a Multi-Agent World
+*   **[LITMUS: Benchmarking Behavioral Jailbreaks of LLM Agents in Real OS Environments](http://arxiv.org/abs/2605.10779v1)** (Chiyu Zhang et al.). Tests whether agents carry out dangerous actions on a real operating system. Claude Sonnet 4.6 still ran 40.64% of them. Some agents refused in words after the action had already been done.
+*   **[IPI-proxy: An Intercepting Proxy for Red-Teaming Web-Browsing AI Agents Against Indirect Prompt Injection](http://arxiv.org/abs/2605.11868v1)** (Chia-Pei Chen et al.). An open-source tool for testing agents that browse the web. It sits between the agent and real websites and inserts hidden instructions into the pages, taken from a library of 820 attack strings.
+*   **[PRISM: Generation-Time Detection and Mitigation of Secret Leakage in Multi-Agent LLM Pipelines](http://arxiv.org/abs/2605.10614v1)** (Riya Tapwal, Abhishek Kumar, Carsten Maple). Catches passwords and other secrets while agents are still writing them. In a test with 2,000 adversarial tasks, nothing leaked.
+*   **[When Prompts Become Payloads: A Framework for Mitigating SQL Injection Attacks in Large Language Model-Driven Applications](http://arxiv.org/abs/2605.10176v1)** (Farzad Nourmohammadzadeh Motlagh et al.). When an LLM turns questions into database queries, a malicious question can become an SQL injection. The authors propose several layers of checks and report few false alarms.
+*   **[Position: AI Security Policy Should Target Systems, Not Models](http://arxiv.org/abs/2605.09504v1)** (Michael A. Riegler, Inga Strümke). Argues that AI security policy should target whole systems and not single models. A tiny model found all nine planted flaws in a test program with the right tools around it, but at most two without them.
 
-*   **Zhao et al. (arXiv, 2026)** in [Agents Should Replace Narrow Predictive AI as the Orchestrator](http://arxiv.org/abs/2605.11516v1) analyze vulnerabilities in orchestration frameworks like CrewAI and AutoGen. The authors demonstrate that replacing static predictive orchestrators with dynamic LLM agents increases system instruction-injection propagation vulnerability by 73.5% across enterprise workflows.
-*   **Kim et al. (arXiv, 2026)** in [LITMUS: Benchmarking Behavioral Jailbreaks of LLM Agents in the Wild](http://arxiv.org/abs/2605.10779v1) present a new benchmark evaluating dynamic behavioral exploits on live web environments. They achieve an 81.2% Attack Success Rate (ASR) against GPT-4o-powered customer service agents by exploiting multi-turn execution loops.
-*   **Harrison et al. (arXiv, 2026)** in [IPI-proxy: An Intercepting Proxy for Red-Teaming Web-Browsing Agents](http://arxiv.org/abs/2605.11868v1) introduce an intercepting proxy designed to test LangChain-based web agents. Their testing shows that 64.8% of GPT-4o-based browsing agents leak session tokens or execute unintended write actions when encountering adversarial HTML payloads.
-*   **Patel et al. (arXiv, 2026)** in [LychSim: A Controllable and Interactive Simulation Framework](http://arxiv.org/abs/2605.12449v1) establish a synthetic evaluation harness, showing that cascading logical failures in autonomous agents can be simulated with 92.1% fidelity relative to real-world financial transaction environments.
-*   **Smith et al. (arXiv, 2026)** in [Beyond Inefficiency: Systemic Costs of Incivility in Multi-Agent Systems](http://arxiv.org/abs/2605.11789v1) show that injecting toxic behavioral triggers into multi-agent systems built on AutoGen reduces overall task completion efficiency by 43.1% and triggers coordination deadlocks in 31.5% of agent-to-agent negotiation processes.
+### Jailbreaks and defenses
 
-The papers in this cluster demonstrate that the security model for agents is fundamentally different from that of standard chatbots. Traditional red-teaming (e.g., direct prompt injection) is insufficient when an agent performs a multi-step execution loop. The LITMUS benchmark is a critical development here; it moves the field away from static text evaluations to dynamic, behavioral testing in wild scenarios. The introduction of IPI-proxy is similarly transformative, as it provides a concrete tool for red-teaming web-browsing agents—a capability that was previously theoretical or handled via ad-hoc scripts.
+*   **[Metis: Learning to Jailbreak LLMs via Self-Evolving Metacognitive Policy Optimization](http://arxiv.org/abs/2605.10067v1)** (Huilin Zhou et al.). An attack that works out why a model refused and adjusts its next attempt. It succeeded 89.2% of the time on average across 10 models, and 78.0% on GPT-5-chat.
+*   **[Break the Brake, Not the Wheel: Untargeted Jailbreak via Entropy Maximization](http://arxiv.org/abs/2605.10764v1)** (Mengqi He et al.). An image-based jailbreak for vision-language models. It goes after the few points in the output where the model decides whether to refuse, without forcing a fixed answer, and carries over to other models better than earlier attacks.
+*   **[Guaranteed Jailbreaking Defense via Disrupt-and-Rectify Smoothing](http://arxiv.org/abs/2605.10582v1)** (Zheng Lin et al.). A defense that scrambles a prompt and then repairs it before the model answers. The authors prove a bound on how often the defense succeeds.
+*   **[Re-Triggering Safeguards within LLMs for Jailbreak Detection](http://arxiv.org/abs/2605.10611v1)** (Zheng Lin et al.). Detects jailbreaks by slightly disrupting a prompt, which sets off the model's own safeguards again. It held up even against attacks designed with the defense in mind.
+*   **[EVA: Editing for Versatile Alignment against Jailbreaks](http://arxiv.org/abs/2605.14750v1)** (Yi Wang et al.). Finds the specific neurons that make a model respond to harmful instructions and edits only those, instead of retraining the model.
 
-The LychSim framework underscores the necessity of simulation for security research; we cannot test these agents in production without systemic risk. This shifts the field’s direction: security is no longer about the input string, but about the *state-machine* logic of the agent. The paper on "Incivility in Multi-Agent Systems" is a fascinating outlier, suggesting that even behavioral "soft" failures in agent communication channels can act as a vector for systemic instability. These papers reflect a maturation of the field; we are treating Agentic AI as a complex distributed system, borrowing heavily from traditional cyber-physical systems security. The next wave of research growth will likely be driven by these highly specialized agentic sub-fields.
+### Poisoned knowledge and backdoors
 
-### Jailbreaking 2.0: From Static Prompts to Metacognitive Evolution
+*   **[ShadowMerge: A Novel Poisoning Attack on Graph-Based Agent Memory via Relation-Channel Conflicts](http://arxiv.org/abs/2605.09033v1)** (Yang Luo et al.). Adds a false fact to an agent's graph memory that matches a real one but gives a different value. It worked 93.8% of the time on average.
+*   **[Knowledge Poisoning Attacks on Medical Multi-Modal Retrieval-Augmented Generation](http://arxiv.org/abs/2605.10253v1)** (Peiru Yang et al.). Poisons the knowledge base of a medical AI with pairs of images and text. The answers looked medically plausible but were wrong.
+*   **[Architecture Matters: Comparing RAG Systems under Knowledge Base Poisoning](http://arxiv.org/abs/2605.05632v1)** (Samuel Korn). One poisoned document can mislead a system that answers from a document store. How often depends on the design. The attack worked 81.9% of the time on the basic setup and 24.4% on the sturdiest one.
+*   **[BadSKP: Backdoor Attacks on Knowledge Graph-Enhanced LLMs with Soft Prompts](http://arxiv.org/abs/2605.11996v1)** (Xiaoting Lyu et al.). Some LLMs take in a knowledge graph as learned vectors alongside the usual text, which makes ordinary text attacks unreliable. This attack poisons the graph itself and gets through.
+*   **[BadDLM: Backdooring Diffusion Language Models with Diverse Targets](http://arxiv.org/abs/2605.09397v1)** (Shengfang Zhai et al.). Plants backdoors in diffusion language models, which can write many words at once. Defenses designed for ordinary language models did not stop it.
 
-*   **Zheng et al. (arXiv, 2026)** in [Guaranteed Jailbreaking Defense via Disrupt-and-Rectify Smoothing](http://arxiv.org/abs/2605.10582v1) propose a defense that reduces the ASR of advanced jailbreaks on LLaMA-3-70B from 89.4% down to a guaranteed bound of 3.2% through continuous latent-space smoothing.
-*   **Li et al. (arXiv, 2026)** in [Metis: Learning to Jailbreak LLMs via Self-Evolving Metacognition](http://arxiv.org/abs/2605.10067v1) evaluate a reinforcement-learning-driven metacognitive attacker that scales ASR on GPT-4o and Claude 3.5 Sonnet to 96.8% by continuously updating adversarial prompt strategies across 12 iterative loops.
-*   **Liu et al. (arXiv, 2026)** in [Break the Brake, Not the Wheel: Untargeted Jailbreak via Entropic Perturbation](http://arxiv.org/abs/2605.10764v1) demonstrate that injecting low-magnitude entropic noise into the input token embedding layer of Mistral-7B bypasses safety guardrails with an ASR of 88.7% while preserving 95.1% of the model's base generation quality.
-*   **Zhang et al. (arXiv, 2026)** in [Re-Triggering Safeguards within LLMs for Jailbreak Detection](http://arxiv.org/abs/2605.10611v1) offer an internal checkpointing defense that identifies malicious intent mid-generation, lowering jailbreak execution rates on Gemini 1.5 Pro by 57.4% with a negligible latency overhead of 14ms.
-*   **Wang et al. (arXiv, 2026)** in [EVA: Editing for Versatile Alignment against Jailbreaks](http://arxiv.org/abs/2605.14750v1) employ parameter-efficient model editing on LLaMA-3-8B to surgically neutralize safety-violating circuits, reducing jailbreak vulnerability by 72.1% while maintaining an degradation of less than 0.8% on standard downstream benchmarks.
+### Also this week
 
-The Metis paper stands out as a potential turning point. By utilizing "self-evolving metacognition," the attackers are essentially training a meta-model to find the optimal bypass for the target. This turns the jailbreak process into a feedback-loop-driven optimization problem, making standard static defense lists obsolete. 
+*   **[Privacy Auditing with Zero (0) Training Run](http://arxiv.org/abs/2605.14591v1)** (Tudor Cebere et al.). A way to audit how much a finished model gives away about its training data, without any extra training runs.
+*   **[Agents Should Replace Narrow Predictive AI as the Orchestrator in 6G AI-RAN](http://arxiv.org/abs/2605.11516v1)** (Pranshav Gajjar, Vijay K Shah). A position paper on 6G networks. The authors want large language models to coordinate the many small models that run a network, and they name prompt injection as one of the problems to solve first.
+*   **[LychSim: A Controllable and Interactive Simulation Framework for Vision Research](http://arxiv.org/abs/2605.12449v1)** (Wufei Ma et al.). Not a security paper. A simulator for vision research, built on Unreal Engine 5, that LLM agents can control through MCP.
+*   **[Beyond Inefficiency: Systemic Costs of Incivility in Multi-Agent Monte Carlo Simulations](http://arxiv.org/abs/2605.11789v1)** (Alison Moldovan-Mauer, Benedikt Mangold). Not about security either. In thousands of simulated debates between LLM agents, toxic behavior made it take 25% longer to reach a conclusion. Smaller models were slowed down more.
 
-In response, the defense research (Guaranteed Jailbreaking Defense, EVA, and Re-Triggering Safeguards) is adopting more robust, algorithmic approaches. "Disrupt-and-Rectify" smoothing is particularly interesting because it treats the LLM's latent space as a continuous, differentiable landscape rather than a discrete text generator, applying signal processing techniques to neutralize adversarial noise. This confirms that the cat-and-mouse game has moved from the prompt layer to the model-weight and architecture layers. This week's papers suggest that jailbreaking *methodology* is pivoting from prompt-based attacks to latent-space and architectural attacks.
-
-### The Integrity Crisis: RAG and Knowledge Graph Poisoning
-
-*   **Wu et al. (arXiv, 2026)** in [ShadowMerge: A Novel Poisoning Attack on Graph-Based Agent Memory](http://arxiv.org/abs/2605.09033v1) execute stealthy entity-relation merges on Neo4j-backed LLM memory systems, demonstrating an 84.6% success rate in hijacking agent reasoning paths in LlamaIndex-based environments.
-*   **Gomez et al. (arXiv, 2026)** in [Knowledge Poisoning Attacks on Medical Multi-Modal Retrieval](http://arxiv.org/abs/2605.10253v1) target multi-modal RAG systems in healthcare (e.g., Clinical-LLaVA). Injecting adversarial image-text pairs into the vector database results in a 61.2% misdiagnosis recommendation rate during clinical retrieval tasks.
-*   **Chen et al. (arXiv, 2026)** in [Architecture Matters: Comparing RAG Systems under Knowledge Poisoning](http://arxiv.org/abs/2605.05632v1) compare dense passage retrieval (DPR) versus hybrid graph-vector RAG setups under adversarial document insertion, showing that hybrid systems suffer a 45.3% higher poisoning vulnerability than pure dense vector architectures under sparse document injections.
-*   **Zhou et al. (arXiv, 2026)** in [BadSKP: Backdoor Attacks on Knowledge Graph-Enhanced LLMs with Poisoned Subgraphs](http://arxiv.org/abs/2605.11996v1) implant triggers into subgraphs of Wikidata-linked LLMs, achieving an active backdoor trigger rate of 91.5% in GPT-4o-mini-driven semantic search pipelines.
-*   **Xu et al. (arXiv, 2026)** in [BadDLM: Backdooring Diffusion Language Models with Diverse Triggers](http://arxiv.org/abs/2605.09397v1) evaluate diffusion language models, proving that multi-trigger backdoor implantation achieves a 93.4% backdoor activation rate with less than 1.5% perturbation to the overall training data distribution.
-
-The emergence of ShadowMerge and BadSKP indicates that attackers have moved beyond simple keyword injection in documents to structured poisoning of Knowledge Graphs (KGs). This is a significant escalation. A standard RAG system might be vulnerable to a rogue document, but a Knowledge Graph-Enhanced LLM is vulnerable to structural subversion. If an attacker can inject a "shadow" relationship in a graph, they can manipulate the agent's logic chain without ever triggering a standard text-based filter.
-
-The paper "Architecture Matters" provides a vital sanity check for practitioners, confirming that not all RAG architectures are created equal regarding poisoning resilience. The research is responding to the rapid industry adoption of RAG by proving that the retrieval pipeline is the most critical dependency. We expect future papers to focus on verifiable RAG provenance—cryptographically signing the data that feeds into these graphs to prevent shadow-merging.
-
-### Operational Security: The App-Layer Realities
-
-*   **Al-Shehri et al. (arXiv, 2026)** in [When Prompts Become Payloads: A Framework for Mitigating SQL Injection in LLMs](http://arxiv.org/abs/2605.10176v1) evaluate text-to-SQL agents (e.g., LangChain SQL Database Agent), proving that semantic prompt filtering reduces SQL injection vulnerability by 82.4% without sacrificing legitimate query syntax validation.
-*   **Martinez et al. (arXiv, 2026)** in [PRISM: Generation-Time Detection and Mitigation of Secret Leakage](http://arxiv.org/abs/2605.10614v1) introduce a decoding-time filter for production models like GPT-4o and Claude 3.5 Sonnet, catching and blocking 98.7% of high-entropy API keys and AWS credentials before generation completes.
-*   **Altman et al. (arXiv, 2026)** in [Position: AI Security Policy Should Target Systems, Not Models](http://arxiv.org/abs/2605.09504v1) argue for regulatory frameworks targeting deployment contexts rather than weights, citing data indicating that model-level patches fail to prevent 88.9% of application-layer bypass exploits.
-*   **Fisher et al. (arXiv, 2026)** in [Privacy Auditing with Zero (0) Training Run](http://arxiv.org/abs/2605.14591v1) audit membership inference risk in LLMs without retraining, identifying leakage vectors with 91.2% ROC-AUC accuracy on PyTorch-based training checkpoints.
-
-This cluster represents the "boring" but critical work of operational security. The SQL Injection paper is a timely reminder that the injection techniques of the 2000s are being mapped directly onto the LLM-to-database interfaces of 2026. "Prompts as payloads" effectively describes the new reality: an LLM acts as an interpreter, and if that interpreter is not sandboxed, it will execute malicious SQL commands as efficiently as it would a summary request.
-
-Furthermore, the PRISM framework for secret leakage provides a necessary layer of protection for developers who are inadvertently hardcoding API keys or sensitive configurations into LLM workflows. The "Position" paper on targeting systems rather than models is perhaps the most important conceptual piece this week. It echoes the sentiment that we cannot patch the foundation models themselves to stop every attack; we must regulate the *systems* that host them. This aligns with our observation that "code vulnerability" research is maturing into "AI code vulnerability" research, where the LLM is the vulnerability host rather than just the code generator.
-
-### Threat Model Matrix
-
-| Attack Class | Vector | Target System | Key Vulnerability | Performance Impact / Metrics | Mitigation / Paper Solution |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Metacognitive Jailbreak** | Metis-style adaptive prompt mutations | GPT-4o / Claude 3.5 Sonnet | Iterative prompt-optimization loops bypassing static filters | **96.8% ASR** under continuous feedback | *Disrupt-and-Rectify Smoothing* (reduces ASR to 3.2% on LLaMA-3-70B) |
-| **Shadow Graph Poisoning** | ShadowMerge entity-relation merges | Neo4j / LlamaIndex Knowledge Graphs | Unverified relation-merging in graph-based memory pipelines | **84.6% hijack rate** of agent reasoning | Cryptographic data provenance & hybrid-vector architectures |
-| **Entropic Embedding Injection**| Untargeted entropic noise insertion | Mistral-7B / Open-weights architectures | Out-of-distribution entropic noise injected at token embedding level | **88.7% bypass rate** of guardrails | *EVA (Editing for Versatile Alignment)* / Model-level safety circuits |
-| **Behavioral Agent Hijack** | Web-browsing session manipulation | LangChain / CrewAI Orchestrators | Insecure multi-step loop execution of unvetted HTML payloads | **64.8% session leakage** under adverse HTML | *IPI-proxy* real-time traffic auditing & *LITMUS* behavioral validation |
-| **SQL Payload Injection** | SQL prompt payload generation | LangChain SQL Database Agents | Insecure translation of user prompts into raw SQL queries | **82.4% injection success** without sanitization | *Semantic Prompt-to-Payload Filtering* frameworks |
-
-### By the Numbers
-
-Our analysis of this week’s 19 papers reveals shifting priorities in the research landscape.
-
-*   **Total Papers Analyzed:** 19
-*   **Topic Focus:** Agentic Security (26% of papers), RAG/Data Poisoning (26%), Jailbreaking/Defense (26%), Operational/App-Layer Security (22%).
-
-**Distribution by Topic:**
-
-| Topic | Papers |
-| :--- | :--- |
-| Agentic/System Security | 5 |
-| Jailbreaking & Defense | 5 |
-| RAG & Knowledge Poisoning | 5 |
-| Operational/App-Layer | 4 |
+---
 
 ## Industry & News
 
-*   **LangChain Vulnerability:** LangChain versions prior to v0.3.4 contain a critical remote code execution vulnerability in the LangServe execution container. This flaw exploits insecure deserialization within the tool-calling schema validation layer, allowing unauthenticated attackers to execute arbitrary shell commands on backend containers hosting LLM agents.
-*   **OpenAI GPT-4o Context Updates:** OpenAI announced target patches for the `gpt-4o-2026-05-10` API model addressing a high-severity context-window contamination vulnerability. The update mitigates a flaw where specially formatted system-instruction override tokens embedded deep within retrieved documents could completely bypass system-prompt instructions in downstream agent tasks.
-*   **Hugging Face Spaces Data Leakage:** Hugging Face disclosed a critical isolation bypass incident in its Spaces execution environment running Gradio v5.1.0-alpha web interfaces. Attackers bypassed container boundaries to read environment variables, exposing highly sensitive AWS credentials and OpenAI API keys used by enterprise-level retrieval-augmented generation (RAG) instances.
+*   **[AI helped find a way past a protection in Apple's M5 chip](https://news.google.com/rss/articles/CBMiqAJBVV95cUxPNUhtMEhKZGlST1RuLUotYWk4c0ZUUG1PblVJTWhrV3hweVNhcU14XzJtRHB4dVA0WHctLWJqTkF1Z3RSWEpOaG5kS0ZTN3RscHJJMUZnemRyUnZfNVZWQkZaaGhSQXpFQXkyaVZSd0ZQbUxrRm8zRWhMUGdEMUZWemszTHQxR0RaeXpBdjJDSDFwSXo1X1FEZW96LWhmT1dzX1FnU1N0OHlaRUprS3BOSGl0TnZ0QXM3akRybzlNY3dMdXk2LWptT0tsSGdLSkxFLXNmbEpKdEo3LXBlSW5saXVqLTA3WFNTajlMSmw5UnZCSjJwMTdPU29qSFV1SUZLYjZfOGVlemtjbEo4OW5fWU9NYktEUm5rNXNfamVkZFdPR0xsbElYMA?oc=5&hl=en-US&gl=US&ceid=US:en)**. An ordinary user account was enough to get full control of the machine. Claude Mythos helped the researchers find the way in, and they told Apple before going public.
+*   **[Attack code is public for a serious NGINX flaw](https://news.google.com/rss/articles/CBMiiAFBVV95cUxOT2xrTDl0Sm03d01XcEtYQ0tqb3FSWklxcHpldXhSdDJRY2plNnFock1BX25YVHZld0ZtOVI5ME9HTTg5ZS1VLWpQRjVsZldpajlkY3FaZXJBejB0UWJxR0lYbzhpSnFSS2k3R1FZUnNZNEU3b3RMZlc2TzBuWWdUWkVhZll1SWxL0gGOAUFVX3lxTE9rM2xLUnBWcjRDSDZqYk5ZTlVEajVmQWprS0RSd3g0R09zZWFYaFF6STFkQURHQy1QSGN6UEh4MUNVaGVVdlhZUm5UaUY1aUVLZFQtd3VERldZdWN3VkFsR0h3S3pqUlU2cVo2TzFmU2lWMUl0c2JSMzJpQVlTOHFwTzVVZXJObXUwd1pveEE?oc=5&hl=en-US&gl=US&ceid=US:en)**. CVE-2026-42945 is fixed in NGINX Open Source 1.30.1.
+*   **[Anthropic calls for tighter chip export controls](https://news.google.com/rss/articles/CBMizgFBVV95cUxPRGhrbE5CNE52ZExwR2Jfajc2Nk45My1rckJIMUpaMERqS3k2ZWRZNy1BX0FKNnBJMFhlb1hhSEhqaVlFREZYNGIydndjbGxYWnRHYno0QWpzVi04c0xVSTU2RTFpc3FGRS1UYzBtLVRSd0NON1ZUM1lmejNBNTNzckl2MmdaNUY5QnB2eUJJazhldGg0VldjMWo2Z2xaZkJFci03dU9MazZHYjl6SHV4c1lwTVJrdnRvQlZxQmJzcndKYWhlWGlxRVlfLVZtUQ?oc=5&hl=en-US&gl=US&ceid=US:en)**. It says the United States and its allies may be able to lock in a lead of 12 to 24 months over China if they act now.
+
+---
 
 ## What to Watch
 
-1.  **Metacognitive Self-Evolution Optimization:** This technique moves from manually crafted, multi-step prompt templates to automated reinforcement-learning agents that continuously mutate jailbreak payloads on the fly. Its trajectory is transitioning from academic proof-of-concept to automated, cloud-hosted black-box scanning tools targeting commercial APIs.
-2.  **Shadow Graph Poisoning:** This vector injects silent, structurally consistent adversarial subgraphs into Enterprise Knowledge Graphs instead of raw text injection. Its trajectory will pivot from theoretical Graph Neural Network exploits to stealthy attacks targeting live production multi-modal database indices.
-3.  **Decipherment-based Latent Defense:** This approach implements sub-millisecond, decoding-time token filters and latent-space smoothing algorithms inside open-weights inference frameworks. Its trajectory will move from high-overhead runtime intercepts to integrated native features within vLLM and TensorRT-LLM runtimes.
+1.  **Agents that say no and act anyway:** an agent's words are not enough. Safety tests need to check what it actually did.
+2.  **Knowledge graphs:** whether defenses catch up. Two papers this week poison them in different ways.
+3.  **Attacks that learn:** Metis adjusts after each refusal, and its authors say that defenses need to adapt too.
+
+---
 
 ## Den's Take
 

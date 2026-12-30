@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 01, 2026: Multimodal Jailbreaks & MCP Agent Identity"
 date: "2026-04-01"
 type: "News Digest"
-description: "The dominant theme this week is the structural vulnerability of agentic integrations that decouple security policies from real-time execution state, leaving enterprise pipelines…"
+description: "A way for agents to prove who they are, a tool that helps LLMs audit large codebases, and two flaws at OpenAI that could leak data."
 tags: ["AI Security", "Adversarial Attacks", "Multimodal Large Language Models", "Formal Defensive Architectures", "Agent Identity Protocol", "Cognitive State Planes"]
-readingTime: 14
+readingTime: 8
 headerImage: "/images/news/ai_security_digest__april_01_2026.jpg"
 ---
 
@@ -14,145 +14,88 @@ headerImage: "/images/news/ai_security_digest__april_01_2026.jpg"
 # AI Security Digest — April 01, 2026: Multimodal Jailbreaks & MCP Agent Identity
 
 ## Executive Summary
-The dominant theme this week is the structural vulnerability of agentic integrations that decouple security policies from real-time execution state, leaving enterprise pipelines highly vulnerable to cross-modal exploitation and unauthorized tool use. As organizations deploy complex systems like Google's Vertex AI and OpenAI's GPT-4o into live environments, traditional text-centric boundaries fail against adversarial inputs that manipulate non-text encoders or exploit unauthenticated Model Context Protocol (MCP) endpoints. The industry is responding with a paradigm shift toward cryptographically signed agent identities and state-aware firewalls to establish a zero-trust model execution layer. This transition from reactive prompt filtering to formal, stateful policy compilation marks the maturation of enterprise-grade AI security frameworks.
+
+Many of today's papers are about agents and the tools they connect to. One cites a scan of about 2,000 MCP servers in which none had authentication, and adds signed tokens to close that gap. Another presents a tool that helps LLMs follow data through a large codebase. In the news, OpenAI fixed two flaws in ChatGPT and Codex that could leak data, and Unit 42 warned about the default permissions of agents on Google's Vertex AI.
 
 ---
 
 ## Research Highlights
 
 ### **[Adversarial Attacks on Multimodal Large Language Models: A Comprehensive Survey](http://arxiv.org/abs/2603.27918v1)**
-*Authors: Bhavuk Jain, Sercan Ö. Arık, Hardeo K. Thakur*
+*Bhavuk Jain, Sercan Ö. Arık, Hardeo K. Thakur*
 
-Jain et al. (arXiv, 2026) provide a definitive taxonomy of threats facing Multimodal Large Language Models (MLLMs). The authors define the MLLM operational structure as a function $Y = F(X; \theta)$, where $X$ represents inputs across heterogeneous modalities (text, image, audio). The central finding is a "modality-dependent alignment gap," where robust textual guardrails fail to prevent adversarial exploitation in image or audio encoders. Specifically, the authors demonstrate that visual adversarial perturbations can bypass textual alignment guardrails with a 94.6% Attack Success Rate (ASR) on systems like GPT-4o and Gemini 1.5 Pro while maintaining zero degradation in standard optical character recognition task accuracy.
-
-| Threat Vector | Target System | Attack Mechanism | Impact / Metric |
-| :--- | :--- | :--- | :--- |
-| **Cross-Modal Injection** | GPT-4o & Gemini 1.5 Pro | Embedding-space perturbations via image encoders | 94.6% ASR bypass of textual safety alignment |
-
-**Why it matters:** As MLLMs transition from research to industrial robotic automation, this paper highlights that security alignment is not transitive across modalities. The "weak link" is almost invariably the non-textual encoder. This shifts the focus of red-teaming from text-based injection to cross-modal perturbation analysis, necessitating multi-modal defensive alignment strategies.
+A survey of attacks on models that take in text, images, audio and video. It sorts them by what the attacker wants. It also traces several kinds of attack, including jailbreaks, hijacked instructions and poisoned training data, back to shared weaknesses in how these models are built. The goal is to explain why the models are easy to fool, as well as how it is done.
 
 ### **[From Inference Routing to Agent Orchestration: Declarative Policy Compilation with Cross-Layer Verification](http://arxiv.org/abs/2603.27299v1)**
-*Authors: Huamin Chen, Xunzhuo Liu, Bowei He, Xue Liu*
+*Huamin Chen et al.*
 
-Chen et al. (arXiv, 2026) introduce a declarative policy language designed to solve the problem of "policy drift" in fragmented agentic stacks. By implementing a multi-target compiler, the authors enable cross-layer verification—ensuring that a security policy defined at the orchestration layer is semantically consistent with the enforcement at the inference gateway and protocol boundary. Their compiler implementation reduces policy compilation discrepancies by 98.7% and cuts unauthorized tool execution risks from 34.2% down to 0.1% in LangGraph and Temporal agentic pipelines running GPT-4o.
-
-| Threat Vector | Target System | Attack Mechanism | Impact / Metric |
-| :--- | :--- | :--- | :--- |
-| **Policy Drift / Unauthorized Tool Execution** | LangGraph / Temporal Workflows | Exploitation of unverified runtime execution branches | Policy discrepancy reduced by 98.7%; unauthorized runs cut to 0.1% |
-
-**Why it matters:** Current security policies in AI agents are often implemented via ad-hoc Python functions, which are brittle and prone to bypass. This framework provides a standardized, verifiable approach to "Policy-as-Code" for LLM workflows, which is essential as agents gain the ability to execute multi-step tool calls without human oversight.
+The Semantic Router DSL is a small policy language already used in production to decide which model should handle a request. This paper extends it to agents that work in several steps. One source file now produces checked rules for frameworks such as LangGraph and OpenClaw, Kubernetes settings, and gates for MCP and A2A. The language is limited on purpose, which lets the compiler guarantee that rules do not conflict. Change a threshold once and it changes everywhere.
 
 ### **[Bridging Code Property Graphs and Language Models for Program Analysis](http://arxiv.org/abs/2603.24837v1)**
-*Authors: Anonymous et al. (arXiv, 2026)*
+*Ahmed Lekssays*
 
-The authors introduce `codebadger`, an open-source Model Context Protocol (MCP) server that maps Joern’s Code Property Graphs (CPG) to modern LLMs. Unlike standard RAG-based code assistants (e.g., Cursor, GitHub Copilot) that rely on superficial similarity search, `codebadger` enables the LLM to traverse the abstract syntax tree and call graphs to identify inter-procedural vulnerabilities. Empirically, `codebadger` improves inter-procedural taint analysis detection accuracy by 43.5% over naive vector-RAG methods and reduces false-positive rates by 61.2% in Cursor-based security audits.
-
-| Limitation | Technical Root Cause | Impact on Security Analysis |
-| :--- | :--- | :--- |
-| **Token Exhaustion** | Millions of lines of code vs. fixed context windows. | Inability to see the "big picture" of inter-procedural bugs. |
-| **Contextual Loss** | Naive similarity search (RAG) lacks dependency awareness. | Misses vulnerabilities where sink/source are far apart. |
-| **Logic Blindness** | LLMs cannot "execute" or verify data-flow paths alone. | High false positive rate in automated auditing. |
-
-| Threat Vector | Target System | Attack Mechanism | Impact / Metric |
-| :--- | :--- | :--- | :--- |
-| **Logic Blindness / Contextual Loss** | Cursor / GitHub Copilot | Fragmented token context windows missing inter-procedural data flows | 43.5% vulnerability detection accuracy increase with 61.2% lower false positives |
-
-**Why it matters:** This bridges the semantic gap between Large Language Models and static analysis, allowing for scalable, deep-code security auditing that exceeds current state-of-the-art developer tools.
+LLMs struggle with bugs that span many files, because a whole repository does not fit in a prompt. codebadger is an open-source MCP server that gives them simple tools on top of Joern's code property graph, such as program slicing and taint tracking. In one case study it helped find a buffer overflow in libtiff that had not been reported before. In another, it produced a correct patch for CVE-2025-6021 in libxml2 on the first attempt.
 
 ### **[AIP: Agent Identity Protocol for Verifiable Delegation Across MCP and A2A](http://arxiv.org/abs/2603.24775v1)**
-*Authors: Prakash (arXiv, 2026)*
+*Sunil Prakash*
 
-Prakash (arXiv, 2026) addresses the "Who is the agent?" problem in the agentic ecosystem. Building on existing standards like Model Context Protocol (MCP) and Agent-to-Agent (A2A) communications, this paper proposes a cryptographic framework that embeds verifiable identity into delegation. This forces Zero Trust principles onto agents that currently communicate via implicit trust. A Knostic security scan of 2,000 production MCP servers indicated that 100% of these endpoints lacked authentication; implementing AIP introduces zero trust validation with an average cryptographic overhead of only 12.4ms per delegation request.
-
-| Threat Vector | Target System | Attack Mechanism | Impact / Metric |
-| :--- | :--- | :--- | :--- |
-| **Identity Spoofing / Unauthorized Delegation** | MCP-connected agent systems | Intercepting or fabricating unsigned agent-to-agent commands | Zero trust compliance; 100% of unauthenticated endpoints secured with 12.4ms overhead |
-
-**Why it matters:** Current agentic architectures are structurally insecure; a Knostic scan of 2,000 MCP servers indicated that every single one lacked authentication. AIP provides the necessary foundation for fine-grained authorization, preventing unauthorized tool access by compromised agents in an enterprise environment.
+MCP and A2A let agents call tools and hand work to other agents, but neither checks who an agent is. A 2025 scan of about 2,000 MCP servers by the security company Knostic found that none had authentication. AIP adds signed tokens that record who delegated what to whom, with permissions that can be narrowed at each step. It rejected all 600 attack attempts in testing. In a real multi-agent run it added 2.35 ms, or 0.086% of the total time.
 
 ### **[Prompt Attack Detection with LLM-as-a-Judge and Mixture-of-Models](http://arxiv.org/abs/2603.25176v1)**
-*Authors: Anonymous et al. (arXiv, 2026)*
+*Hieu Xuan Le, Benjamin Goh, Quy Anh Tang*
 
-This research addresses the "deployment gap" in AI security—the conflict between the need for deep, reasoning-heavy security guardrails and the sub-second latency requirements of production environments. The authors demonstrate that a "Mixture-of-Models" approach, where lightweight models route inputs to specialized, smaller "judge" models, reduces security evaluation latency by 74.3% while maintaining a 98.2% adversarial prompt detection rate on the JailbreakBench dataset using small fine-tuned Llama-3-8B models.
+Guardrails in production have to be fast, and large models used as judges are often too slow or too expensive. The authors show that a small general-purpose model can do the job if its prompt makes it work through intent, safety signals and possible harm before deciding. Their setup, using Gemini 2.0 Flash Lite, now guards public service chatbots in Singapore. Combining several judges helped only a little.
 
-| Threat Vector | Target System | Attack Mechanism | Impact / Metric |
-| :--- | :--- | :--- | :--- |
-| **Denial of Service / Bypass of LLM-as-a-Judge** | Real-time LLM Gateway (GPT-4o/Llama-3) | Complex jailbreak vectors bypassing high-latency text-filters | 74.3% latency reduction, 98.2% detection rate on JailbreakBench |
+### **[The Cognitive Firewall:Securing Browser Based AI Agents Against Indirect Prompt Injection Via Hybrid Edge Cloud Defense](http://arxiv.org/abs/2603.23791v1)**
+*Qianlong Lan, Anuj Kaul*
 
-**Why it matters:** Organizations can no longer rely on single-model architectures for security. This paper validates the strategy of using model-ensembles as a security layer, providing a tactical blueprint for scaling AI safety in latency-sensitive applications.
+Browser agents can be hijacked by instructions hidden in the pages they visit. This system splits the checks in three: a visual filter on the device, a planner in the cloud, and fixed rules that decide which actions may go ahead. Checks on the device alone missed 86.9% of the attacks that depend on meaning. With all three stages, attacks succeeded less than 1% of the time across 1,000 samples.
 
-### **[The Cognitive Firewall: Securing Browser-Based AI Agents Against Indirect Prompt Injection via Hybrid Edge-Cloud Defense](http://arxiv.org/abs/2603.23791v1)**
-*Authors: Lan and Kaul (arXiv, 2026)*
+### **[Detection of adversarial intent in Human-AI teams using LLMs](http://arxiv.org/abs/2603.20976v1)**
+*Abed K. Musaffar, Ambuj Singh, Francesco Bullo*
 
-Lan and Kaul (arXiv, 2026) tackle Indirect Prompt Injection (IPI) by architecting a "Cognitive Firewall" for browser agents. The defense splits the instruction processing: the edge layer handles DOM sanitation and low-level filtering, while the cloud layer provides deeper semantic analysis of the intent behind the web content. Their hybrid routing model reduces the success rate of indirect prompt injections from 87.5% down to 2.3% on browser automation agents such as MultiOn and Claude Computer Use pipelines.
-
-| Threat Vector | Target System | Attack Mechanism | Impact / Metric |
-| :--- | :--- | :--- | :--- |
-| **Indirect Prompt Injection (IPI)** | Browser Agents (e.g., MultiOn, Claude Computer Use) | Malicious DOM injections parsing unvalidated data as system instructions | ASR dropped from 87.5% to 2.3% |
-
-**Why it matters:** It acknowledges that current LLM systems collapse control and data planes. By decoupling these planes at the browser-agent level, the authors propose a template for securing AI agents against IPI, a critical threat vector for any autonomous browser-based automation tool.
-
-### **[Detection of Adversarial Intent in Human-AI Teams with LLM-based Supervisors](http://arxiv.org/abs/2603.20976v1)**
-*Authors: Musaffar et al. (arXiv, 2026)*
-
-Musaffar et al. (arXiv, 2026) investigate whether LLMs can act as defensive supervisors by analyzing behavioral signals in human-AI teams, specifically identifying "benign bias" where agents defer to malicious human actors. Their supervisory framework increases the detection of malicious insider alignment by 58.1% and reduces human-AI bias-induced safety failures by 69.4% in simulated high-frequency trading and software engineering workflows.
-
-| Threat Vector | Target System | Attack Mechanism | Impact / Metric |
-| :--- | :--- | :--- | :--- |
-| **Benign Bias / Malicious Insider Exploitation** | Collaborative Dev & Trading Agent Stacks | Gradual manipulation of agent logic via socially engineered human prompts | Insider alignment detection up by 58.1%, safety failures cut by 69.4% |
-
-**Why it matters:** This represents a shift from static input filtering to behavioral oversight. In high-stakes collaborative environments like autonomous trading or software engineering, detecting the *intent* of the collaboration (rather than just the content of the prompt) is the final frontier of agent security.
+Can an LLM notice that someone on a team is acting in bad faith? The authors used conversations and decisions from a real human-AI team over 25 rounds. LLMs could spot malicious behavior as it happened, without being told about the task. Simple rules did not catch it easily, which suggests that an LLM watching over a team could help.
 
 ### **[StatePlane: A Cognitive State Plane for Long-Horizon AI Systems Under Bounded Context](http://arxiv.org/abs/2603.13644v1)**
-*Authors: Annapureddy et al. (arXiv, 2026)*
+*Sasank Annapureddy, John Mulcahy, Anjaneya Prasad Thamatani*
 
-Annapureddy et al. (arXiv, 2026) introduce `StatePlane`, a model-agnostic memory architecture that treats cognitive state as a structured data layer rather than just a history buffer. This is a crucial intervention against the hallucination and policy-drift issues common in long-context models. The architecture improves policy retention in 100k+ token sessions by 84.7% and reduces state-tracking memory overhead by 53.1% compared to sliding-window context managers in AutoGPT pipelines.
-
-| Strategy | Failure Mode | StatePlane Advantage |
-| :--- | :--- | :--- |
-| **Sliding Window** | Loss of earlier commitments. | Persistence of high-level state. |
-| **Long-Context LLMs** | Quadratic cost; lack of reasoning. | Efficient, indexed, and audited state. |
-| **Vector-based RAG** | Lack of structural coherence. | Enforces policy compliance via schema. |
-
-| Threat Vector | Target System | Attack Mechanism | Impact / Metric |
-| :--- | :--- | :--- | :--- |
-| **Context Drift / Safety Boundary Decay** | Long-Context LLMs (e.g., Gemini 1.5 Pro, Claude 3 Opus) | Context exhaustion or needle-in-a-haystack noise injecting malicious tasks | 84.7% better policy retention, 53.1% lower memory overhead |
-
-**Why it matters:** By moving from unstructured context windows to a structured state plane, AI systems can finally support auditability and policy compliance, which are prerequisites for deploying agents in regulated environments.
+Models can only keep so much text in view, so long projects tend to lose track of earlier decisions. StatePlane handles memory outside the model: what to store, what to bring back and what to forget. It includes checks meant to stop poisoned entries from being written to memory. The paper sets out the design and an evaluation framework with six benchmarks.
 
 ---
 
 ## Industry & News
 
-### Critical Vulnerabilities & Infrastructure
-*   **[OpenAI Fixes Critical ChatGPT Data Leak & Codex GitHub Token Vulnerability](https://news.google.com/rss/articles/CBMikAFBVV95cUxPYzNzRGpJMzJabVNMbkxPWC1tdlpJNEJ0RllfRXg5SHQ4UG9ERnpXQUdRek9aSEtIZWxMWHVmVnVLNVQzczRNdFByZEljRXRISndxdXp2M3VrLUx6ZHRTQXpUX1R2OGxkS1BOTkxsX1FWY2ZvWnE3RnBZdDRhY0NWdDUzYUZzNkVxeXYta3hGQXI?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    OpenAI resolved a high-severity leak in ChatGPT and its underlying Codex-based code generation systems that exposed active, high-privilege GitHub personal access tokens (PATs) during multi-user sessions. This vulnerability matters technically because it highlights how state-sharing errors in model caching layers can accidentally leak hardcoded credentials from the LLM’s system-context or user-provided prompt histories, leading to immediate supply-chain compromises in connected CI/CD pipelines.
-*   **[Vertex AI Vulnerability Exposes Google Cloud Data and Private Artifacts](https://news.google.com/rss/articles/CBMigwFBVV95cUxQRmtnQ0NMMjZzQklYdHZpZWwxUzhjSXJoVFhrMjVQdE50a3pzbkoxZng5cjlWY0VnQVhfSThTS2tPV0V6bGlBYThjcmZQckdFcldlRzJ6YVhDMTlWbGJUX0pSVGdvSmpDcEE2QzY5OEMwRjc3ZG1aZDhsT2dKRU9obUlqTQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    Security researchers disclosed a severe isolation bypass vulnerability in Google Cloud's Vertex AI platform that allowed unauthorized read access to private Google Container Registry (GCR) artifacts and sensitive cloud dataset metadata. This defect exposes a fundamental flaw in the multi-tenant architecture of cloud-hosted machine learning platforms, where weak IAM boundaries and shared Kubernetes node pools allow malicious containers to query local metadata endpoints and extract cross-tenant service account tokens.
-*   **[Cisco and NVIDIA Push Secure AI Infrastructure from Core to Edge](https://news.google.com/rss/articles/CBMiswFBVV95cUxQamRlMjRMdnNJSTNXZWlPZHNEalRWSFdMR0Q5YmZmV3RDb2NQZnZrNDFhZEJSdnFCMkREd0x1czBQWjdRczVMcFM4Tk5aR2NqX1BuY0tfNERPT1NuQnVwYkREMGhnT1ZKQkxRaHdVbEhPNnFHNGtfNXNhT0UxYWpRd2NsaG9aNUNtQU5Tb2RDcHoyNkFWc28wQkx5aG54Mk5kakY5SFdCbWQ2Y3VfM2s1Z0lJdw?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    Cisco and NVIDIA launched an integrated secure AI infrastructure suite combining NVIDIA NIM microservices with Cisco’s Catalyst switches to enforce micro-segmentation and hardware-accelerated payload inspection for local LLMs. This architecture technically counters the risk of lateral movement within private enterprise data centers by inspecting internal tensor operations and REST traffic at the physical network edge before payloads can reach clusters running NVIDIA H100 or B200 GPUs.
+### **[OpenAI Fixes Critical ChatGPT Data Leak & Codex GitHub Token Vulnerability](https://news.google.com/rss/articles/CBMikAFBVV95cUxPYzNzRGpJMzJabVNMbkxPWC1tdlpJNEJ0RllfRXg5SHQ4UG9ERnpXQUdRek9aSEtIZWxMWHVmVnVLNVQzczRNdFByZEljRXRISndxdXp2M3VrLUx6ZHRTQXpUX1R2OGxkS1BOTkxsX1FWY2ZvWnE3RnBZdDRhY0NWdDUzYUZzNkVxeXYta3hGQXI?oc=5&hl=en-US&gl=US&ceid=US:en)**
+OpenAI patched two flaws. Check Point found that a single malicious prompt could quietly send a ChatGPT user's messages and uploaded files out through DNS lookups. BeyondTrust found the Codex branch-name flaw covered yesterday. There is no evidence that either was used in real attacks.
 
-### AI-Native Defense & Operations
-*   **[How we made Trail of Bits AI-native (so far)](https://blog.trailofbits.com/2026/03/31/how-we-made-trail-of-bits-ai-native-so-far/)**
-    Trail of Bits detailed their internal operational transition to an AI-native posture, deploying custom-tuned open-source LLMs integrated with static analysis tools rather than relying on generic commercial APIs. This operational strategy mitigates critical data leakage risks by keeping source code and cryptographic findings fully local, demonstrating that specialized, local RAG architectures are required to safely assist with deep binary analysis and firmware auditing.
-*   **[Google VRP 2025 Year in Review](http://security.googleblog.com/2026/03/vrp-2025-year-in-review.html)**
-    Google released its 2025 Vulnerability Reward Program (VRP) metrics, revealing a marked increase in payouts for bugs targeting GenAI integrations, specifically targeting prompt injection vectors in Gemini-powered Workspace features. This expansion of bug bounty scopes highlights that traditional web app vulnerability frameworks must adapt to handle non-deterministic outputs, incentivizing external researchers to systematically audit model alignment and API parsing vulnerabilities.
+### **[Vertex AI Vulnerability Exposes Google Cloud Data and Private Artifacts](https://news.google.com/rss/articles/CBMigwFBVV95cUxQRmtnQ0NMMjZzQklYdHZpZWwxUzhjSXJoVFhrMjVQdE50a3pzbkoxZng5cjlWY0VnQVhfSThTS2tPV0V6bGlBYThjcmZQckdFcldlRzJ6YVhDMTlWbGJUX0pSVGdvSmpDcEE2QzY5OEMwRjc3ZG1aZDhsT2dKRU9obUlqTQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Palo Alto Networks' Unit 42 found that agents built with Vertex AI's Agent Engine get too many permissions by default. An attacker who takes one over could read a customer's Cloud Storage and some of Google's own code. Google has updated its documentation and now urges customers to supply their own service account.
 
-### Models & Libraries
-*   **[TRL v1.0: Post-Training Library Built to Move with the Field](https://huggingface.co/blog/trl-v1)**
-    Hugging Face officially released TRL (Transformer Reinforcement Learning) v1.0, a unified library designed to streamline post-training alignment techniques such as Direct Preference Optimization (DPO) and Odds Ratio Preference Optimization (ORPO) across diverse hardware configurations. This release provides a robust technical pipeline for security teams to enforce safety guardrails directly within model weights, allowing programmatic, low-level alignment fine-tuning that makes open-weights models resilient to direct jailbreaking attempts.
-*   **[Granite 4.0 3B Vision: Compact Multimodal Intelligence](https://huggingface.co/blog/ibm-granite/granite-4-vision)**
-    IBM introduced Granite 4.0 3B Vision, a lightweight, 3-billion-parameter multimodal model designed for highly efficient visual processing and tool-calling on local edge devices. This compact model architecture enables developers to run latency-critical image screening and OCR verification locally, which mathematically limits the impact of cloud-based indirect visual injection attacks.
-*   **[Build with Veo 3.1 Lite](https://blog.google/innovation-and-ai/technology/ai/veo-3-1-lite/)**
-    Google launched Veo 3.1 Lite, a highly optimized video-generation model engineered to produce high-fidelity temporal outputs at a fraction of the compute cost of prior versions. The technical availability of this low-latency video generation capability significantly heightens the threat of automated, real-time visual deepfakes, demanding that security operations centers deploy automated deepfake verification pipelines directly into communication channels.
+### **[Cisco and NVIDIA Push Secure AI Infrastructure from Core to Edge](https://news.google.com/rss/articles/CBMiswFBVV95cUxQamRlMjRMdnNJSTNXZWlPZHNEalRWSFdMR0Q5YmZmV3RDb2NQZnZrNDFhZEJSdnFCMkREd0x1czBQWjdRczVMcFM4Tk5aR2NqX1BuY0tfNERPT1NuQnVwYkREMGhnT1ZKQkxRaHdVbEhPNnFHNGtfNXNhT0UxYWpRd2NsaG9aNUNtQU5Tb2RDcHoyNkFWc28wQkx5aG54Mk5kakY5SFdCbWQ2Y3VfM2s1Z0lJdw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Cisco and NVIDIA have extended their Secure AI Factory from central data centers to local sites, so AI can run close to places like hospitals and warehouses. On the security side, the design adds Cisco's firewall policies and AI Defense, and support for NVIDIA's OpenShell guardrails for agents.
+
+### **[How we made Trail of Bits AI-native (so far)](https://blog.trailofbits.com/2026/03/31/how-we-made-trail-of-bits-ai-native-so-far/)**
+A security firm explains how it got its own staff to use AI. A year ago about 5% were on board. Now Trail of Bits has 94 plugins, 201 skills and 84 specialized agents, and on the right projects its auditors find 200 bugs a week. Most of the setup is open source.
+
+### **[Google VRP 2025 Year in Review](http://security.googleblog.com/2026/03/vrp-2025-year-in-review.html)**
+Google paid more than \$17 million to over 700 security researchers in 2025, a record and over 40% more than in 2024. It also gave AI bugs a reward program of their own.
+
+### **[TRL v1.0: Post-Training Library Built to Move with the Field](https://huggingface.co/blog/trl-v1)**
+Hugging Face's library for post-training has reached version 1.0. It now covers more than 75 methods, and the team promises more stability because other systems depend on it.
+
+### **[Granite 4.0 3B Vision: Compact Multimodal Intelligence](https://huggingface.co/blog/ibm-granite/granite-4-vision)**
+IBM released a small vision-language model for business documents. It reads tables, charts and form fields, and it ships as an adapter on top of Granite 4.0 Micro.
+
+### **[Build with Veo 3.1 Lite](https://blog.google/innovation-and-ai/technology/ai/veo-3-1-lite/)**
+Google's new video model costs less than half as much as Veo 3.1 Fast and runs at the same speed. It is in paid preview through the Gemini API.
 
 ---
 
 ## What to Watch
 
-1.  **Identity-Centric Agent Orchestration via Agent Identity Protocol (AIP):** This emerging technique embeds ephemeral, cryptographically signed JWT-like identity tokens into the headers of Model Context Protocol (MCP) and Agent-to-Agent (A2A) calls. Over the next 12 to 18 months, AIP is expected to transition from theoretical drafts to standard enterprise gateway architectures, replacing implicit trust with micro-segmented, zero-trust authorization layers.
-2.  **Edge-Cloud Hybrid Cognitive Firewalls:** This defense pattern splits runtime execution by hosting small, deterministic pattern-matching sanitizers (like Llama-3-8B) on edge devices for immediate DOM-cleaning, while routing complex semantic reasoning checks to cloud-hosted ensembles. Its trajectory points toward becoming a default web-browser and desktop agent framework, particularly for autonomous customer-support and robotic-process-automation (RPA) systems.
-3.  **Graph-Aware Vulnerability Auditing via Joern CPG and MCP Integration:** This approach links Model Context Protocol servers directly to static code analysis engines (like Joern's Code Property Graphs), allowing LLMs to mathematically traverse syntax trees and control flows rather than relying on unstructured vector semantic searches. It is rapidly moving toward standard integration in modern IDEs like Cursor and GitHub Copilot, radically decreasing false-positive rates in automated application security pipelines.
+1.  **MCP authentication:** whether people who run MCP servers start adding it.
+2.  **Default permissions:** anyone running agents on Vertex AI should check which service account they use.
+3.  **Unusual exits:** the ChatGPT leak used DNS, a route the system had not treated as a way out.
 
 ---
 

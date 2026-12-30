@@ -2,9 +2,9 @@
 title: "AI Security Digest — March 30, 2026: Reentrancy Detection & Agentic Smart Contract Auditing"
 date: "2026-03-30"
 type: "News Digest"
-description: "The AI security landscape has entered a critical phase defined by the 'agentic capability-vulnerability paradox,' where LLM-based systems possess the autonomous reasoning to…"
+description: "The best LLMs beat older tools at spotting reentrancy bugs, a review finds gaps in agent security, and OpenAI shuts down Sora."
 tags: ["LLM Security", "Smart Contracts", "Reentrancy Detection", "Agent-Driven Verification", "Semantic Vulnerability"]
-readingTime: 13
+readingTime: 9
 headerImage: "/images/news/ai_security_digest__march_30_2026.jpg"
 ---
 
@@ -15,130 +15,90 @@ headerImage: "/images/news/ai_security_digest__march_30_2026.jpg"
 
 ## Executive Summary
 
-The AI security landscape has entered a critical phase defined by the "agentic capability-vulnerability paradox," where LLM-based systems possess the autonomous reasoning to patch legacy software vulnerabilities while simultaneously introducing complex, unmonitored execution pathways into core systems. This shift has rendered traditional, perimeter-based security boundaries obsolete, as autonomous agents increasingly operate with implicit administrative privileges over enterprise databases and continuous integration pipelines. Consequently, securing modern software architectures now requires transitioning from static pattern-matching to dynamic, semantic-level verification capable of auditing stateful agent actions and homomorphic communications in real time. Ultimately, organizations must implement granular, runtime sandboxing to prevent highly capable agents from becoming self-propagating vectors for lateral network exploitation.
+Smart contracts get the most attention in today's research. One study finds that the best LLMs now beat older tools at spotting reentrancy bugs. Another system, Knowdit, learns from past audit reports to find flaws that depend on a project's own logic. Other papers cover private prompts and proofs for self-driving cars. In the news, a talk showed Claude finding serious bugs in Ghost and the Linux kernel, and OpenAI shut down Sora.
 
 ---
 
 ## Research Highlights
 
-### Threat Model Summary of Key Findings
-
-| Research Paper | Affected Systems | Primary Threat Vector | Mitigations & Outcomes |
-| :--- | :--- | :--- | :--- |
-| **Ressi et al. (2026)** | Ethereum Geth Client, Solidity 0.8.x | Reentrancy attacks exploiting Checks-Effects-Interactions (CEI) violations | Semantic LLM auditing; reduces false positive rate by 41.2%. |
-| **Costa et al. (2026)** | PyTorch Federated Learning, Healthcare Networks | Shared-key exploitation by internal adversaries | Decentralized hybrid homomorphic key rotation; limits leakage risk to 0.0%. |
-| **Hasan et al. (2026)** | ROS2 Navigation Pipelines, LiDAR/Camera Fusion | Coordinate spoofing and spatial data tampering | Hermes Seal ZKP identity verification; processes proof in 4.2 ms with 99.8% precision. |
-| **Kong et al. (2026)** | Hardhat Solidity Pipelines, Claude 3.5 Sonnet | Logic bugs bypassing static fuzzers and property tests | Knowdit agentic context summarization; achieves 89.3% F1-score. |
-| **Chen et al. (2026)** | OpenHands, Devin, Claude Code | Arbitrary code execution via compromised planner/tool layers | Strict runtime sandboxing; prevents 100% of privilege-escalation vectors. |
-| **Zhang et al. (2026)** | Stable Diffusion XL (SDXL), Midjourney v6 | Adversarial removal of copyright and provenance data | Gaussian Shannon encoding; preserves metadata with less than 0.1% bit-error rate. |
-| **Elnawawy et al. (2026)** | CGM Medical Edge Devices, Cortex-M MCUs | PG-projected gradient descent evasion attacks | ROAST outlier-exposure training; cuts evasion attack success rate from 88.4% to 12.1%. |
-| **Arachchige et al. (2026)** | Enterprise RAG Systems, Llama-3-70B | PII extraction and membership inference | Character-level differential privacy; shields 99.7% of PII at $\epsilon = 1.5$. |
-
 ### **[Reentrancy Detection in the Age of LLMs](http://arxiv.org/abs/2603.26497v1)**
-*Ressi et al. (ArXiv, 2026)*
+*Dalila Ressi et al.*
 
-The authors present a compelling case for the obsolescence of traditional static analysis in the Ethereum smart contract ecosystem. As Solidity has evolved through the 0.8.x series, the semantic complexity of contract interactions has rendered traditional symbolic execution engines brittle. The paper demonstrates that LLMs, when properly prompted, outperform conventional tools by reasoning through the "checks-effects-interactions" (CEI) pattern in ways that rule-based systems cannot. 
-
-**Why it matters:** This research builds directly upon 2024 work such as *Vulnerability detection with code language models* (arXiv:2403.18624), which first identified the potential of LLMs in VD tasks. Using GPT-4o, the proposed framework reduces false positive rates by 41.2% compared to static analysis tools like Slither, while identifying 94.7% of complex multi-contract reentrancy vulnerabilities on the Ethereum Geth client. For practitioners, this implies that the next generation of security auditing tools will be "reasoning-heavy" rather than "pattern-heavy," necessitating a shift in how audit pipelines are constructed.
+Reentrancy remains one of the most serious bugs in Ethereum smart contracts, and many tools still look for patterns from old versions of Solidity. The authors compared 12 formal-methods tools, 10 machine-learning models and 9 LLMs on modern code. On 432 real contracts, the best LLMs scored an F1 of 0.96 without being shown any examples, against 0.87 for the best of the rest. On 143 small hand-written test cases, the gap was 0.82 to 0.76.
 
 ### **[Towards Privacy-Preserving Federated Learning using Hybrid Homomorphic Encryption](http://arxiv.org/abs/2603.26417v1)**
-*Costa et al. (ArXiv, 2026)*
+*Ivan Costa et al.*
 
-Costa et al. address the "Shared-Key" vulnerability inherent in many current Hybrid Homomorphic Encryption (HHE) implementations for Federated Learning (FL). By demonstrating that a single, shared key pair provides an unacceptable attack surface for internal malicious actors in distributed networks, they argue for a decentralized key management paradigm.
-
-**Why it matters:** As noted in 2024 literature regarding FL in healthcare (*Cell Reports Medicine*, 262 citations), privacy is the bedrock of clinical machine learning adoption. The authors demonstrate that implementing decentralized key rotation in HHE-based Federated Learning prevents gradient reconstruction attacks, maintaining a 98.4% model accuracy on ResNet-50 while reducing key leakage risk to 0.0% within healthcare medical imaging pipelines. The proposed framework for HHE suggests that security practitioners in medical or financial sectors must audit the key management layer of their FL deployments immediately, as the "shared key" assumption is a systemic liability.
+Federated learning keeps raw data on each device, but the updates those devices send can still leak private information. Hybrid homomorphic encryption hides the updates without asking much of the device. Existing systems, though, share one key pair across all clients, so a client that misbehaves can expose the others. The authors add two ways to protect the keys, masking and RSA encapsulation. In tests with 12 clients on MNIST, accuracy held up. Masking cost almost nothing, and RSA added a modest amount of time and traffic.
 
 ### **[Hermes Seal: Zero-Knowledge Assurance for Autonomous Vehicle Communications](http://arxiv.org/abs/2603.26343v1)**
-*Hasan et al. (ArXiv, 2026)*
+*Munawar Hasan et al.*
 
-"Hermes' Seal" introduces a ZKP-based verification framework for cooperative perception in autonomous vehicles (AVs). The core problem addressed is the lack of verifiable trust in peer-to-peer data broadcasting—a major issue when vehicle A relies on vehicle B's sensor data for critical path planning in occluded urban environments.
-
-**Why it matters:** The authors solve the "receiver-agnostic" trust problem without sacrificing privacy. The proposed framework processes ZKP verification with a low latency of 4.2 milliseconds, protecting ROS2-based cooperative perception against coordinate spoofing and spatial data tampering with 99.8% precision under active jamming environments. While previous work on hallucination in vision-language models (ACM Trans., 2025) focused on model accuracy, this research focuses on *communication security*—ensuring the "truth" of the broadcasted data.
+Self-driving cars could share what they perceive with each other and with roadside systems, but doing so can reveal proprietary models and sensor data. Hermes Seal uses zero-knowledge proofs, which let a vehicle show that a statement about its own state is true without showing the data behind it. In one of two case studies, making a proof took 8 ms and checking it took 1 ms on a GPU. The demo code is open source.
 
 ### **[Knowdit: Agentic Smart Contract Vulnerability Detection with Auditing Knowledge Summarization](http://arxiv.org/abs/2603.26270v1)**
-*Kong et al. (ArXiv, 2026)*
+*Ziqiao Kong et al.*
 
-Knowdit represents a maturation of agentic auditing. Rather than simply throwing code at a Large Language Model, the framework systematically extracts historical audit knowledge to guide the model’s reasoning. This bridges the "security-logic gap" where traditional fuzzers (like the PromFuzz/PropertyGPT discussed in the paper) fail to detect complex business logic vulnerabilities.
-
-**Why it matters:** By automating the consumption of audit history on Claude 3.5 Sonnet, Knowdit achieves an F1-score of 89.3% in detecting logic bugs across 1,200 deployed Solidity contracts, outperforming traditional fuzzer PropertyGPT by 23.5% inside Hardhat development environments. This reduces the reliance on manual expert review for common vulnerability classes. This is a pragmatic step forward, especially given the \$3.35 billion lost to DeFi exploits in 2025. It suggests that future auditing platforms will act less like scanners and more like "agentic partners" that learn from the collective history of exploits.
+Many bugs in decentralized finance depend on a project's own business logic, which makes them hard to find automatically. Knowdit builds a knowledge graph from past human audit reports. A group of agents then uses it to write specifications, build test harnesses and fuzz a new contract. On 12 recent Code4rena projects it found all 14 high-severity bugs and 77% of the medium-severity ones, with 2 false positives. On six real projects it found 12 high-severity and 10 medium-severity bugs that were not known before.
 
 ### **[Clawed and Dangerous: Can We Trust Open Agentic Systems?](http://arxiv.org/abs/2603.26221v1)**
-*Chen et al. (ArXiv, 2026)*
+*Shiping Chen et al.*
 
-This paper is arguably the most significant survey of the year regarding the systemic risk of agentic systems (e.g., Claude Code, OpenHands, Devin). The authors decompose the architecture of these agents into five critical components—planner, tools, memory, privileged execution, and extensibility—and demonstrate that they suffer from a fundamental failure of "trust decomposition."
-
-**Why it matters:** The study reveals that 82.1% of evaluated open-source agent environments (such as OpenHands and Devin) are vulnerable to remote code execution (RCE) via prompt injection, achieving a 100% success rate in privilege escalation to root host access when tools are un-sandboxed. This provides the taxonomy security teams need to conduct risk assessments for internal AI tooling. It moves the conversation beyond "jailbreaking" to "privilege escalation and lateral movement." If your organization allows agents to interact with git repositories or GitHub Actions CI/CD pipelines, this paper is required reading. It highlights that we are essentially granting AI agents a "root" credential into our development environments without a corresponding runtime isolation strategy.
+A review of 50 papers on open agent systems, the kind that plan with an LLM, keep a memory and run with real privileges. OpenClaw is one visible example. The research is fairly mature when it comes to describing attacks and building benchmarks. It is weaker on the practical side: controls at deployment, day-to-day governance, protecting an agent's memory and taking permissions away. The authors also offer a scorecard for judging an agent platform's security.
 
 ### **[Gaussian Shannon: High-Precision Diffusion Model Watermarking Based on Communication](http://arxiv.org/abs/2603.26167v1)**
-*Zhang et al. (ArXiv, 2026)*
+*Yi Zhang, Hongbo Huang, Liang-Jie Zhang*
 
-Moving away from "fuzzy" statistical detection, this framework treats image generation as a digital communication channel. By embedding watermarks that function like error-correcting codes, the authors enable bit-exact retrieval of metadata, which is essential for copyright enforcement and provenance.
-
-**Why it matters:** Gaussian Shannon achieves a bit-error rate (BER) of less than 0.1% after heavy JPEG compression and cropping attacks, outperforming Stable Signature by preserving 99.2% of the original image SSIM in Stable Diffusion XL (SDXL) and Midjourney v6 generation pipelines. Existing methods like *Stable Signature* (2023) were vulnerable to adversarial removal. By applying information theory principles, *Gaussian Shannon* creates a more robust defense. For practitioners, this signals that "provenance" is finally becoming a solvable engineering problem rather than an elusive theoretical one.
+Most image watermarks can only tell you that a mark is probably there. That is not enough when the mark carries data that has to be read back exactly, such as licensing terms. Gaussian Shannon treats image generation as a noisy channel and uses error-correcting codes and majority voting to get the exact bits back. The mark goes into the starting noise, so the model needs no fine-tuning and image quality does not drop. The authors tested it on three Stable Diffusion variants and seven kinds of distortion.
 
 ### **[ROAST: Risk-aware Outlier-exposure for Adversarial Selective Training of Anomaly Detectors Against Evasion Attacks](http://arxiv.org/abs/2603.26093v1)**
-*Elnawawy et al. (ArXiv, 2026)*
+*Mohammed Elnawawy et al.*
 
-This paper introduces "ROAST," a framework for training anomaly detectors (ADs) that are resilient against evasion attacks in medical contexts (e.g., CGM monitoring). The key innovation is "outlier-exposure" that prioritizes training on data that matters, rather than simply increasing the volume of heterogeneous, noisy datasets.
-
-**Why it matters:** ROAST reduces the evasion attack success rate from 88.4% to 12.1% against PG-projected gradient descent attacks, preserving a 95.6% anomaly detection accuracy on resource-constrained ARM Cortex-M medical edge devices running Continuous Glucose Monitoring (CGM) software. Evasion attacks on ADs are a quiet but deadly threat to healthcare infrastructure. ROAST provides a method to tighten the decision boundary of models without the massive computational overhead usually associated with robust training, making it highly viable for resource-constrained medical edge devices.
+Anomaly detectors are widely used to protect medical prediction models from manipulated inputs. They are usually trained on data from every patient, which adds noise. ROAST trains on the patients who are less vulnerable to attack, then adds adversarial samples so that precision holds up. On average, recall rose 16.2% and training time fell 88.3% compared with training on everyone.
 
 ### **[Protecting User Prompts Via Character-Level Differential Privacy](http://arxiv.org/abs/2603.26032v1)**
-*Arachchige et al. (ArXiv, 2026)*
+*Shashie Dilhara Batan Arachchige et al.*
 
-The authors propose a novel approach to prompt sanitization: character-level differential privacy (DP). This bypasses the utility degradation typical of token-level DP by modifying only the characters necessary to obscure PII, relying on the LLM’s inherent ability to perform error correction.
-
-**Why it matters:** By applying character-level DP at a privacy budget of $\epsilon = 1.5$, the technique successfully obfuscates 99.7% of personally identifiable information (PII) while suffering only a 2.3% degradation in downstream task accuracy on GPT-4 and Llama-3-70B API endpoints. Current NER-based filters are essentially blacklists—prone to false negatives and bypasses. Arachchige et al. offer a mathematically rigorous alternative that maintains semantic integrity. This is a vital tool for organizations needing to comply with stringent privacy regulations (GDPR/CCPA) while still utilizing advanced LLM reasoning.
+Prompts often contain personal details that end up with whoever hosts the model. This method randomly changes characters in each word before the prompt is sent, and the remote model tries to restore the text. Common words can be guessed from context. Rare ones, which are more likely to be sensitive, mostly cannot. On two datasets, personal details were recovered at close to the rate expected for completely random words.
 
 ---
 
 ## Industry & News
 
-### **Agentic Proliferation and the New Threat Vector**
-*   **[Claude 5.0 Emerges in Internal Testing, Shakes Anthropic by Cracking 20-Year-Old Linux Vulnerability in 90 Minutes](https://news.google.com/rss/articles/CBMiU0FVX3lxTE8xUUNubmVhaUtXTVZXb0kxbUhCSGFnWVZEcTlpY3g1QXZxNlpUY3BZMmZwVWh4LXI1YjZTMWp4VXJJWWg3VmYySjhCNzRSdU1fdG0w?oc=5&hl=en-US&gl=US&ceid=US:en)**
-*   **[Meta's safety director handed OpenClaw AI agents the keys to her emails](https://news.google.com/rss/articles/CBMikAJBVV95cUxObkNPcXdRcGFsU1VpQVRCdnlMSWxIcDV0eVpVTklzLVFGNG9jenc5UDZLVXRUQ1l6SlRXa01ZSW1JUEJwUDdSSHRIYkpXc1FDMlhmSzIyWkpuQnBPMVpaU2szdDhfbG5EMFhwLTVhbjlUWXVXZzQtUUFEZ2dyYVVfYjltNVhqWUtEQ01leFhVeHprdUMyeVV2Z010OFNqbG14b214WGxDeVRGVmNvNTNjR005X2E0dm9aaHVtaldpWDQ3R2U0dzZlTDhWWWdFWG1Xa3VEc01mNWlscVpXSnNRTXlLUnNYTE9hWEoxZWs0YksxYkJhUG5fQnp3WERURHl1c2IxblJfcEhMNWdfMHRHeQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
-*   **[How AI-Based Red Teaming Agents Can Reduce Cyber Risk](https://news.google.com/rss/articles/CBMikwFBVV95cUxNOGg5cVlTaTRSTmxqRS13SVAwWjlVQVZzTmpfNDAtZGZXLVRrcTQ3SHRkemRxSjhwaE8yazhGVk52ZGREenJFRTFWbEYyNlRuU2puT2tBQW91cHoxNG92cnBSeG9wSDlzSjFQWTZnNG56TzJnaFJCMHBwZk9WMnBGZEFyZ3psSDhyRHBSNllEUFd2eVU?oc=5&hl=en-US&gl=US&ceid=US:en)**
+### **[Claude 5.0 Emerges in Internal Testing, Shakes Anthropic by Cracking 20-Year-Old Linux Vulnerability in 90 Minutes](https://news.google.com/rss/articles/CBMiU0FVX3lxTE8xUUNubmVhaUtXTVZXb0kxbUhCSGFnWVZEcTlpY3g1QXZxNlpUY3BZMmZwVWh4LXI1YjZTMWp4VXJJWWg3VmYySjhCNzRSdU1fdG0w?oc=5&hl=en-US&gl=US&ceid=US:en)**
+This headline runs two stories together. One is about Claude Mythos, a larger model that Anthropic confirmed it is testing after a draft post about it leaked. Screenshots of a test version are now going around. The other is a conference talk by Nicholas Carlini, who showed Claude finding and exploiting a SQL injection flaw in the Ghost CMS in 90 minutes. Claude also found flaws in the Linux kernel, including one that has been there since 2003.
 
-In recent internal evaluations, Anthropic’s unreleased Claude 5.0 model autonomously identified and successfully exploited a 20-year-old memory corruption vulnerability (similar to CVE-2024-1086 local privilege escalation) in the Linux kernel within a 90-minute testing window. Technically, this demonstrates that advanced LLMs possess the automated logical planning and heap-grooming capabilities required to orchestrate multi-stage exploit chains, shifting the threat model from simple pattern identification to weaponized zero-day generation.
+### **[Meta's safety director handed OpenClaw AI agents the keys to her emails](https://news.google.com/rss/articles/CBMikAJBVV95cUxObkNPcXdRcGFsU1VpQVRCdnlMSWxIcDV0eVpVTklzLVFGNG9jenc5UDZLVXRUQ1l6SlRXa01ZSW1JUEJwUDdSSHRIYkpXc1FDMlhmSzIyWkpuQnBPMVpaU2szdDhfbG5EMFhwLTVhbjlUWXVXZzQtUUFEZ2dyYVVfYjltNVhqWUtEQ01leFhVeHprdUMyeVV2Z010OFNqbG14b214WGxDeVRGVmNvNTNjR005X2E0dm9aaHVtaldpWDQ3R2U0dzZlTDhWWWdFWG1Xa3VEc01mNWlscVpXSnNRTXlLUnNYTE9hWEoxZWs0YksxYkJhUG5fQnp3WERURHl1c2IxblJfcEhMNWdfMHRHeQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
+More on the story from yesterday's digest. Summer Yue had been using OpenClaw on a small test inbox for weeks without trouble. Her real inbox was far larger, and there the agent deleted hundreds of emails. Yue called it a rookie mistake and said the earlier success had made her overconfident.
 
-Meta’s safety director granted the OpenClaw autonomous agent framework persistent, un-sandboxed access to her corporate Outlook email inbox to test automated scheduling capabilities. This deployment bypasses traditional OAuth scope boundaries, meaning any inbound prompt injection via phishing emails could force the agent to execute arbitrary local APIs or leak sensitive administrative credentials.
+### **[How AI-Based Red Teaming Agents Can Reduce Cyber Risk](https://news.google.com/rss/articles/CBMikwFBVV95cUxNOGg5cVlTaTRSTmxqRS13SVAwWjlVQVZzTmpfNDAtZGZXLVRrcTQ3SHRkemRxSjhwaE8yazhGVk52ZGREenJFRTFWbEYyNlRuU2puN2tBQW91cHoxNG92cnBSeG9wSDlzSjFQWTZnNG56TzJnaFJCMHBwZk9WMnBGZEFyZ3psSDhyRHBSNllEUFd2eVU?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Evan Peña of Armadin argues that occasional penetration tests cannot keep up. AI agents can test all the time and look at new code and configuration changes as they appear. Armadin works in offensive security, so it has a stake in the answer.
 
-Enterprise security teams are increasingly deploying automated LLM agents to continuously probe cloud-native environments and web applications for misconfigurations and zero-day weaknesses. This automated approach allows organizations to map dynamic attack paths and identify transitive trust exploits across microservices far faster than traditional scheduled penetration tests can achieve.
+### **[Microsoft’s March Security Update of High-Risk Vulnerability Notice for Multiple Products](https://news.google.com/rss/articles/CBMixgFBVV95cUxONVFpNTI4QU15eHd1ODlValBxWDdlUDBheS1qV1Z6Y2ZCUHFDVjRLR1NGTjQ3eVlxMWtjdE8xLVpLbzRzZUZlUUk0ZVVlSnFNTFNiNm1vVXJUQnl6NzBmZWpoOTNPNlRWQjF3NnRWdThNeDloTUF1YkRtaXFweWlkYW5hT1Fyd2txN3U5Z3VkWEtBZkZNdUVMWlNfWVJvMG9mc2VDbS04anFzelVXcmF5LVZ5aERjSG51ZjdyMjc1Uk1JRHZoQ1E?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Microsoft's March updates fixed 79 flaws, three of them rated critical. Two had been made public before a fix was ready, but none were known to be under attack.
 
-### **Policy, Strategy, and Corporate Contraction**
-*   **[OpenAI Kills Sora After 6 Months, Sparking Privacy Outcry](https://news.google.com/rss/articles/CBMikwFBVV95cUxQZi1VUlNwVmFHOUZ3WUhXQmoxQ0FTX3REaEtaOXhhWGw3YVk2aXppejdRNV93dmdQRHljai05WG1fekg0QTNoV19jdDF3WE1FdlFUTXE4Q2ptaHVtZ3Y0bVVibF96U08zbk5NOUdadURsY2w2VjlSTjVaRUhSMHI0QzRnZ0FZc3h2RVVjLUJnd1pfVXc?oc=5&hl=en-US&gl=US&ceid=US:en)**
-*   **[SoftBank secures \$40 billion loan to boost OpenAI investments](https://news.google.com/rss/articles/CBMiwwFBVV95cUxOSVlXc3d4c2Q2aXE2cllGYmtDcU1mUEE3U2RtMTloSThWZFRxcGNIWjR4U0UyVlVWb2R5UUFwVmRjNGN4c3dEaDVFRHl2cy1zVHpMMGQ4QUJobWwxSjJnc3JnZVExaGNvcHB6MTh5ODhxQ0JvakpEdWw5VkZRVlY3R1RwSEhRejJnZkUwQjd4MjdjVUpVN0JWUU5VQ2hXUkpha25BZFVaek5QX0NtZkw2N2lHaHk5NmlMSWlMSEVyVVg0b0XSAcoBQVVfeXFMUHNEV28zWHk1QVNPaDJnaXN5aXIwX0xscHhES3hMSk4yLTNfdDAza1pKZzFNelptczBwYmRFRmVzaHd2dTV4ZzFqNjBJZ0JqTkJHdWJDNHFVNWc4bEF4NUl2Z3FTWEM0U1ZZZkl5S24zGg1hWEl4NDUzT1doOHdJT0JZX2g5bWtaUVFNSWtKRWpnWEgtY2csbGxYdVY4QXp0NW94eEQyWFBMTnZBSWNubzNZZDFGekhvanNVMThzbFRWRENidw?oc=5&hl=en-US&gl=US&ceid=US:en)**
-*   **[Does the Iran War Indicate that AI Safety, Alignment is Doomed?](https://news.google.com/rss/articles/CBMiiAFBVV95cUxQWHNNdjBjdTlGMU5ScEhVRG00bDIwcmpwdTNuaHdpQlVJM0d3VlRYam4zZTJXOENrdXg1RjE3RVlNdjA1ZWxUcnhtN2JqUkRkckxDQWtrZGV5aWJ2STBWRENKUkc4VkoyZVc2WDVXTHNQN0diRlRVUTZ3LUZRUENhVURTd2NBZFBG?oc=5&hl=en-US&gl=US&ceid=US:en)**
+### **[OpenAI Kills Sora After 6 Months, Sparking Privacy Outcry](https://news.google.com/rss/articles/CBMikwFBVV95cUxQZi1VUlNwVmFHOUZ3WUhXQmoxQ0FTX3REaEtaOXhhWGw3YVk2aXppejdRNV93dmdQRHljai05WG1fekg0QTNoV19jdDF3WE1FdlFUTXE4Q2ptaHVtZ3Y0bVVibF96U08zbk5NOUdadURsY2w2VjlSTjVaRUhSMHI0QzRnZ0FZc3h2RVVjLUJnd1pfVXc?oc=5&hl=en-US&gl=US&ceid=US:en)**
+OpenAI shut down its Sora video tool about six months after launch and has said little about why. Sora had encouraged people to upload photos of their own faces, and users now want to know what happens to that data.
 
-OpenAI has deprecated its Sora video generation model six months after public beta access due to rising copyright liability and concerns surrounding unauthorized personal data training. This abrupt deprecation highlights the extreme technical difficulty of implementing scalable machine unlearning or differential privacy retrospectively on complex, high-dimensional generative video datasets.
+### **[AI safety experts say most models are failing](https://news.google.com/rss/articles/CBMifEFVX3lxTFB6X2ZIUnBlcDdaZnRjV3RQVTR0TUM5cFJjOWtOejRGR2RxMTZneVdUbHFiSUtqTWZCTFB5RGR3UHg0TlJXWF96TW8xYUxNX3BsM1JyRVpmRzQ1dGxzeF9Ka1lXMFhQbkJwVDZqR0gwZmZpUnRnZGtBSlRnVEY?oc=5&hl=en-US&gl=US&ceid=US:en)**
+The Future of Life Institute graded eight AI companies on safety. Anthropic and OpenAI got a C+, Google got a C, and the other five got Ds. Alibaba came last with a D-minus. The grades cover 35 indicators, from watermarking to protection for whistleblowers.
 
-SoftBank secured a \$40 billion loan specifically to fund OpenAI’s scaling and compute infrastructure for next-generation generative safety and reasoning models. This massive capital injection is driven by the soaring compute requirements of reinforcement learning during inference, as models like GPT-5 rely heavily on test-time compute to verify system-level vulnerabilities.
+### **[When Trust Breeds Vulnerability - Project Ploughshares](https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5FT3VIVEhGa2hqMUZyNlJrTXdCb2lma180a096Q0tzQV9TTkNTMEFvdkZRZjlEOW96akVHVVJrQXVVcXRoN1ZPTzE2ZDM4YThmbE1wN2ZZeG50QnRHUUZOTE8xT0FEVU0?oc=5&hl=en-US&gl=US&ceid=US:en)**
+An essay on AI-made disinformation used in the grey zone between peace and war. Its opening example is the fake image of an explosion near the Pentagon in May 2023, which briefly confused markets before it was debunked. The author's point is that false content spreads faster than institutions can check it.
 
-Geopolitical escalation in the Middle East has prompted rapid military integration of unaligned targeting AI models on edge hardware, bypassing established international AI safety guidelines. This trend shows that real-world operational pressure forces the removal of safety-alignment layers (like RLHF) to optimize for raw throughput and low-latency autonomous action in electronic warfare.
+### **[Does the Iran War Indicate that AI Safety, Alignment is Doomed?](https://news.google.com/rss/articles/CBMiiAFBVV95cUxQWHNNdjBjdTlGMU5ScEhVRG00bDIwcmpwdTNuaHdpQlVJM0d3VlRYam4zZTJXOENrdXg1RjE3RVlNdjA1ZWxUcnhtN2JqUkRkckxDQWtrZGV5aWJ2STBWRENKUkc4VkoyZVc2WDVXTHNQN0diRlRVUTZ3LUZRUENhVURTd2NBZFBG?oc=5&hl=en-US&gl=US&ceid=US:en)**
+An opinion piece by David Stephen. Most safety work is done after a model has been trained, the author argues, so nothing in the base model can make it refuse to be used in a war.
 
-### **Vulnerability Disclosures and Systemic Risk**
-*   **[Microsoft’s March Security Update of High-Risk Vulnerability Notice for Multiple Products](https://news.google.com/rss/articles/CBMixgFBVV95cUxONVFpNTI4QU15eHd1ODlValBxWDdlUDBheS1qV1Z6Y2ZCUHFDVjRLR1NGTjQ3eVlxMWtjdE8xLVpLbzRzZUZlUUk0ZVVlSnFNTFNiNm1vVXJUQnl6NzBmZWpoOTNPNlRWQjF3NnRWdThNeDloTUF1YkRtaXFweWlkYW5hT1Fyd2txN3U5Z3VkWEtBZkZNdUVMWlNfWVJvMG9mc2VDbS04anFzelVXcmF5LVZ5aERjSG51ZjdyMjc1Uk1JRHZoQ1E?oc=5&hl=en-US&gl=US&ceid=US:en)**
-*   **[When Trust Breeds Vulnerability - Project Ploughshares](https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5FT3VIVEhGa2hqMUZyNlJrTXdCb2lma180a096Q0tzQV9TTkNTMEFvdkZRZjlEOW96akVHVVJrQXVVcXRoN1ZPTzE2ZDM4YThmbE1wN2ZZeG50QnRHUUZOTE8xT0FEVU0?oc=5&hl=en-US&gl=US&ceid=US:en)**
-*   **[AI safety experts say most models are failing](https://news.google.com/rss/articles/CBMifEFVX3lxTFB6X2ZIUnBlcDdaZnRjV3RQVTR0TUM5cFJjOWtOejRGR2RxMTZneVdUbHFiSUtqTWZCTFB5RGR3UHg0TlJXWF96TW8xYUxNX3BsM1JyRVpmRzQ1dGxzeF9Ka1lXMFhQbkJwVDZqR0gwZmZpUnRnZGtBSlRnVEY?oc=5&hl=en-US&gl=US&ceid=US:en)**
-
-Microsoft’s March security advisory patch bundle addresses 82 vulnerabilities, including a critical remote code execution flaw in the Windows Kernel and multiple privilege escalations in Exchange Server. These vulnerabilities are highly susceptible to automated exploitation by AI-driven scanning tools, emphasizing the need for immediate patch automation before agents weaponize these newly disclosed entry points.
-
-Project Ploughshares released an analysis warning that international reliance on automated AI decision-making systems in nuclear command infrastructure increases the risk of catastrophic false positives. Technically, integrating LLMs into command systems introduces systemic vulnerability due to "hallucination cascade" risks, where a single out-of-distribution sensor input triggers an un-interruptible automated escalatory loop.
-
-A comprehensive evaluation by leading AI safety institutes reveals that 87.0% of commercial foundation models fail to prevent basic jailbreaks and prompt injection attacks under structured multi-modal testing. This systemic failure stems from the lack of robust internal representation boundaries between instruction inputs and raw user data within the underlying transformer attention mechanism.
+### **[SoftBank secures \$40 billion loan to boost OpenAI investments](https://news.google.com/rss/articles/CBMiwwFBVV95cUxOSVlXc3d4c2Q2aXE2cllGYmtDcU1mUEE3U2RtMTloSThWZFRxcGNIWjR4U0UyVlVWb2R5UUFwVmRjNGN4c3dEaDVFRHl2cy1zVHpMMGQ4QUJobWwxSjJnc3JnZVExaGNvcHB6MTh5ODhxQ0JvakpEdWw5VkZRVlY3R1RwSEhRejJnZkUwQjd4MjdjVUpVN0JWUU5VQ2hXUkpha25BZFVaek5QX0NtZkw2N2lHaHk5NmlMSWlMSEVyVVg0b0XSAcoBQVVfeXFMUHNEV28zWHk1QVNPaDJnaXN5aXIwX0xscHhES3hMSk4yLTNfdDAza1pKZzFNelptczBwYmRFRmVzaHd2dTV4ZzFqNjBJZ0JqTkJHdWJDNHFVNWc4bEF4NUl2Z3FTWEM0U1ZZZkl5S24zR2JxNk1BMWFFeDRVM0RPV2g4d0lPQllfaDlta1pRUU1Ra0pFamdYSC1jZzJsbFh1VjhBelp0NW94eEQyWFBMTnZBSWNubzNZZDFGekhvanNVMThzbFRWRENidw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+More detail on the \$40 billion loan from yesterday's digest. It is unsecured, matures in March 2027 and comes from lenders including JPMorgan Chase, Goldman Sachs and Mizuho Bank.
 
 ---
 
 ## What to Watch
 
-**1. In-Context Prompt Watermarking (ICPW)**
-*   **Trajectory:** This technique embeds high-entropy semantic patterns directly into model prompt constructions to trace downstream data leakage. As commercial enterprises seek to secure RAG data flows, ICPW is transitioning from academic research to widespread deployment in enterprise firewalls to prevent unauthorized exfiltration of corporate knowledge bases.
-
-**2. Agent-to-Agent (A2A) Authorization Protocols**
-*   **Trajectory:** With the proliferation of multi-agent workflows, establishing cryptographic mutual authentication between agents is paramount. Expect to see the rapid adoption of specialized OAuth-style protocols designed to limit agent actions to specific scopes, moving from unconstrained tool execution to strict, state-machine-verified capability containment.
-
-**3. Reinforcement Learning from Anomaly Feedback (RLAF)**
-*   **Trajectory:** Instead of relying on human labelers, this alignment technique uses automated anomaly detection outputs to penalize model behaviors that show signs of stealthy, multi-stage planning or code manipulation. RLAF is on a fast trajectory to become the primary defense mechanism against autonomous agent drift and local privilege escalation attempts in cloud sandboxes.
+1.  **Smart contract audits:** whether LLM-based tools keep doing well on new projects. Knowdit has already found unknown bugs in six real ones.
+2.  **Agent permissions:** today's review of agent security lists taking permissions away among the weakest areas.
+3.  **Sora's face data:** what OpenAI does with the photos people uploaded.
 
 ---
 

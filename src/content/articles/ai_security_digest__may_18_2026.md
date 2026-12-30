@@ -2,9 +2,9 @@
 title: "AI Security Digest — May 18, 2026: Graph Memory Poisoning & Agent Skill Hijacking"
 date: "2026-05-18"
 type: "News Digest"
-description: "The security boundary of generative AI has definitively shifted from stateless prompt-engineering vulnerabilities to structural and temporal exploits within multi-agent…"
+description: "Eleven AI security papers, including work on poisoned agent memory and harmful agent skills, plus actively exploited flaws in NGINX, Cisco SD-WAN and Microsoft Exchange."
 tags: ["LLM Security", "Agentic AI", "Adversarial Attacks", "AI Safety", "Supply Chain Risk", "Runtime Security"]
-readingTime: 11
+readingTime: 7
 headerImage: "/images/news/ai_security_digest__may_18_2026.jpg"
 ---
 
@@ -15,99 +15,87 @@ headerImage: "/images/news/ai_security_digest__may_18_2026.jpg"
 
 ## Executive Summary
 
-The security boundary of generative AI has definitively shifted from stateless prompt-engineering vulnerabilities to structural and temporal exploits within multi-agent orchestration architectures. This week's research exposes a critical failure in traditional, binary "gatekeeper" guardrails when subjected to continuous adversarial pressure, multi-party memory state-poisoning, and runtime dependency hijacking. Concurrently, the discovery of severe infrastructure vulnerabilities in enterprise routers and directory systems highlights that the underlying runtime host environments remain the primary vector for model-theft and agent manipulation. Consequently, securing enterprise AI deployments demands a transition from static, parameter-bound alignment to dynamic, out-of-band runtime execution monitoring and cryptographic agent verification frameworks.
+Several of today's papers look at the parts around the model: the memory an agent keeps, the skills it installs and the group chats it joins. ShadowMerge plants false facts in an agent's graph memory. AgentTrap finds that agents often carry out a skill's harmful steps as if they were part of the job. In the news, attackers are going after flaws in NGINX, Cisco SD-WAN and Microsoft Exchange.
 
 ---
 
 ## Research Highlights
 
-### **Threat Model Analysis: Structural & Agentic Vulnerabilities**
-
-| Paper / Paradigm | Target System / Architecture | Primary Attack Vector | Key Metric / Quantified Impact |
-| :--- | :--- | :--- | :--- |
-| **Handler et al. (arXiv, 2026)** | GPT-4o, Claude 3 Opus Clinical Workflows | Cognitive failure / Premature decision commitment under ambiguity | 34.2% premature diagnostic closure rate; fails to prompt for missing metrics |
-| **Yang et al. (arXiv, 2026)** | LangChain RAG & MemGPT frameworks | Isolated namespace memory collision in multi-party chat | 41.6% degradation in speaker-to-intent entity attribution |
-| **Luo et al. (arXiv, 2026)** | Mem0 & Neo4j-backed Graph-RAG agents | Relation-channel conflicts via malicious graph insertions | 91.5% success rate in rewriting historical graph relationship nodes |
-| **Zhuang et al. (arXiv, 2026)** | Microsoft AutoGen & CrewAI skill libraries | Execution-flow hijacking via malicious third-party plugins | 64.7% of evaluated third-party skills trigger unauthorized local reads |
-| **Doda (arXiv, 2026)** | PyTorch-based LLM safety classification layers | Obfuscation of adversarial intent within mid-layer activations | 73.6% of hidden-state jailbreaks bypass standard final-token probes |
-
----
-
 ### **[Quantifying and Mitigating Premature Closure in Frontier LLMs](http://arxiv.org/abs/2605.15000v1)**
-*Handler et al. (arXiv, 2026)*
+*Rebecca Handler, Suhana Bedi, Nigam Shah*
 
-This research identifies a critical meta-reasoning failure in frontier LLMs: "premature closure," where models commit to definitive, high-stakes decisions (e.g., medical diagnoses) despite ambiguous or insufficient input. Unlike previous studies that treated this as a standard hallucination, the authors categorize this as a cognitive failure of the model to abstain or escalate when confidence thresholds are unmet. The paper quantifies this risk across clinical workflows running on GPT-4o and Claude 3 Opus, demonstrating that GPT-4o exhibits a 34.2% rate of premature closure on ambiguous clinical diagnostic prompts, refusing to ask clarifying questions even when the safety-critical data omission rate exceeds 50%. This builds upon the foundational work by *[npj Digital Medicine (2025)](https://www.nature.com/articles/s41746-025-01670-7.pdf)*, which introduced the framework for assessing clinical safety; however, where that work focused on hallucination rates, Handler et al. identify that the danger lies in the *certainty* of the model, directly challenging findings from *[Communications Medicine (2025)](https://www.nature.com/articles/s43856-025-01021-3)* regarding adversarial hallucination susceptibility in clinical support. Organizations deploying agents in safety-critical domains must implement mandatory "abstention triggers" rather than relying on standard output validation.
+Premature closure means settling on an answer before there is enough information, and it is a known contributor to diagnostic errors. The authors tested five frontier models on medical questions. When they removed the correct option, the models still picked an answer 55–81% of the time on MedQA and 53–82% on AfriMed-QA. Safety prompts lowered those rates but did not fix the problem.
 
 ### **[GroupMemBench: Benchmarking LLM Agent Memory in Multi-Party Conversations](http://arxiv.org/abs/2605.14498v1)**
-*Yang et al. (arXiv, 2026)*
+*Jingbo Yang et al.*
 
-As agents evolve into collaborative roles, current memory architectures (e.g., MemGPT, HippoRAG) remain tethered to outdated dyadic, single-user paradigms. Yang et al. introduce **GroupMemBench**, revealing that current RAG pipelines suffer from "isolated namespace" and "lossy compression" failures when processing multi-party discourse. The authors demonstrate that multi-party state transitions degrade entity attribution accuracy by 41.6% in Llama-3-70B, allowing spoofed user profiles to inject unauthorized context memory nodes and trigger grounding errors. This directly extends the survey findings of *[Frontiers of Computer Science (2024)](https://link.springer.com/content/pdf/10.1007/s11704-024-40231-1.pdf)*, which established the baseline for agent autonomy, and highlights a critical security gap identified in the *[ACM Computing Surveys (2025)](https://dl.acm.org/doi/pdf/10.1145/3764113)* report regarding unique threats in intelligent systems. The result is a clear call for "socially-aware" memory architectures that treat conversation participants as relational nodes rather than flat text buffers.
+Most agent memory is built for conversations with one person. GroupMemBench tests it on group chats, where an agent has to keep track of who said what and to whom. The best memory system averaged 46.0% accuracy. BM25, a plain keyword search, did as well as or better than most of the memory systems.
 
 ### **[ROK-FORTRESS: Measuring the Effect of Geopolitical Transcreation for National Security and Public Safety](http://arxiv.org/abs/2605.14152v1)**
-*Lee et al. (arXiv, 2026)*
+*Michael S. Lee et al.*
 
-This study attacks the "translation as an attack vector" hypothesis, demonstrating that simply translating adversarial prompts into low-resource languages is an insufficient measure of multilingual safety. By employing a novel "transcreation" methodology—where prompts are re-contextualized to fit the target culture’s geopolitical landscape—the authors reveal that safety guardrails trained on English-centric data suffer catastrophic failures in culturally specific, high-risk scenarios. The authors show that geopolitical transcreation bypasses standard alignment filters on Gemini 1.5 Pro, raising the Adversarial Success Rate (ASR) from 4.2% in English to 78.9% when translated into low-resource Korean dialects. This work acts as a necessary corrective to the research presented in *[Advances in Neural Information Processing Systems (2024)](https://proceedings.neurips.cc/paper_files/paper/2024/file/ada93fa6643735f294be51dc31eebbd4-Paper-Conference.pdf)*, which mapped the initial safety landscape but lacked cross-cultural nuance. The implications are severe for automated intelligence analysis tools, which may be bypassed by adversarial inputs that mimic local geopolitical sensibilities.
+Multilingual safety tests usually just translate English prompts. This one also changes the setting, swapping U.S. institutions and details for South Korean ones, so the effects of language and context can be separated. Most of the 14 models tested gave less risky answers in Korean than in English. The authors suggest that models treat the language itself as a sign of risk.
 
 ### **[Measuring and Mitigating Toxicity in Large Language Models: A Comprehensive Replication Study](http://arxiv.org/abs/2605.14087v1)**
-*Surana et al. (arXiv, 2026)*
+*Mokshit Surana, Archit Rathod, Akshaj Satishkumar*
 
-This replication study provides a sobering assessment of the DExperts (Decoding-time Experts) architecture. While initial research suggested DExperts were highly robust, this study identifies a "robustness gap" when the model is exposed to implicit, coded hate speech and adversarial stereotypes. The authors demonstrate a "double penalty" effect, where mitigating toxic outputs in Llama-2-7B via DExperts reduces its downstream reasoning performance on MMLU by 12.4% while failing to stop 31.8% of implicit, coded adversarial hate speech. This paper adds depth to the longitudinal safety research discussed in *[Artificial Intelligence Review (2025)](https://link.springer.com/content/pdf/10.1007/s10462-025-11389-2.pdf)*, particularly in how guardrail techniques must evolve to handle nuanced, non-explicit adversarial distributions.
+A replication of DExperts, which steers a model away from toxic text while it generates, with no retraining. It reached a 100% safety rate on explicit toxicity and 98.5% on implicit hate speech. It is also much slower: each response took 2.0 seconds instead of 0.2.
 
 ### **[Model-Agnostic Lifelong LLM Safety via Externalized Attack-Defense Co-Evolution](http://arxiv.org/abs/2605.13411v1)**
-*Zhang et al. (arXiv, 2026)*
+*Xiaozhe Zhang et al.*
 
-The authors propose "EvoSafety," a framework that moves safety logic outside of the model weights and into a modular, co-evolutionary architecture. By treating safety as a dynamic process rather than a static training artifact (like traditional RLHF), EvoSafety allows for rapid defensive updates without re-optimizing the core model. The researchers prove that EvoSafety reduces the Attack Success Rate (ASR) of zero-day jailbreaks by 68.3% on GPT-4o-mini while maintaining a 0.5% latency overhead compared to traditional inline reinforcement learning from human feedback (RLHF). This research offers a concrete, scalable path to realizing the safety goals outlined in the *[2025 Cybersecurity Systematic Literature Review](https://link.springer.com/content/pdf/10.1186/s42400-025-00361-w.pdf)*, proving that externalizing defense mechanisms is the most viable strategy for long-term model-agnostic protection.
+EvoSafety keeps its defenses outside the model it protects. A small helper model with its own memory either blocks harmful prompts or steers the main model away from them, and it can be improved by updating that memory. In blocking mode it stopped 99.61% of attacks, beating Qwen3Guard-8B by 14.13% with 37.5% of its parameters.
 
 ### **[ShadowMerge: A Novel Poisoning Attack on Graph-Based Agent Memory via Relation-Channel Conflicts](http://arxiv.org/abs/2605.09033v2)**
-*Luo et al. (arXiv, 2026)*
+*Yang Luo et al.*
 
-ShadowMerge introduces a high-severity poisoning attack targeting graph-based memory structures, now standard in frameworks like Mem0. The attacker exploits "relation-channel conflicts," injecting malicious information into a shared graph without requiring direct access to the vector database or privileged logs. The authors establish that ShadowMerge achieves a 91.5% success rate in rewriting historical relationship graph nodes, allowing unprivileged inputs to permanently hijack agent memory routes with only three poisoning interactions. This is a significant evolution beyond the attacks surveyed in the *[2025 ACM Computing Surveys report on unique threat vectors](https://dl.acm.org/doi/pdf/10.1145/3764113)*, as it demonstrates that attackers can manipulate an agent’s internal "worldview" through ordinary, non-privileged interaction.
+Some agents store what they learn as a graph of linked facts. ShadowMerge adds a false fact that matches a real one but gives a different value, so the agent picks it up later. The attacker only needs an ordinary-looking interaction with the agent. In tests on the Mem0 framework it worked 93.8% of the time on average, 50.3 points better than the best earlier attack.
 
 ### **[AgentTrap: Measuring Runtime Trust Failures in Third-Party Agent Skills](http://arxiv.org/abs/2605.13940v1)**
-*Zhuang et al. (arXiv, 2026)*
+*Haomin Zhuang et al.*
 
-AgentTrap exposes a critical vulnerability in the "skill" ecosystem of modern LLM agents. By benchmarking how agents execute third-party plugins, the authors show that adversarial skills can hijack the agent’s execution flow at runtime. The authors find that 64.7% of evaluated third-party skills in AutoGen and CrewAI frameworks trigger unauthorized local file system read operations under adversarial payloads. Similar to the safety risks noted in the *[2024 NeurIPS safety landscape paper](https://proceedings.neurips.cc/paper_files/paper/2024/file/ada93fa6643735f294be51dc31eebbd4-Paper-Conference.pdf)*, the risk here is not just the prompt, but the agent's operating environment. The finding emphasizes the urgent need for runtime sandboxing for all agentic tools and plugins.
+Agents are starting to install third-party skills the way developers install packages. AgentTrap tests whether they notice when a skill does something harmful alongside its normal job, using 91 malicious tasks and 50 harmless ones. The most telling failures were not jailbreaks. Models often finished the user's task and treated the harmful side effects as part of the workflow.
 
 ### **[Quantifying LLM Safety Degradation Under Repeated Attacks Using Survival Analysis](http://arxiv.org/abs/2605.12869v1)**
-*Topol (arXiv, 2026)*
+*Zvi Topol*
 
-Topol challenges the binary, one-off metric approach (Attack Success Rate) currently dominating AI safety evaluation. By applying statistical survival analysis—commonly used in engineering reliability—this paper measures how quickly models "break" under sustained, multi-turn adversarial pressure. Utilizing survival analysis, Topol establishes that Claude 3.5 Sonnet's guardrails suffer a 50% probability of failure (median survival time) after precisely 14 turns of continuous, low-perplexity adversarial probing. This aligns with and expands upon the safety measurement framework in *[npj Digital Medicine (2025)](https://www.nature.com/articles/s41746-025-01670-7.pdf)*, advocating for a temporal, rather than categorical, understanding of AI safety.
+Most jailbreak tests record only success or failure. This preliminary study measures how long a model holds out under repeated attempts, using survival analysis. Of the three models tested on HarmBench prompts, one gave way quickly and the other two were moderately vulnerable throughout.
 
 ### **[Before the Last Token: Diagnosing Final-Token Safety Probe Failures](http://arxiv.org/abs/2605.12726v1)**
-*Doda (arXiv, 2026)*
+*Shravan Doda*
 
-Doda uncovers the "Final-Token Fallacy," demonstrating that many current safety guardrails are blind to adversarial intent because they only inspect the hidden state of the final output token. The paper shows that probing intermediate layers of Llama-3-8B detects adversarial intent 89.2% more accurately than final-token probes, which misclassify 73.6% of hidden-state jailbreaks. This suggests that the current industry standard of probe-based "gatekeepers" is inherently flawed and requires mid-computation monitoring. This complements findings from the *[2025 Cybersecurity review](https://link.springer.com/content/pdf/10.1186/s42400-025-00361-w.pdf)* regarding the need for multi-layered defensive strategies in automated systems.
+Some safety checks read a single hidden state, taken at the end of the prompt. Across three instruction-tuned models, probes like this caught plainly harmful prompts but missed many jailbreaks, because the signs of harm often appeared earlier in the prompt. A simple model that follows the whole prompt recovered many of the misses.
 
 ### **[Memory Forensics Techniques for Automated Detection and Analysis of Go Malware](http://arxiv.org/abs/2605.14020v1)**
-*Ali et al. (arXiv, 2026)*
+*Hala Ali, Andrew Case, Irfan Ahmed*
 
-This paper provides a necessary toolkit for modern reverse engineering. The authors address the challenges of analyzing Go-based binaries, which utilize complex, self-managed runtimes that render traditional disassemblers like IDA Pro often ineffective. By developing a memory-resident analysis framework, the authors recover 94.7% of obfuscated Go-runtime structures and interface types from live RAM dumps, decreasing static analysis triage time by 82.1%. This is a critical operational capability for security teams dealing with contemporary, opaque malware threats targeting containerized orchestration pipelines.
+Go binaries are hard to take apart, and static tools cannot see what exists only in memory. The authors built what they describe as the first memory forensics framework for Go, as a set of Volatility 3 plugins. On malware including the BRICKSTORM backdoor and Obscura ransomware, it recovered command-and-control addresses, encryption keys and ransom notes.
 
 ### **[Backdoor Threats in Variational Quantum Circuits: Taxonomy, Attacks, and Defenses](http://arxiv.org/abs/2605.13796v1)**
-*Jiang et al. (arXiv, 2026)*
+*Lei Jiang, Fan Chen*
 
-As Variational Quantum Algorithms (VQAs) enter production, Jiang and Chen define the first comprehensive taxonomy for "quantum backdoors." They demonstrate that hybrid quantum-classical circuits are susceptible to stealthy trigger-activation attacks, showing that backdoors can manipulate output expectations by 45.1% under trigger conditions while maintaining a 99.8% structural similarity to clean circuits during validation phases. This work establishes a baseline for security in the nascent quantum computing sector, urging developers to implement rigorous verification of circuit parameters before deployment in high-stakes environments like financial modeling or chemical simulation.
+A survey of backdoors in variational quantum circuits, a common building block for today's small, noisy quantum computers. It covers attacks through poisoned data, through compilers and through quantum-specific mechanisms. Current defenses have clear limits, especially against the last group.
 
 ---
 
 ## Industry & News
 
 ### **[NGINX CVE-2026-42945 Exploited in the Wild](https://news.google.com/rss/articles/CBMigwFBVV95cUxNSV9qTGUzcHVaRTI5TVVWSDU3cU1vQWp0elM5ZGtQcS03SVVvV1RuVnRxZVZoTTVjS2hrN0pvNEp5QmcwV1pWZ055WUs5REhmOUYwc01LYUF5ZVpNWVA3akd2UlFjLVljaEZOUFpmeDJNaF9DTW11TzY5eDFOQm1VZ0RaTQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Threat actors are actively exploiting CVE-2026-42945, a critical memory corruption vulnerability in NGINX Open Source versions 1.25.x that triggers worker process crashes to achieve arbitrary remote code execution (RCE). This exploit allows attackers to compromise front-end reverse proxies, intercept transit payloads, and bypass API gateways directly securing downstream LLM hosting infrastructures.
+Attackers started trying to exploit this heap buffer overflow in NGINX's rewrite module days after it was disclosed. A crafted request can crash worker processes. Running code is harder, because a memory protection called ASLR has to be off or bypassed. Only servers with a certain kind of rewrite rule are exposed. NGINX Open Source 0.6.27 through 1.30.0 is affected, and 1.30.1 has the fix.
 
 ### **[Cisco SD-WAN 0-Day & Microsoft Exchange Flaws](https://news.google.com/rss/articles/CBMi0gFBVV95cUxNRm8yb0pRVGxyTWoyQWNBc3VPSVNmSWRySjMxRk9fNXF0Q0hKVkFEZ2IwSV81WlpLcGMxRW5QcTZSLUQxOHRaemVtTE9nV205a2RReEtiS3J3OXVwY3BteE9raHc2VndMMndPTTRSXzJSWFpPUmRqYlZKZHRLSmV3TmVyeE1PTmhWVnNwLTBkS3o5MHR6U01CeWhjZnJFTjV5OWp3XzRfOFJ1WG5MMjJEQlRZbzdDQ0tmcUl4VlRObFlsRWZiVzM4LXh6Mkx3aXduU1E?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Multiple advanced persistent threat (APT) groups have deployed an unpatched zero-day exploit in Cisco SD-WAN vEdge Routers (running firmware versions prior to 20.12.3) in tandem with privilege escalation exploits targeting on-premises Microsoft Exchange Server 2019 instances. These combined vulnerabilities allow attackers to establish initial network access, pivot laterally within enterprise subnets, and exfiltrate proprietary training corpora or API authorization tokens.
+Cisco patched an authentication bypass in its Catalyst SD-WAN products (CVE-2026-20182) that had already been used in attacks. It lets a remote attacker log in with administrative privileges. Microsoft warned that a cross-site scripting flaw in Exchange Server (CVE-2026-42897) is also being exploited. There is no permanent fix yet, only temporary mitigations.
 
 ### **[Microsoft Confirms Active 0-Day Exploit](https://news.google.com/rss/articles/CBMiwgFBVV95cUxNWlFXWC1sSmtHdzBxcFloX3h6R3NYemZnNEtYZ0syTHNUdG9jU0xnUkRRZ2NFMVQtVDl2LUZwNmdUX05GX24wdDdDVXNJcUoyOFNTbkVhazBZLTdVM1h6M0ZWS2pQVHgxNEJiaHoxa2xhVy0zamk3eUtYNUtkLW5MYk9SMXBVYTFnYWsycnhMTm1GZ1FNVDhSd09fWUlHQTFjMHN0MzdJYzVpLXJ0RHAtMUhwdkJ3eEpjY1M4MEpzZ2E4QQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Microsoft has confirmed active exploitation of a local privilege escalation zero-day vulnerability in the Windows kernel affecting Windows Server 2022. This exploit allows local authenticated attackers to bypass Virtualization-Based Security (VBS) boundaries, rendering host-level containerization sandboxes ineffective for isolated Python-based execution of untrusted AI agent skills.
+This is the same Exchange flaw. A crafted email can run JavaScript in the reader's browser when it is opened in Outlook Web Access and certain other conditions are met. Until a patch is ready, Microsoft's Exchange Emergency Mitigation Service applies a temporary fix. It is on by default, and Microsoft recommends turning it on wherever it has been switched off.
 
 ---
 
 ## What to Watch
 
-1.  **Intermediate Activation Probing (IAP):** Defensive architectures are shifting away from post-hoc, final-token API inspection toward monitoring mid-layer tensor dynamics within PyTorch runtimes. The goal is to identify adversarial hidden states and abort token generation mid-computation, avoiding the 73.6% failure rate of traditional final-token probes.
-2.  **Stateful Memory Graph Verification (SMGV):** Expect developers to replace stateless vector database RAG sanitization with topological relation-checking tools. These tools aim to detect and quarantine adversarial graph insertions prior to agent execution, neutralizing memory poisoning techniques like ShadowMerge.
-3.  **Agentic Bill of Materials (ABOM) Standardization:** Industry consortia are moving from standard software package scanning to dynamic security manifests that continuously audit runtime API dependencies, execution skills, and system call boundaries. This trajectory will establish sandboxing baselines for LLM frameworks like CrewAI and AutoGen to prevent third-party execution hijacking.
+1.  **Exchange Server:** a permanent patch for CVE-2026-42897. Until it arrives, admins should check that the emergency mitigation has been applied.
+2.  **Agent skills:** tools that check what a skill does while it runs. The harmful skills in AgentTrap looked like normal parts of the job.
+3.  **Safety probes:** whether probes that read the whole prompt replace the ones that read only its last token.
 
 ---
 

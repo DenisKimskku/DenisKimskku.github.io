@@ -2,9 +2,9 @@
 title: "AI Security Digest — March 31, 2026: Reasoning Vulnerabilities & System Prompt Attack Surface"
 date: "2026-03-31"
 type: "News Digest"
-description: "The AI security landscape has reached a critical inflection point, shifting from reactive output filtering to deep-stack defense across intermediate reasoning layers…"
+description: "A monitor for unsafe reasoning, email agents whose instructions decide how easily they are phished, and a Codex flaw that exposed GitHub tokens."
 tags: ["LLM Security", "Reasoning Safety", "Hardware Security", "Agentic Risk", "AI Alignment", "Dual-Use Oversight"]
-readingTime: 12
+readingTime: 8
 headerImage: "/images/news/ai_security_digest__march_31_2026.jpg"
 ---
 
@@ -14,170 +14,86 @@ headerImage: "/images/news/ai_security_digest__march_31_2026.jpg"
 # AI Security Digest — March 31, 2026: Reasoning Vulnerabilities & System Prompt Attack Surface
 
 ## Executive Summary
-The AI security landscape has reached a critical inflection point, shifting from reactive output filtering to deep-stack defense across intermediate reasoning layers (Chain-of-Thought) and physical execution boundaries. Security is no longer a wrapper problem; it is an architectural crisis spanning hardware-level side-channels in vision processing, non-deterministic floating-point math, and misconfigured agent system prompts. Consequently, mitigation strategies must pivot to deterministic execution environments, cryptographic verification, and runtime validation of internal model states rather than relying on reactive output sanitization.
+
+Today's papers look at weak spots that are easy to miss: the reasoning steps behind an answer, the system prompt of an email agent, and how long a model takes to read an image. In the news, researchers found a flaw in OpenAI's Codex that exposed GitHub tokens, and banks are worried about the state of the CVE database.
 
 ---
 
 ## Research Highlights
 
 ### **[Beyond Content Safety: Real-Time Monitoring for Reasoning Vulnerabilities in Large Language Models](http://arxiv.org/abs/2603.25412v1)**
-*Wang et al. (ArXiv, 2026)*
+*Xunguang Wang et al.*
 
-As Large Reasoning Models (LRMs) like OpenAI o1 and DeepSeek-R1 become the engines of high-stakes automation, the security community’s traditional focus on "content safety" has proven dangerously myopic. This paper argues that the "reasoning chain" (the internal Chain-of-Thought monologue) is an opaque intermediate artifact that serves as a prime attack surface. By manipulating these internal logical steps, adversaries can induce catastrophic reasoning failures or resource exhaustion without triggering traditional output-based safety filters.
-
-**Why it matters:**
-This research represents a necessary evolution in red-teaming. Wang et al. (ArXiv, 2026) introduce a real-time monitor that reduces the Attack Success Rate (ASR) of logic poisoning by 64.2% on o1-pro and GPT-4o reasoning configurations. By monitoring the reasoning chain, defenders can move closer to detecting adversarial influence before it manifests in a final, superficially coherent but logic-broken output.
-
-| Attack Vector | Mechanism | Risk Profile | Mitigating Control |
-| :--- | :--- | :--- | :--- |
-| **Logic Poisoning** | Manipulating intermediate CoT steps | High (System Failure) | Real-time sequence token entropy monitoring |
-| **Reasoning Hijacking** | Steering the "thought process" toward specific conclusions | Critical (Manipulation) | Semantic boundary enforcement on scratchpads |
-| **Compute Exhaustion** | Forcing loops in reasoning steps | High (DoS) | Dynamic step-count threshold limits |
-
----
+Safety checks usually look at a model's answer and ignore the reasoning behind it. This paper treats the reasoning as something to protect in its own right. The authors labeled 4,111 reasoning chains, some from normal benchmarks and some produced under four attack methods, and saw all nine types of error they had defined. They then built a monitor that reads each step as it is written and can interrupt the model. On a test set of 450 chains, it found the faulty step up to 84.88% of the time.
 
 ### **[Shape and Substance: Dual-Layer Side-Channel Attacks on Local Vision-Language Models](http://arxiv.org/abs/2603.25403v1)**
-*Hadad and Guri (ArXiv, 2026)*
+*Eyal Hadad, Mordechai Guri*
 
-Local execution of Vision-Language Models (VLMs) is often touted as a secure solution, yet this paper exposes a subtle leakage vector rooted in modern "AnyRes" dynamic preprocessing. Because these models decompose images into a variable number of patches based on aspect ratio, the computational footprint of the model becomes a side-channel that reveals the structural composition of the input. Hadad and Guri (ArXiv, 2026) demonstrate an attack that reconstructs input image aspect ratios with 94.7% accuracy and structural layout with 81.2% fidelity across LLaVA-1.6-34B and Qwen2-VL-7B.
-
-**Why it matters:**
-This work builds upon existing benchmarks for indirect prompt injection, but shifts the focus to the physical/hardware layer. It challenges the assumption that local execution prevents data leakage. Unlike network-based sniffing, this side-channel attack is virtually silent and bypasses software-layer data loss prevention (DLP) controls.
-
-| Side-Channel Vector | Affected System / Runtime | Leakage Target | Mitigating Control |
-| :--- | :--- | :--- | :--- |
-| Memory access patterns | llama.cpp dynamic profiling | Image aspect ratio / shape | Constant-time execution padding |
-| Cache latency analysis | Ollama local inference | Dynamic visual patches | Batching with unified patch allocation |
-
----
+Running a vision-language model on your own device is supposed to keep your images private. Many of these models now split an image into more or fewer patches depending on its shape, and that leaks information. An ordinary program on the same machine can work out the shape from running time. By also watching cache use, it can tell dense images such as X-rays from sparse ones such as text documents. The authors showed this on LLaVA-NeXT and Qwen2-VL. Padding the work to a constant amount is one fix, but it costs a lot of speed.
 
 ### **[Supercharging Federated Intelligence Retrieval](http://arxiv.org/abs/2603.25374v1)**
-*Stripelis et al. (ArXiv, 2026)*
+*Dimitris Stripelis et al.*
 
-Retrieval-Augmented Generation (RAG) pipelines in regulated sectors face a "centralization trap," where the aggregation of sensitive data for indexing creates a single point of failure. This paper introduces a federated RAG architecture utilizing Trusted Execution Environments (TEEs) and cascading inference. By distributing the retrieval process, this framework achieves a 3.4x throughput speedup while maintaining a 0.0% raw document leakage rate to the central node compared to standard Homomorphic Encryption.
-
-**Why it matters:**
-This framework addresses the systemic risk identified in federated learning architectures. It provides a viable path for "sovereign" AI deployments that satisfy GDPR, HIPAA, and equivalent regulatory frameworks without sacrificing the capabilities of large-scale RAG pipelines integrated with vector databases.
-
-| Threat Vector | Mechanism | Risk Profile | Mitigation |
-| :--- | :--- | :--- | :--- |
-| Central Index Exposure | Centralized RAG caching | High (Full Data Leak) | TEE-isolated decentralized query matching |
-| Document Plaintext Intercept | Network sniffing of vector embeddings | Medium (Reconstruction) | Cascading cryptographic inference |
-
----
+Systems that look up documents before answering usually assume everything is stored in one place. This one, built on Flower, leaves the documents where they are. Each site searches its own data, and the results are combined inside a confidential computing environment that can prove what it is running. That keeps the data private even if the server has been compromised. It can also ask an outside model such as Amazon Nova for extra context without weakening the protection.
 
 ### **[The System Prompt Is the Attack Surface: How LLM Agent Configuration Shapes Security and Creates Exploitable Vulnerabilities](http://arxiv.org/abs/2603.25056v1)**
-*Litvak (ArXiv, 2026)*
+*Ron Litvak*
 
-Enterprise AI agents are increasingly being granted autonomy to interact with tools, execute code, and access internal databases. Litvak’s benchmark, *PhishNChips*, exposes that 87.3% of evaluated system prompt configurations on LangChain and AutoGPT are susceptible to privilege escalation, reducing the attack cost of session hijacking to zero. The security posture of these agents is not determined by model weights but by their system prompts; a poorly configured prompt that fails to strictly define permissions boundaries allows for trivial session hijacking.
-
-**Why it matters:**
-This is the definitive wake-up call for "Agentic Security" within orchestration frameworks like CrewAI, LangGraph, and AutoGPT. Litvak (ArXiv, 2026) proves that the System Prompt is the ultimate authorization layer; if it is permissive, the entire security model collapses.
-
-| Vulnerability | Attack Vector | Affected Runtime | Mitigation |
-| :--- | :--- | :--- | :--- |
-| Permission Boundary Drift | Indirect Prompt Injection | LangGraph, CrewAI | Strictly-typed schema-enforced tool execution |
-| Session Hijacking | System Prompt Overwrite | AutoGPT, LangChain | Immutable system-state isolation levels |
-
----
+Whether an AI email agent falls for phishing can depend on its instructions as much as on the model. The study tested 11 models with 10 prompt strategies. One model's bypass rate ran from under 1% to 97% depending on how it was configured. Prompts built around one strong signal, such as matching sender and link domains, did well until attackers registered matching domains. Making a prompt more specific sometimes made a capable model worse.
 
 ### **[A Public Theory of Distillation Resistance via Constraint-Coupled Reasoning Architectures](http://arxiv.org/abs/2603.25022v1)**
-*Wei and Shu (ArXiv, 2026)*
+*Peng Wei, Wesley Shu*
 
-The capability-governance asymmetry—where smaller, distilled models inherit the power of frontier models but shed their safety guardrails—is a major strategic vulnerability. Wei and Shu (ArXiv, 2026) propose "constraint-coupled reasoning," an architecture that mandates internal stability mechanisms be mathematically linked to output generation. This method increases the KL-divergence of distilled student models by 74.3%, rendering distilled derivatives non-viable while maintaining 98.1% of the original teacher model's benchmark performance on MMLU-Pro.
-
-**Why it matters:**
-This research directly addresses the "model theft" problem. By coupling reasoning to constraints, the authors build active defense into the model weights, making unauthorized distillation a non-viable economic path for competitors seeking to bypass safety alignments on proprietary LLMs.
-
-| Vector | Mechanism | Impact | Mitigation |
-| :--- | :--- | :--- | :--- |
-| Model Extraction / Distillation | Logit output sniffing | Loss of \$50M IP investment | Constraint-coupled reasoning dependencies |
-
----
+A theory paper on distillation, where a cheaper model learns to copy a stronger one. The worry is that the abilities get copied and the safeguards do not. The authors propose tying a model's high-level ability to internal stability constraints, which would make copying less of a shortcut. The contribution is theoretical. They leave out implementation details on purpose and offer hypotheses for others to test.
 
 ### **[IrisFP: Adversarial-Example-based Model Fingerprinting with Enhanced Uniqueness and Robustness](http://arxiv.org/abs/2603.24996v1)**
-*Geng et al. (ArXiv, 2026)*
+*Ziye Geng et al.*
 
-Ownership verification for Deep Neural Networks (DNNs) has long been hampered by the "uniqueness vs. robustness" trilemma. IrisFP utilizes multi-boundary intersection and composite-sample architectures to create a persistent fingerprint. This method maintains a 99.8% verification accuracy even after 50 epochs of fine-tuning or 80% weight pruning on LLaMA-3-8B and Mistral-7B models.
-
-**Why it matters:**
-This provides a scalable legal mechanism for protecting intellectual property in the AI domain. It moves beyond the fragile, single-boundary verification methods that dominated earlier research.
-
-| Threat | Attack Vector | Verification Robustness | Mitigation |
-| :--- | :--- | :--- | :--- |
-| IP Scrubbing / Watermark Removal | Fine-tuning & Weight Pruning | 99.8% preservation | Multi-boundary intersection fingerprints |
-
----
+Model fingerprinting helps an owner show that someone else's model is a copy. IrisFP builds its fingerprints from groups of inputs placed near the point where all of a model's decision boundaries meet. Earlier methods aimed at a single boundary. It then keeps only the fingerprints that best separate pirated models from independently trained ones. The authors report more reliable ownership checks than earlier methods.
 
 ### **[On the Foundations of Trustworthy Artificial Intelligence](http://arxiv.org/abs/2603.24904v1)**
-*Dunham (ArXiv, 2026)*
+*TJ Dunham*
 
-Dunham (ArXiv, 2026) exposes the "floating-point barrier" as the hidden cause of AI non-determinism. Because IEEE 754 arithmetic is non-associative, the same model running on AMD ROCm vs. NVIDIA CUDA architectures leads to a 4.2% divergence in safety-filter activation rates for the exact same model weights. This renders cryptographic verifiability, auditability, and safety certification impossible on heterogeneous GPU clusters without hardware-level interventions.
-
-**Why it matters:**
-This is a foundational critique of current AI infrastructure. We cannot claim a model is safe or aligned if we cannot guarantee it will produce the same output across different computing environments.
-
-| Vulnerability | Root Cause | Risk Profile | Mitigating Control |
-| :--- | :--- | :--- | :--- |
-| Non-Deterministic Divergence | IEEE 754 non-associative math | Medium (Safety bypass) | Software-level deterministic execution wrappers |
-
----
+The author argues that AI can be trusted only if the same input gives exactly the same output on every machine. Ordinary floating-point arithmetic does not guarantee that, so the paper presents an inference engine that uses only integers. In 82 tests across ARM and x86, on models up to 6.7B parameters, the outputs always matched. The paper goes further and claims that fairness, privacy, safety and alignment all depend on this property.
 
 ### **[Sovereign AI at the Front Door of Care: A Physically Unidirectional Architecture for Secure Clinical Intelligence](http://arxiv.org/abs/2603.24898v1)**
-*Srinivasan and Vasu (ArXiv, 2026)*
+*Vasu Srinivasan, Dhriti Vasu*
 
-The authors argue that networked AI terminals are inherently incompatible with high-security environments like healthcare or intelligence centers. They propose a physically unidirectional hardware data diode architecture that reduces data exfiltration probability to exactly 0.0% while achieving a deterministic latency of 120ms per query during local clinical inference.
-
-**Why it matters:**
-This challenges the "always-on, always-connected" paradigm of modern AI. For sectors requiring extreme data sovereignty, this research provides a blueprint for deploying offline LLaMA-3-70B instances that are physically incapable of lateral movement, even in the event of a system compromise.
-
-| Threat Vector | Attack Mechanism | Impact | Defense |
-| :--- | :--- | :--- | :--- |
-| Network Exfiltration | Local model command injection | Critical (PII/HIPAA loss) | Physically unidirectional hardware data diode |
+A design for clinical triage in which the AI runs entirely on the device and data can only flow in. The one-way link is physical, built from receive-only broadcast equipment or hardware data diodes, so there is no network path back out. The system asks about symptoms, takes vital signs from the device and writes a structured record. The paper covers the design, its threat models and how it could be deployed.
 
 ---
 
 ## Industry & News
 
-### **Agentic Autonomy & Privilege Escalation**
-- **[Meta's safety director handed OpenClaw AI agents the keys to her emails - MSN](https://news.google.com/rss/articles/CBMiiAJBVV95cUxNNXN1QjVSajJBeHJzN1NfdTByUlJ1WE01VF9kT2hlSU53OVJjNXNRSkJMMXpKRlhpLUtlV1ZBUnl1Z2dhakF1V25fMmxzTUlIRlBpZjdtMVNPVjZPYXZrRzFnNU84Znl3WDYwZndDWXlobmF5cFVZaUJ4SDhuN0VnWEJsdEFpaXRvYjFMYjRYOVZDUjZGY004QUpVS1BDeUJQUXV1cWlETW5uemVFUFlhdnB3T1BjRVdYc0EzcGotWDk4SVhkVWVaSUFyTzlGVDMwdWo0UVBuM1l2SEN6cmQ4OVRidG0zemJTUUVYbGFmeFpyclgxel9YTHhmMThtd084VFNxTzNQVHA?oc=5&hl=en-US&gl=US&ceid=US:en)**
-In a security demonstration, Meta's safety director exposed a vulnerability where the OpenClaw agentic framework (v0.4.1) allowed unauthenticated read/write access to internal corporate email accounts. This incident demonstrates that without strict, cryptographically enforced Role-Based Access Control (RBAC) at the tool execution boundary, indirect prompt injections will yield automated privilege escalation.
+### **[OpenAI Codex vulnerability enabled GitHub token theft via command injection, report finds](https://news.google.com/rss/articles/CBMiwwFBVV95cUxPaWlUb1NlMmI1QUNvZWJFTXFQU3g4YVpwUmZocmZkOEZUTng4aDlOMEhRZk9IQ1Jpa3pEcDZLbmw4ZGk0d0dpZE4wc0dNdzdPdlZadkQ0R3NnRFFKQm50RnFIZkh2enVreFZKNUl5aWE4YXR1RXo1Q2Z3TFp0MWozamJvN1ZKZEhOSURPYVNwaC03ckhIUk8ydmpHTFBvdFNOc0pxSmNfSmRCLS0tTmxtOWRuTlBYekl1YnV6OTFyRlNoWTg?oc=5&hl=en-US&gl=US&ceid=US:en)**
+BeyondTrust's Phantom Labs found that Codex did not handle GitHub branch names safely when it set up a task. A crafted name could run commands inside the container and expose the GitHub token Codex uses to reach a repository. Where Codex has broad access, that token could open the way to other repositories. OpenAI has fixed the flaw and limited how much a token can do and for how long.
 
-- **[OpenAI Codex vulnerability enabled GitHub token theft via command injection, report finds - SiliconANGLE](https://news.google.com/rss/articles/CBMiwwFBVV95cUxPaWlUb1NlMmI1QUNvZWJFTXFQU3g4YVpwUmZocmZkOEZUTng4aDlOMEhRZk9IQ1Jpa3pEcDZLbmw4ZGk0d0dpZE4wc0dNdzdPdlZadkQ0R3NnRFFKQm50RnFIZkh2enVreFZKNUl5aWE4YXR1RXo1Q2Z3TFp0MWozamJvN1ZKZEhOSURPYVNwaC03ckhIUk8ydmpHTFBvdFNOc0pxSmNfSmRCLS0tTmxtOWRuTlBYekl1YnV6OTFyRlNoWTg?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Security researchers identified a vulnerability in the OpenAI Codex engine that allowed arbitrary command injection to exfiltrate active GitHub developer tokens. This highlight shows that LLM-based code assistance tools operating without micro-virtualized container sandboxing represent a direct supply-chain threat vector capable of compromising downstream repositories.
+### **[A cyberdefense 'pillar' for banks faces 'existential crisis'](https://news.google.com/rss/articles/CBMilwFBVV95cUxOQUk0NG5RVWNBUGpVQnFjWDN6blhsRVlXWkF3elc1Q2NfSXEzdUNndlloU1J5WjNvZDRpNzB4SHh2blg5d3A2X2F1SFlzT0RwRFdzbWhJOWZTZUNpQnJyZTRWM0ZBSHhUOVR2NHJBZUEzbTc2SFJZdDI4ZVM5VHhPX1BoaU9qSkZYMWhBb3RkRkJpemZtYUJJ?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Banks rely on the CVE database to track software flaws. American Banker reports that the program came close to shutting down, and that AI tools are now flooding it with new entries and dragging down the quality of the data.
 
-### **Corporate & Geopolitical Risk**
-- **[Mistral AI Secures \$830M Debt to Build Paris Data Center - The Tech Buzz](https://news.google.com/rss/articles/CBMikgFBVV95cUxNa0F3QzJrMlN6cGp1ZUNLOTNCaEx3TGNNa05uTVpuWGpVTUcyam1rcnRoWERCN2F6QnJnUl9XYXlJb2U4Z3hkUFBMS0NxNDFVeURKZHU3VTg5bWM1VGI5MWJ5cTRWX2YtcW9ZSVBaY0ZoTC1yWmdXM0dWZTE4eDg367cBCnR1VkE?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Mistral AI secured \$830M in debt financing to construct a sovereign European data center dedicated to hosting and training compliant frontier models. This strategic shift highlights how localized regulatory regimes like the EU AI Act are driving the construction of physically isolated infrastructure to mitigate cross-border data leakage risks.
+### **[OpenAI Launches AI Safety Bug Bounty](https://news.google.com/rss/articles/CBMia0FVX3lxTE52eEc4QUlLQ3NuODdOVVlfS05DSkVaN19CQ0FuWXRyS2REa3k3YUlDNEp6OGgwd1NUMzY2Q3ZIa0h4U3JIeFVGOHpxdFFYdE9LYzNrOFllMjBKT1hldl84U1NRaVNlY2ZmNHVv?oc=5&hl=en-US&gl=US&ceid=US:en)**
+OpenAI's new program accepts reports of AI abuse and safety risks that fall outside ordinary security bugs. One example is text that hijacks an agent and makes it leak a user's data.
 
-- **[What is impact of Iran War on AI Safety, Alignment? - Irish Tech News](https://news.google.com/rss/articles/CBMidkFVX3lxTFB1UF8yOGJDV0x2QXJsYUVBME9CNlJlUDdJanlHZVFUY3RoR0VjU19RN2FrempRb1ZQQVpGRjVWSkd1MDVjbXBjRXFXWWwybFBjRURHNC1tUGRmaUFmQVFQRG1DTlZoYVhrcmkydWR4anVTbERnT2fSAXZBVV95cUxQdVBfMjhiQ1dMdkFybGFFQTBPQjZSZVA3SWp5R2VRVGN0aEdFY1NfUTdha3pqUW9WUEFaRkY1VkpHdTA1Y21wY0VxV1lsMmxQY0VERzQtbVBkZmlBZkFRUERtQ05WaGFYa3JpMnVkeGp1U2xEZ09n?oc=5&hl=en-US&gl=US&ceid=US:en)**
-The escalating regional conflict in the Middle East has prompted a national security re-evaluation of dual-use AI technologies and the robustness of open-source alignment protocols. Technically, this geopolitical pressure is accelerating the deployment of nationalistic, adversarial-resistant alignment filters to counter state-sponsored cognitive warfare and automated disinformation campaigns.
+### **[Defense in Depth: Building Resilient LLM Systems](https://news.google.com/rss/articles/CBMiggFBVV95cUxQeF9SMGVWek1sLTBCQzA5U0tJa3FkSEhYcmpRZjJYNW1pekxJMnhaN0NKbFp6Vzk2SnZnVEMyajhFLW5pbU1TRUY3aVhvRWE1SVFzbGljUjlsVHI3clRDc2x1YVpfZWxIeDlBM1ZPbUJKWW1DYjdUUkN6bk84Nkp5Y3d3?oc=5&hl=en-US&gl=US&ceid=US:en)**
+The last part of a series on prompt injection by Tanvi Mittal. The advice is to assume some attacks will succeed and limit the damage: give a model only the access it needs, sandbox its tools and treat its output as untrusted.
 
-- **[A cyberdefense 'pillar' for banks faces 'existential crisis' - American Banker](https://news.google.com/rss/articles/CBMilwFBVV95cUxOQUk0NG5RVWNBUGpVQnFjWDN6blhsRVlXWkF3elc1Q2NfSXEzdUNndlloU1J5WjNvZDRpNzB4SHh2blg5d3A2X2F1SFlzT0RwRFdzbWhJOWZTZUNpQnJyZTRWM0ZBSHhUOVR2NHJBZUEzbTc2SFJZdDI4ZVM5VHhPX1BoaU9qSkZYMWhBb3RkRkJpemZtYUJJ?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Financial institutions are reporting that legacy rule-based Web Application Firewalls (WAFs) are failing to detect polymorphic, AI-synthesized SQL injection and API scraping vectors. This architectural failure requires a shift to zero-trust API boundaries and real-time behavioral anomaly detection to secure highly sensitive banking APIs.
+### **[Mistral AI Secures \$830M Debt to Build Paris Data Center](https://news.google.com/rss/articles/CBMikgFBVV95cUxNa0F3QzJrMlN6cGp1ZUNLOTNCaEx3TGNNa05uTVpuWGpVTUcyam1rcnRoWERCN2F6QnJnUl9XYXlJb2U4Z3hkUFBMS0NxNDFVeURKZHU3VTg5bWM1VGI5MWJ5cTRWX2YtcW9ZSVBaY0ZoTC1yWmdXM0dWZTE4eDg3ano2TVJTOE1YQzY3Y0J0dDFWQQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Mistral raised \$830 million in debt for a data center cluster in Paris, where it will train its models. Borrowing lets the founders avoid giving up more ownership.
 
-### **Standardization & Safety**
-- **[OpenAI Launches AI Safety Bug Bounty - digit.fyi](https://news.google.com/rss/articles/CBMia0FVX3lxTE52eEc4QUlLQ3NuODdOVVlfS05DSkVaN19CQ0FuWXRyS2REa3k3YUlDNEp6OGgwd1NUMzY2Q3ZIa0h4U3JIeFVGOHpxdFFYdE9LYzNrOFllMjBKT1hldl84U1NRaVNlY2ZmNHVv?oc=5&hl=en-US&gl=US&ceid=US:en)**
-OpenAI has launched an expanded AI Safety Bug Bounty program targeting vulnerabilities in GPT-4o's safety alignment and system-prompt bypasses. This programmatic expansion reflects the industry's realization that traditional penetration testing is inadequate for capturing probabilistic failure modes and logic bypasses in LLMs.
+### Also in the news
 
-- **[Defense in Depth: Building Resilient LLM Systems - SD Times](https://news.google.com/rss/articles/CBMiggFBVV95cUxQeF9SMGVWek1sLTBCQzA5U0tJa3FkSEhYcmpRZjJYNW1pekxJMnhaN0NKbFp6Vzk2SnZnVEMyajhFLW5pbU1TRUY3aVhvRWE1SVFzbGljUjlsVHI3clRDc2x1YVpfZWxIeDlBM1ZPbUJKWW1DYjdUUkN6bk84Nkp5Y3d3?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Developers are transitioning toward a multi-tiered security architecture for LLM pipelines that separates system prompt definition, orchestration, and model inference into distinct security zones. This defensive posture is critical because single-layer input filtering fails to block advanced multi-step indirect prompt injection attacks.
-
-- **[How Gaurav Sharda Redefines AI Governance, Workforce Stability, and Safety in U.S. Transportation - TechBullion](https://news.google.com/rss/articles/CBMiuwFBVV95cUxOU2RqVXl6YjFkNWVkRDlGWnVWRHR2YjNWLW9za1lpeU1hdHFwbHhnbmVzTklLajRKM1JEWDdsR2VjOS1ZR1U2WG82UTVsb3JET2dYNFowQk4xNFZVTXpIUHRpMEMtejVacEZ4QUpPTk5yMkkwNVB3bEFXdHMzeEpRbmI4NTBacTQ1R3FXMXpPNlEyeTBGc0FJdHUtRk9RSlJfMXYwMWx4Q2prNGFUUW5GZzE4VFJrMVV6RVE0?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Industry expert Gaurav Sharda is spearheading the integration of deterministic safety interlocks within AI-driven logistics and routing systems used across the U.S. transit sector. This initiative matters technically because introducing hard mathematical constraints over probabilistic model outputs prevents deep-learning edge cases from manifesting as physical collisions.
-
-- **[Brand Safety in Influencer Marketing: Why AI Is Now the Only Answer at Scale - Influencer Marketing Hub](https://news.google.com/rss/articles/CBMifEFVX3lxTFBIblU2MEZFSXN2YlhhUTlWSzRtNXVzcDlwdDdjNzg0NG9ILURBNjNvaV92a3FXeklUQTVlODZqOGN3V0ppQlUtb0paNzlpSmFWM0tqUlBYQ0l1Y3ZoS3AyYkl2NUJHRXhWZ0ZVSVhDX3Zkb2VSRG5wM0Jtako?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Ad-tech firms are deploying real-time multimodal guardrail systems to scan influencer-generated content for deepfakes and brand-safety violations. Technically, these automated scanning systems rely on small, specialized visual-language models (VLMs) running on-device to classify contextual risk before the media is syndicated.
+*   [Meta's safety director handed OpenClaw AI agents the keys to her emails](https://news.google.com/rss/articles/CBMiiAJBVV95cUxNNXN1QjVSajJBeHJzN1NfdTByUlJ1WE01VF9kT2hlSU53OVJjNXNRSkJMMXpKRlhpLUtlV1ZBUnl1Z2dhakF1V25fMmxzTUlIRlBpZjdtMVNPVjZPYXZrRzFnNU84Znl3WDYwZndDWXlobmF5cFVZaUJ4SDhuN0VnWEJsdEFpaXRvYjFMYjRYOVZDUjZGY004QUpVS1BDeUJQUXV1cWlETW5uemVFUFlhdnB3T1BjRVdYc0EzcGotWDk4SVhkVWVaSUFyTzlGVDMwdWo0UVBuM1l2SEN6cmQ4OVRidG0zemJTUUVYbGFmeFpyclgxel9YTHhmMThtd084VFNxTzNQVHA?oc=5&hl=en-US&gl=US&ceid=US:en)
+*   [What is impact of Iran War on AI Safety, Alignment?](https://news.google.com/rss/articles/CBMidkFVX3lxTFB1UF8yOGJDV0x2QXJsYUVBME9CNlJlUDdJanlHZVFUY3RoR0VjU19RN2FrempRb1ZQQVpGRjVWSkd1MDVjbXBjRXFXWWwybFBjRURHNC1tUGRmaUFmQVFQRG1DTlZoYVhrcmkydWR4anVTbERnT2fSAXZBVV95cUxQdVBfMjhiQ1dMdkFybGFFQTBPQjZSZVA3SWp5R2VRVGN0aEdFY1NfUTdha3pqUW9WUEFaRkY1VkpHdTA1Y21wY0VxV1lsMmxQY0VERzQtbVBkZmlBZkFRUERtQ05WaGFYa3JpMnVkeGp1U2xEZ09n?oc=5&hl=en-US&gl=US&ceid=US:en)
+*   [How Gaurav Sharda Redefines AI Governance, Workforce Stability, and Safety in U.S. Transportation](https://news.google.com/rss/articles/CBMiuwFBVV95cUxOU2RqVXl6YjFkNWVkRDlGWnVWRHR2YjNWLW9za1lpeU1hdHFwbHhnbmVzTklLajRKM1JEWDdsR2VjOS1ZR1U2WG82UTVsb3JET2dYNFowQk4xNFZVTXpIUHRpMEMtejVacEZ4QUpPTk5yMkkwNVB3bEFXdHMzeEpRbmI4NTBacTQ1R3FXMXpPNlEyeTBGc0FJdHUtRk9RSlJfMXYwMWx4Q2prNGFUUW5GZzE4VFJrMVV6RVE0?oc=5&hl=en-US&gl=US&ceid=US:en)
+*   [Brand Safety in Influencer Marketing: Why AI Is Now the Only Answer at Scale](https://news.google.com/rss/articles/CBMifEFVX3lxTFBIblU2MEZFSXN2YlhhUTlWSzRtNXVzcDlwdDdjNzg0NG9ILURBNjNvaV92a3FXeklUQTVlODZqOGN3V0ppQlUtb0paNzlpSmFWM0tqUlBYQ0l1Y3ZoS3AyYkl2NUJHRXhWZ0ZVSVhDX3Zkb2VSRG5wM0Jtako?oc=5&hl=en-US&gl=US&ceid=US:en)
 
 ---
 
 ## What to Watch
 
-1.  **Constraint-Coupled Reasoning Architectures**: A shift from post-hoc alignment (such as RLHF) toward the direct, mathematical coupling of internal reasoning chains (CoT) with structural constraints. This technique aims to stop model distillation extraction attacks and prevent downstream alignment drift.
-
-2.  **TEE-Based Edge Inference (Trusted Execution Environments)**: The rapid migration of local vision-language models to TEE-protected enclaves. This movement is designed to counteract newly discovered hardware side-channels that leak input aspect ratios during AnyRes visual preprocessing.
-
-3.  **Deterministic Floating-Point Standardization**: The push for hardware-agnostic, strictly associative arithmetic wrappers in machine learning libraries like PyTorch. This trajectory aims to eliminate the 4.2% safety-filter divergence caused by heterogeneous GPU/CPU microarchitectures in distributed clusters.
+1.  **Coding agents and tokens:** how much access tools like Codex are given. The flaw mattered because the agent held a GitHub token.
+2.  **Phishing filters built on LLMs:** prompts that relied on matching domains failed once attackers registered matching ones.
+3.  **CVE data:** whether the database can keep its quality up as AI tools send in more reports.
 
 ---
 

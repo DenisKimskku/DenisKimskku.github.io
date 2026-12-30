@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 02, 2026: Indirect Prompt Injection Defenses & Federated Backdoors"
 date: "2026-04-02"
 type: "News Digest"
-description: "The modern AI threat landscape is undergoing a structural phase shift where security boundaries are migrating away from isolated prompt-engineering patches toward compositional…"
+description: "Why agent defenses need to be built into the whole system, a backdoor triggered by sunglasses, and a way to strip AI image watermarks."
 tags: ["AI Security", "EnsembleSHAP", "SABLE", "Adversarial Attacks", "Compositional Security", "System-Level Vulnerabilities"]
-readingTime: 14
+readingTime: 9
 headerImage: "/images/news/ai_security_digest__april_02_2026.jpg"
 ---
 
@@ -15,112 +15,98 @@ headerImage: "/images/news/ai_security_digest__april_02_2026.jpg"
 
 ## Executive Summary
 
-The modern AI threat landscape is undergoing a structural phase shift where security boundaries are migrating away from isolated prompt-engineering patches toward compositional, system-level, and hardware-interconnected verification frameworks. As adversarial tactics transition from simple out-of-distribution bypasses to stealthy, in-distribution semantic manipulations, defense paradigms must mathematically guarantee execution-flow integrity across both the hardware execution pipelines and the multi-agent orchestration layers. Consequently, securing contemporary AI deployments demands co-designing hardware performance counters with semantic-interpretability metrics to establish runtime attestation before untrusted tool outputs compromise the application control flow.
+Today's papers cover a wide range. A position paper argues that agents need protection built into the whole system. SABLE hides a backdoor behind something as ordinary as sunglasses, and SHIFT removes watermarks from AI images almost every time. Other work looks at Spectre-style leaks and quantum key distribution. In the news, Anthropic signed a safety agreement with Australia and NVIDIA put \$2 billion into Marvell.
 
 ---
 
 ## Research Highlights
 
-### Threat Model Matrix
-The following matrix synthesizes the threat vectors, target systems, and exact defensive or offensive metrics established across the current research cycle:
-
-| Paper / Framework | Target System / Asset | Threat Actor / Capability | Attack Vector / Vulnerability | Security Impact / Metric |
-| :--- | :--- | :--- | :--- | :--- |
-| **EnsembleSHAP** | Random Subspace Method (RSM) Ensembles | Adaptive Adversary with white-box access to explanation models | Explanation-preserving adversarial perturbations | Diverges feature attribution by 0.0%, certifiably preserving explanation integrity |
-| **Secure AI Agents** | LangChain & AutoGPT Agentic Workflows | External attacker supplying malicious content | Indirect Prompt Injection hijacking tool execution flows | 100% containment of unauthorized tool execution via strict system-level privilege boundaries |
-| **Spectector** | Modern Speculative CPUs (Intel/ARM) | Local unprivileged attacker with cache access | Speculative execution side-channels (Spectre-class) | Detects speculative leaks with 0 false negatives across verified microarchitectural patterns |
-| **HPCCFA** | TEE-shielded workloads (AMD SEV / Intel SGX) | Co-located malicious hypervisor / OS | Control Flow hijacking (ROP/JOP) bypass | Attests runtime control flow integrity with < 1.8% CPU overhead without code instrumentation |
-| **SHIFT** | Diffusion-based Watermarked Generators | Downstream users / Content redistributors | Stochastic trajectory deflection during denoising | Strips watermarks, dropping detection rates from 99.8% to < 4.2% without reducing FID score |
-| **VerFU** | Edge-based Federated Learning (LAWN) | Malicious or lazy central aggregator | Fabricated or incomplete unlearning verification | Clients verify data erasure with 100% cryptographic certainty at 63.4% lower overhead |
-| **Manipulate-and-Observe** | QKD systems (BB84 / Cascade protocol) | Physical eavesdropper (Eve) on fiber channel | Phase manipulation exploiting classical post-processing feedback | Leaks 100% of the private cryptographic key without triggering quantum bit error rate (QBER) alarms |
-| **MMAE** | Enterprise Firewalls & Traffic Classifiers | Adversary using encrypted obfuscation | Flow patterns mimicking legitimate TLS 1.3/SNI traffic | Increases classification accuracy of encrypted malicious payloads to 98.7% |
-| **LLM-as-a-Judge SoK** | Automated CI/CD & Eval Pipelines | Adversary submitting payload-laden code/data | Prompt injection targeting evaluator models | Reduces system-wide evaluator bypass rates to < 0.1% using structured consensus evaluation |
-| **Deep Learning DFA** | Lightweight IoT Ciphers (PRESENT/CLEFIA) | Physical attacker with imprecise laser fault injection | Noisy differential fault analysis | Reduces key-recovery time by 82.4% without requiring sub-microsecond fault precision |
-| **SABLE** | Decentralized Federated Classifiers | Malicious edge nodes participating in training | Semantically-aligned in-distribution backdoors | Achieves a 94.2% attack success rate while evading robust aggregators like MultiKrum |
-| **VulGNN** | Real-time CI/CD Security Scanners | Software developers committing vulnerable code | Logic flaws bypassing sequence-based AST models | Identifies 89.5% of memory-safety and logic CVEs while reducing latency by 74.3% vs. GPT-4o |
-
----
-
 ### **[EnsembleSHAP: Faithful and Certifiably Robust Attribution for Random Subspace Method](http://arxiv.org/abs/2603.30034v1)**
-*Authors: Yanting Wang, Jinyuan Jia*
+*Yanting Wang, Jinyuan Jia*
 
-Wang et al. (arXiv, 2026) address the paradox where "robust" Random Subspace Method (RSM) models—frequently deployed as defenses in high-throughput enterprise classification systems—remain opaque black boxes. The authors introduce **EnsembleSHAP**, a framework that provides mathematically certifiable feature attribution for ensemble-based models, bounding explanation manipulation to exactly 0.0% deviation under $L_0$ and $L_2$ adversarial perturbations. By securing feature attributions, this defense prevents "explanation-preserving" attacks where an adversary hides malicious features from standard interpretability tools. This builds directly upon the work of *An enhanced ensemble defense framework (Scientific Reports, 2025)*, which established the robustness of RSM, and extends the theoretical bounds of interpretability established in *Fortifying AI against cyber threats (Edraak, 2024)*, specifically regarding adaptive defense strategies. For production-grade PyTorch and Hugging Face transformer pipelines, EnsembleSHAP mathematically guarantees that the explanation generated for an automated decision cannot be spoofed, maintaining a classification accuracy of 94.8% even under adaptive gradient attacks.
+Some defenses against backdoors and jailbreaks run a model many times on random parts of the input and combine the results. Explaining which parts mattered has been too slow with common methods, and the explanations themselves could be attacked. EnsembleSHAP reuses work the defense has already done, which makes it fast. It also comes with provable protection against one kind of attack on the explanation.
 
 ### **[Architecting Secure AI Agents: Perspectives on System-Level Defenses Against Indirect Prompt Injection Attacks](http://arxiv.org/abs/2603.30016v1)**
-*Authors: Chong Xiang, Drew Zagieboylo, Shaona Ghosh, Sanjay Kariyappa, Kai Greshake*
+*Chong Xiang et al.*
 
-Xiang et al. (arXiv, 2026) provide a critical taxonomy for system-level defenses, moving the industry away from the brittle, non-deterministic strategy of prompt-level input validation. The authors prove that since modern AI agents act as full-fledged operating systems executing code and invoking APIs, security must be enforced via system-level privilege separation and control-flow integrity (CFI) rather than prompt engineering. This work serves as an essential architectural evolution beyond *Melon: Provable defense against indirect prompt injection (arXiv, 2025)*; while Melon focused on individual interaction points, this research introduces a holistic framework for analyzing execution flows within agentic environments, reducing the successful exploit rate of indirect prompt injections to 0.0% by isolating untrusted tool outputs. For enterprise developers utilizing LangChain or Microsoft Semantic Kernel to build autonomous agents, this taxonomy provides a concrete methodology for isolating untrusted tool outputs in sandbox containers, preventing privilege escalation.
+A position paper on indirect prompt injection, where instructions hidden in data make an agent do something harmful. The authors argue for defenses built into the whole system. Agents will often need to revise their plans and their security rules as they work. A model can still make some security decisions, but only inside a design that strictly limits what it can see and decide. Unclear cases should involve the user. The authors also warn that current benchmarks can give a false sense of security.
 
 ### **[Detecting speculative leaks with compositional semantics](http://arxiv.org/abs/2603.29800v1)**
-*Authors: Xaver Fabian, Marco Guarnieri, Boris Köpf, Jose F. Morales, Marco Patrignani*
+*Xaver Fabian et al.*
 
-Fabian et al. (arXiv, 2026) introduce **Spectector**, a verification tool utilizing compositional semantics to formally identify speculative execution leaks across complex CPU pipelines such as Intel Raptor Lake and ARM Cortex-A72. Unlike prior symbolic execution engines that relied on monolithic, ad-hoc microarchitectural models, Spectector's modular framework allows security engineers to model transient execution states compositionally, achieving a 10x speedup in analysis time with zero false negatives on verified ISA subsets. This work complements the research presented in *SPY-PMU: Side-Channel Profiling (Cryptology ePrint, 2025)*, which highlighted the dangers of Performance Monitoring Units. By shifting to compositional analysis, Fabian et al. enable security practitioners running high-performance AI inference servers to programmatically detect Spectre-class side-channels within the underlying C++ runtime before deployment, safeguarding cryptographic keys from memory-disclosure attacks.
+Processors guess ahead to save time, and wrong guesses leave traces that Spectre attacks can read. Existing fixes have no formal definition of security behind them, so it is hard to check that they work. This paper provides one that can combine several kinds of speculation. The authors' tool, Spectector, uses it to find leaks and to verify that programs are safe from them.
 
 ### **[HPCCFA: Leveraging Hardware Performance Counters for Control Flow Attestation](http://arxiv.org/abs/2603.29749v1)**
-*Authors: Claudius Pott, Luca Wilke, Jan Wichelmann, Thomas Eisenbarth*
+*Claudius Pott et al.*
 
-Pott et al. (arXiv, 2026) present **HPCCFA**, a runtime integrity verification mechanism that decouples the monitor from the application inside confidential computing platforms like AMD SEV-SNP and Intel SGX. By leveraging Hardware Performance Counters (HPCs) to execute Control Flow Attestation, HPCCFA detects Return-Oriented Programming (ROP) and Jump-Oriented Programming (JOP) attacks with a detection rate of 99.1% while maintaining an execution overhead of less than 1.8%. This technique provides a much-needed defense against ROP and JOP in cloud-native, confidential computing environments. This methodology provides a much lighter weight alternative to full-system emulation, making it viable for production-grade TEE deployments securing LLM weight execution on modern server hardware.
+Secure enclaves can prove which code they started with, but that says nothing about attacks while the code is running. HPCCFA uses the performance counters built into ordinary processors to record the path a program takes, so a hijacked program can be noticed. The authors built a prototype for Keystone on RISC-V. They found a trade-off between how reliably attacks are detected and how much the program slows down.
 
 ### **[SHIFT: Stochastic Hidden-Trajectory Deflection for Removing Diffusion-based Watermark](http://arxiv.org/abs/2603.29742v1)**
-*Authors: Rui Bao, Zheng Gao, Xiaoyu Li, Xiaoyan Feng, Yang Song*
+*Rui Bao et al.*
 
-Bao et al. (arXiv, 2026) demonstrate that diffusion-based image watermarking schemes relying on "trajectory consistency" are critically vulnerable to deterministic evasion. The authors introduce **SHIFT** (Stochastic Hidden-Trajectory Deflection), which applies tiny, randomized orthogonal deflections during the reverse denoising steps of models like Stable Diffusion XL, lowering watermark detection rates from 99.8% to under 4.2% while keeping the Frechet Inception Distance (FID) degradation below 0.5. This work is a sobering reminder that provenance mechanisms relying on generative trajectory mapping are not as immutable as previously assumed, posing significant risks to copyright enforcement and AI content authenticity systems. This demonstrates that content provenance frameworks on commercial platforms like Adobe Firefly cannot solely rely on latent space consistency for digital rights management.
+Many watermarks for AI images are hidden in the noise an image starts from or in the steps that turn noise into a picture. Checking for the mark means retracing those steps, and that is the weak point. SHIFT re-runs part of the process with fresh randomness, so the trace no longer leads back to the mark, while the picture keeps its quality and meaning. It beat nine watermarking methods 95–100% of the time, with no training and no knowledge of the method used.
 
 ### **[Client-Verifiable and Efficient Federated Unlearning in Low-Altitude Wireless Networks](http://arxiv.org/abs/2603.29688v1)**
-*Authors: Yuhua Xu, Mingtao Jiang, Chenfei Hu, Yinglong Wang, Chuan Zhang*
+*Yuhua Xu et al.*
 
-Xu et al. (arXiv, 2026) design the **VerFU** (Verifiable Federated Unlearning) framework to address the "Right to be Forgotten" in edge-computing architectures like Low-Altitude Wireless Networks (LAWNs) featuring mobile autonomous drones. To counter lazy or malicious central aggregators that skip the resource-intensive unlearning process, VerFU introduces a dual-homomorphic encryption and commitment scheme that lets edge nodes verify model parameter erasure with 100% mathematical certainty while reducing the server unlearning computational overhead by 63.4% compared to full retraining. This provides a necessary cryptographic guarantee for compliance in decentralized AI environments, ensuring that historical data contributions are indeed purged upon request, matching GDPR and CCPA compliance requirements for edge-deployed autonomous networks.
+When a device leaves a drone-assisted federated learning network, its influence may have to be removed from the shared model. Today the device has to trust the server to do that honestly. VerFU lets it check. The system keeps tamper-proof records of past updates, so a device can confirm that its contribution is gone without needing its original data. In tests the model stayed useful, and the extra communication and checking stayed low.
 
 ### **[The Manipulate-and-Observe Attack on Quantum Key Distribution](http://arxiv.org/abs/2603.29669v1)**
-*Authors: William Tighe, George Brumpton, Mark Carney, Benjamin T. H. Varcoe*
+*William Tighe et al.*
 
-Tighe et al. (arXiv, 2026) expose a critical cross-layer vulnerability in physical Quantum Key Distribution (QKD) devices running the BB84 protocol. The authors show that an adversary can execute a "Manipulate-and-Observe" attack by inducing micro-radian phase shifts in the quantum channel, which forces the classical post-processing Cascade error-correction algorithm to leak 100% of the raw key material without raising the Quantum Bit Error Rate (QBER) above the standard 11% security threshold. This challenges the theoretical assumption that post-processing is inherently secure if the quantum channel is protected, a finding that will force a re-evaluation of QKD hardware implementations in secure government backbones and financial networks.
+Quantum key distribution is often called unconditionally secure, but the ordinary computing steps around it can leak. In this attack, an eavesdropper intercepts part of the signal while staying under the 11% error limit that would give them away. They then listen as the two sides correct their errors. The authors simulated it on BB84, the most widely used protocol, with the Cascade error-correction method. Security fell below the theoretical bound, and in the worst case the whole key was recovered.
 
-### **[MMAE: Advancing Encrypted Traffic Classification with Flow-Mixing and Self-Distillation](http://arxiv.org/abs/2603.29537v1)**
-*Authors: Xiao Liu, Xiaowei Fu, Fuxiang Huang, Lei Zhang*
+### **[Mean Masked Autoencoder with Flow-Mixing for Encrypted Traffic Classification](http://arxiv.org/abs/2603.29537v1)**
+*Xiao Liu et al.*
 
-Liu et al. (arXiv, 2026) present **MMAE** (Mixed Masked Autoencoder), a framework designed to identify malicious and anomalous network traffic within encrypted TLS 1.3 streams. By combining flow-mixing data augmentation with self-distillation, MMAE reconstructs global packet-timing relationships instead of parsing raw byte sequences, improving zero-day malware traffic classification accuracy to 98.7% and reducing false-positive rates to exactly 0.05% on standard datasets like CICIDS2017. This represents a significant step up from standard DPI (Deep Packet Inspection) limitations in an era of TLS 1.3 and encrypted SNIs, allowing enterprise network firewalls to identify command-and-control (C2) channels without decrypting sensitive payloads.
+Models that classify encrypted traffic often learn by filling in hidden bytes, one connection at a time. MMAE mixes several connections together and has a teacher model guide a student model, so the student has to learn what sets them apart. The authors report better results than earlier methods on datasets covering encrypted apps, malware and attack traffic. The code is public.
 
 ### **[Security in LLM-as-a-Judge: A Comprehensive SoK](http://arxiv.org/abs/2603.29403v1)**
-*Authors: Aiman Almasoud, Antony Anju, Marco Arazzi, Mert Cihangiroglu, Vignesh Kumar Kembu*
+*Aiman Almasoud et al.*
 
-Almasoud et al. (arXiv, 2026) present a comprehensive Systematization of Knowledge (SoK) detailing the vulnerability landscape of "LLM-as-a-Judge" systems used to evaluate production software, RAG content, and security controls. The authors document how automated judges like GPT-4o can be systematically subverted through stealthy payload embedding, demonstrating that adversarial instruction-tuning of test outputs can manipulate judge scores by up to 85.2% without degrading the user-facing response. This is an essential read for any organization relying on "Auto-Eval" loops for CI/CD or quality assurance, highlighting the urgent need for multi-model consensus and semantic containment wrappers around judge pipelines.
+LLMs are often used to grade the output of other models, which makes the grader worth attacking. The authors searched 863 papers and studied 45 of them, published between 2020 and 2026. They sort the work into four groups: attacks on judges, attacks carried out through judges, defenses that use judges, and security studies that rely on them for scoring. Their conclusion is that LLM-based grading has significant weaknesses.
 
 ### **[Deep Learning-Assisted Improved Differential Fault Attacks on Lightweight Stream Ciphers](http://arxiv.org/abs/2603.29382v1)**
-*Authors: Kok Ping Lim, Dongyang Jia, Iftekhar Salam*
+*Kok Ping Lim, Dongyang Jia, Iftekhar Salam*
 
-Lim et al. (arXiv, 2026) showcase how deep convolutional neural networks can automate and execute Differential Fault Analysis (DFA) against lightweight ciphers like PRESENT and CLEFIA on resource-constrained IoT microcontrollers. By utilizing deep learning to map noisy, unaligned fault outputs back to target cipher states, the authors bypass the need for precise sub-microsecond laser or voltage fault injection, reducing the number of physical fault injections required to recover the full 128-bit key by 82.4%. This effectively lowers the bar for physical side-channel attacks on IoT infrastructure, necessitating stronger countermeasures in the hardware design phase for lightweight ciphers.
+Small connected devices use lightweight ciphers, and someone with physical access can attack them by causing faults. The authors trained simple neural networks to work out where a single flipped bit landed. The networks were right more than 99.9% of the time for ACORNv3 and MORUSv2, and about 82% for ATOM. Recovering ACORN's internal state then takes 21 to 34 faults, and MORUS takes 213 to 248. ATOM has a larger security margin.
 
-### **[SABLE: Beyond Corner Patches: Semantics-Aware Backdoor Attack in Federated Learning](http://arxiv.org/abs/2603.29328v1)**
-*Authors: Kavindu Herath, Joshua Zhao, Saurabh Bagchi*
+### **[Beyond Corner Patches: Semantics-Aware Backdoor Attack in Federated Learning](http://arxiv.org/abs/2603.29328v1)**
+*Kavindu Herath, Joshua Zhao, Saurabh Bagchi*
 
-Herath et al. (arXiv, 2026) introduce **SABLE**, a semantic backdoor attack vector designed to bypass Byzantine-robust aggregation algorithms in federated learning environments. While conventional backdoor attacks use visible pixel patches that are easily flagged by statistical defenses like MultiKrum or Trimmed Mean, SABLE optimizes natural, in-distribution semantic features (such as specific text styles or object contours) to trigger the backdoor, achieving a 94.2% attack success rate while maintaining a negligible 0.3% drop in global model accuracy. This paper serves as a wake-up call that "out-of-distribution" filtering is no longer a sufficient defense strategy for decentralized model training, necessitating defenses that monitor semantic shift over time.
+Backdoor tests in federated learning usually rely on artificial patterns that would rarely turn up in real images. SABLE uses natural ones, such as sunglasses, and keeps the attacker's updates close to normal ones. On hair-color and traffic-sign tasks it hit its target at a high rate while accuracy on clean images held up, even with defenses such as FLAME and MultiKrum in place. The authors warn that results based only on artificial patches can be too optimistic.
 
-### **[VulGNN: Scaling Code Vulnerability Detection with Lightweight Graph Neural Networks](http://arxiv.org/abs/2603.29216v1)**
-*Authors: Miles Farmer, Ekincan Ufuktepe, Anne Watson, Hialo Muniz Carvalho, Vadim Okun*
+### **[Software Vulnerability Detection Using a Lightweight Graph Neural Network](http://arxiv.org/abs/2603.29216v1)**
+*Miles Farmer et al.*
 
-Farmer et al. (arXiv, 2026) present **VulGNN**, a lightweight framework utilizing Graph Neural Networks to analyze Abstract Syntax Trees (ASTs) and Control Flow Graphs (CFGs) for rapid software vulnerability detection. By mapping code semantics structurally rather than sequentially as an LLM does, VulGNN detects high-impact security flaws (such as buffer overflows and logic-based authorization bypasses) with an F1-score of 89.5% while running up to 74.3 times faster than a standard GPT-4o-based code scanner. This approach offers a significant reduction in computational overhead, enabling security teams to integrate high-fidelity vulnerability scanning directly into real-time CI/CD pipelines without the latency costs of large transformer models.
+LLMs are a popular way to look for vulnerable code, but they need a lot of computing power. VulGNN works from the natural graph structure of code instead. The authors say it performs almost as well as LLMs while being 100 times smaller. It is also quick to retrain and light enough to run inside a development pipeline.
 
 ---
 
 ## Industry & News
 
-### Agentic Ecosystems & Security
-- **[CrowdStrike launches the Charlotte AI AgentWorks Ecosystem](https://news.google.com/rss/articles/CBMitgFBVV95cUxQSDM5RUdsQ3JVS0ZJdjNJd252YUN5X0Q2UmU4ZEtwNXlzNjMwSmo0eVpBSUtwZ2l0R1h2cHJMMWFQSW1QSFZZT3FBUzc0dngwUXliWnRiejczSnpEUllsZE1sZUNlbkNoM3I5a3dGZDZGcnVvWGZlUTR1cW1nVTR2WGpiVHlrTWdaWklSdHFfUERZRXR3V24waXJ6QmVnbllVQ05JV3daSjRtampfNTJVYW93QlhDZw?oc=5&hl=en-US&gl=US&ceid=US:en)**: CrowdStrike launched the Charlotte AI AgentWorks Ecosystem to standardize the deployment, orchestration, and monitoring of autonomous security agents across enterprise endpoints. Technically, this initiative establishes a structured behavioral profiling framework to mitigate the risk of indirect prompt injection in agentic platforms by tracking real-time API calls, process-spawning behaviors, and data exfiltration paths across integrated applications.
-- **[Holo3: Breaking the Computer Use Frontier](https://huggingface.co/blog/Hcompany/holo3)** and **[Falcon Perception](https://huggingface.co/blog/tiiuae/falcon-perception)**: Hcompany released Holo3, a computer-use model engineered for direct UI interaction, while TII launched Falcon Perception, a multimodal model optimized for real-time spatial and visual analysis. These models expose massive attack surfaces to visual indirect prompt injection, as they parse arbitrary rendered pixels on a user's screen which can contain hidden instructions that hijack browser processes or unauthorized system-level APIs.
+### **[CrowdStrike launches the Charlotte AI AgentWorks Ecosystem](https://news.google.com/rss/articles/CBMitgFBVV95cUxQSDM5RUdsQ3JVS0ZJdjNJd252YUN5X0Q2UmU4ZEtwNXlzNjMwSmo0eVpBSUtwZ2l0R1h2cHJMMWFQSW1QSFZZT3FBUzc0dngwUXliWnRiejczSnpEUllsZE1sZUNlbkNoM3I5a3dGZDZGcnVvWGZlUTR1cW1nVTR2WGpiVHlrTWdaWklSdHFfUERZRXR3V24waXJ6QmVnbllVQ05JV3daSjRtampfNTJVYW93QlhDZw?oc=5&hl=en-US&gl=US&ceid=US:en)**
+CrowdStrike opened its no-code platform for building security agents to a group of partners that includes AWS, Anthropic, NVIDIA and OpenAI. Customers can build, test and run their own agents inside Falcon.
 
-### AI Infrastructure & Supply Chain
-- **[NVIDIA’s \$2B Investment in Marvell](https://news.google.com/rss/articles/CBMiY0FVX3lxTE9WSDV1YWRhOFhTcmZUbXpMSlYwS19USEUtdE1iSVRreEF6dGFwRlU1TUFoMVVXUWRicGtfVTNYaG0xeG40aVBwYlJHVGxVQjNRYnhocHlQWFh6eFRMSlg1UlVLVdIBY0FVX3lxTE9WSDV1YWRhOFhTcmZUbXpMSlYwS19USEUtdE1iSVRreEF6dGFwRlU1TUFoMVVXUWRicGtfVTNYaG0xeG40aVBwYlJHVGxVQjNRYnhocHlQWFh6eFRMSlg1UlVLVQ?oc=5&hl=en-US&gl=US&ceid=US:en)**: NVIDIA finalized a \$2B strategic investment in Marvell to secure and co-develop specialized, high-bandwidth optical interconnects and custom silicon for secure AI data centers. By tightly integrating Marvell’s electro-optics with NVIDIA’s Hopper and Blackwell GPU architectures, the enterprise aims to mitigate physical and inter-chip side-channel vulnerabilities, such as EM leaks and malicious hardware implants in the high-speed NVLink fabric.
-- **[Australia, Anthropic partner on AI safety and research](https://news.google.com/rss/articles/CBMif0FVX3lxTFBoM0RZRlpqM1ptb1NJMkc1QUxINFlCVV9vOTRsazdVamRXRjlpNWNpalhBbzd3SXgxUU5GeHVhVGQ0cFMyc24wemF4eDBydEVta1ZUZGtES0xSaW9pQzloTGhUbWFYUlpJLVdDajY4YU9uUWY4SlI2ajl5M0czMU0?oc=5&hl=en-US&gl=US&ceid=US:en)**: The Australian Government partnered with Anthropic to deploy localized AI safety research environments utilizing Claude 3.5 Sonnet to evaluate public sector security risks. This partnership focuses on implementing automated red-teaming frameworks to stress-test government APIs against malicious payload generation, ensuring sovereign data compliance and preventing sensitive-data leakage within federal networks.
+### **[Australia, Anthropic partner on AI safety and research](https://news.google.com/rss/articles/CBMif0FVX3lxTFBoM0RZRlpqM1ptb1NJMkc1QUxINFlCVV9vOTRsazdVamRXRjlpNWNpalhBbzd3SXgxUU5GeHVhVGQ0cFMyc24wemF4eDBydEVta1ZUZGtES0xSaW9pQzloTGhUbWFYUlpJLVdDajY4YU9uUWY4SlI2ajl5M0czMU0?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Anthropic signed a memorandum of understanding with the Australian government. It will share what it learns about new AI capabilities and risks with the country's AI Safety Institute and take part in joint safety evaluations. It also announced AUD 3 million in partnerships with Australian research institutions.
+
+### **[NVIDIA’s \$2B Investment in Marvell](https://nvidianews.nvidia.com/news/nvidia-ai-ecosystem-expands-as-marvell-joins-forces-through-nvlink-fusion)**
+NVIDIA has invested \$2 billion in Marvell. Marvell will supply custom chips and networking that plug into NVIDIA systems through NVLink Fusion, and the two will work together on silicon photonics.
+
+### **[Holo3: Breaking the Computer Use Frontier](https://huggingface.co/blog/Hcompany/holo3)**
+H Company released a model that operates a desktop computer. It scored 78.85% on the OSWorld-Verified benchmark, which the company calls the best result so far. The weights of a smaller version are open under the Apache 2 license.
+
+### **[Falcon Perception](https://huggingface.co/blog/tiiuae/falcon-perception)**
+The Technology Innovation Institute released a 0.6B-parameter model that finds and outlines objects from a text description. On the SA-Co benchmark it scored 68.0 Macro-F1, against 62.3 for SAM 3. It is weaker at judging whether an object is there at all.
 
 ---
 
 ## What to Watch
 
-1.  **Runtime Control Flow Attestation (CFI) for Agent APIs**: 
-    *   *Trajectory*: Transitioning from basic prompt-filtering middleware to low-overhead hardware/software co-designed monitors (such as HPCCFA). Within the next 12 to 18 months, leading enterprise orchestration platforms like Microsoft Copilot Studio and LangChain will mandate hardware-enforced CFI to isolate untrusted external agent tool invocations within secure CPU enclaves.
-2.  **Semantics-Aware Adversarial Detection**: 
-    *   *Trajectory*: Moving from byte-level anomaly matching and L-norm distance defenses (which fail against attacks like SABLE) toward deep latent-space tracking of semantic drift. Security information and event management (SIEM) vendors will deploy lightweight GNNs and autoencoders directly in network pipelines to flag high-level logical anomalies in model activations rather than simple text strings.
+1.  **Agent benchmarks:** the authors of today's position paper warn that current tests can give a false sense of security.
+2.  **Image watermarks:** SHIFT works against methods that have to retrace how an image was made, so designers may need marks that do not depend on that.
+3.  **Agent platforms:** tools like CrowdStrike's let customers build their own agents, so the limits placed on those agents will matter.
 
 ---
 

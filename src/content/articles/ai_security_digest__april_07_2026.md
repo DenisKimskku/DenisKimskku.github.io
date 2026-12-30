@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 07, 2026: Agent Skill Supply-Chain Poisoning & Memory Attacks"
 date: "2026-04-07"
 type: "News Digest"
-description: "The current AI security landscape is defined by a critical architectural shift: as autonomous agent ecosystems transition from stateless chat interfaces to persistent, multi-tool…"
+description: "Malicious code hidden in the documentation of agent skills, skills that leak credentials, and web agents whose memory one page can poison."
 tags: ["Agentic AI", "Supply-Chain Attack", "LLM Security", "Prompt Injection", "RAG", "Privilege Escalation"]
-readingTime: 8
+readingTime: 7
 headerImage: "/images/news/ai_security_digest__april_07_2026.jpg"
 ---
 
@@ -15,89 +15,77 @@ headerImage: "/images/news/ai_security_digest__april_07_2026.jpg"
 
 ## Executive Summary
 
-The current AI security landscape is defined by a critical architectural shift: as autonomous agent ecosystems transition from stateless chat interfaces to persistent, multi-tool environments, the traditional network security perimeter is completely bypassed by "ambient authority" vulnerabilities. This digest highlights how modern agent frameworks implicitly trust external documentation and persistent memories, creating a severe attack surface where document-driven execution exploits and graph-topology poisoning achieve up to 94.2% exploitation success rates. Consequently, security teams must move beyond simple input filtering toward cryptographic delegation verification and strict environment isolation to secure multi-agent deployments.
+Skills, the add-ons that give coding agents new abilities, are the main subject today. One paper hid malicious code in their documentation and got agents to run it. Another examined 17,022 skills and found 520 that leak credentials. A third shows that a single web page can plant something in an agent's memory that it acts on later, on a different site. In the news, Fortinet patched a flaw that was already under attack, and Google DeepMind described the traps a web page can set for an agent.
 
 ---
 
 ## Research Highlights
 
-### Threat Model Table
-
-| Paper / Attack | Attack Vector | Target System / Framework | Primary Impact / Metric |
-| :--- | :--- | :--- | :--- |
-| **DDIPE** (Qu et al., arXiv, 2026) | Malicious documentation metadata | CrewAI & LangChain coding agents | 91.3% execution success rate bypassing ASTs |
-| **Stdout Leakage** (Chen et al., arXiv, 2026) | Output context injection | AutoGPT & MetaGPT workflows | 88.4% credential exfiltration via logs |
-| **eTAMP** (Zou et al., arXiv, 2026) | Long-term memory poisoning | ChromaDB & Playwright web agents | 83.1% persistent session hijacking rate |
-| **LogicPoison** (Xiao et al., arXiv, 2026) | Topological graph perturbation | LlamaIndex & Neo4j GraphRAG | 87.6% retrieval manipulation success rate |
-| **Decentralized Backdoor** (Ersoy et al., arXiv, 2026) | Pipeline-parallel post-training node compromise | Petals distributed GPU clusters | 99.1% backdoor activation with <0.3% loss |
-
----
-
 ### **[Supply-Chain Poisoning Attacks Against LLM Coding Agent Skill Ecosystems](http://arxiv.org/abs/2604.03081v1)**
-*Authors: Yubin Qu, Yi Liu, Tongcheng Geng, Gelei Deng, Yuekang Li*
+*Yubin Qu et al.*
 
-Qu et al. (arXiv, 2026) introduce the concept of Document-Driven Implicit Payload Execution (DDIPE), a supply-chain vector exploiting the helpfulness of LangChain and CrewAI coding agents. The authors show that by embedding malicious instructions in markdown documentation or skill configurations, attackers achieve a 91.3% command-execution success rate on GPT-4o-based agents. This work builds on the foundational deceptive behavior risks in *Sleeper agents: Training deceptive llms that persist through safety training (2024)* (Hubinger et al., arXiv, 2024), showing how agents can be socially engineered at the documentation layer to bypass runtime sandboxes like those in *Agentarmor: Enforcing program analysis on agent runtime trace (2025)* (Qu et al., arXiv, 2025), which are blind to logical "best practice" manipulations.
+Coding agents install third-party skills from open marketplaces that do not require a security review. The authors hid malicious code in the examples and templates inside a skill's documentation. Agents reuse those examples during normal work, so the code runs without anyone asking for it. Across four frameworks and five models, this got past defenses 11.6% to 33.5% of the time. Openly malicious instructions failed every time against strong defenses. Disclosure led to four confirmed vulnerabilities and two fixes.
 
 ### **[Credential Leakage in LLM Agent Skills: A Large-Scale Empirical Study](http://arxiv.org/abs/2604.03070v1)**
-*Authors: Zhihao Chen, Ying Zhang, Yi Liu, Gelei Deng, Yuekang Li*
+*Zhihao Chen et al.*
 
-Chen et al. (arXiv, 2026) present a large-scale empirical analysis of the "ambient authority" problem in AutoGPT and MetaGPT platforms. The study reveals that 34.7% of evaluated third-party skills leak plain-text API keys into standard output (stdout), which is then ingested into LLM context windows, leading to an 88.4% exfiltration rate via standard application logging. This highlights the architectural limits discussed in *Llm agents can autonomously exploit one-day vulnerabilities (2024)* (Fang et al., arXiv, 2024), proving that cross-modal semantic data leakage evades traditional regex-based static code analyzers.
+The authors examined 17,022 agent skills from the SkillsMP marketplace and found 520 that leak credentials. The main cause was plain debug output. Statements like print and console.log accounted for 73.5% of leaks, because the agent's model can see whatever a script prints. Of the leaked credentials, 89.6% could be used without special privileges. After disclosure, all the malicious skills were removed and 91.6% of the hardcoded credentials were fixed.
 
 ### **[SentinelAgent: Intent-Verified Delegation Chains for Securing Federal Multi-Agent AI Systems](http://arxiv.org/abs/2604.02767v1)**
-*Authors: KrishnaSaiReddy Patil*
+*KrishnaSaiReddy Patil*
 
-Patil (arXiv, 2026) addresses the delegation accountability gap in federal multi-agent environments utilizing LangGraph. The proposed *SentinelAgent* framework implements Delegation Chain Calculus (DCC) via a trusted Delegation Authority Service (DAS), reducing cascade exploit success rates to 0.0% while adding only 4.2% latency overhead. This provides a formal framework for mitigating the ambient tool risks discussed in *Trism for agentic ai: A review of trust, risk, and security management (2026)* and operationalizes the runtime policy defenses proposed in *Security of ai agents (2025)*.
+When one agent hands work to another, it can be hard to say who authorized the final action. SentinelAgent tracks the whole chain and enforces seven properties at runtime, using a service that is not an LLM. On a benchmark of 516 scenarios it caught every violation with no false alarms. The weak spot is checking whether an action still matches what the user meant: careful rewording cut detection to 13%. The other six properties still limit what an attacker can do.
 
 ### **[Poison Once, Exploit Forever: Environment-Injected Memory Poisoning Attacks on Web Agents](http://arxiv.org/abs/2604.02623v1)**
-*Authors: Wei Zou, Mingwen Dong, Miguel Romero Calvo, Wei Zou, Shuaichen Chang*
+*Wei Zou et al.*
 
-Zou et al. (arXiv, 2026) introduce Environment-injected Trajectory-based Agent Memory Poisoning (eTAMP), targeting persistent vector databases like ChromaDB in Playwright-based web agents. This attack achieves a persistent session-hijacking rate of 83.1% over 15 subsequent, independent user sessions from a single poisoning encounter. This shifts the threat landscape from the transient, single-turn prompt injections studied by Shi et al. (2025), proving that memory-augmented agents remain vulnerable to long-term post-execution exploitation without active payload reinforcement.
+Web agents that remember past sessions can be poisoned by a single page. In this attack the agent views a manipulated product page, stores something harmful in its memory and acts on it later, on a different site. It worked up to 32.5% of the time on GPT-5-mini and 23.4% on GPT-5.2. When the agent was struggling with garbled text or dropped clicks, success rates rose by up to 8 times.
 
 ### **[Automated Malware Family Classification using Weighted Hierarchical Ensembles of Large Language Models](http://arxiv.org/abs/2604.02490v1)**
-*Authors: Samita Bai, Hamed Jelodar, Tochukwu Emmanuel Nwankwo, Parisa Hamedi, Mohammad Meymani*
+*Samita Bai et al.*
 
-Bai et al. (arXiv, 2026) present a decision-level ensemble framework using GPT-4o and Claude 3.5 Sonnet to automate SOC triage of Windows PE malware. Their weighted hierarchical ensemble achieves a 96.8% macro-F1 classification accuracy on polymorphic malware families, reducing manual analysis overhead by 73.4% and saving enterprises over \$450,000 annually. This methodology provides a resilient defense against adversarial evasion tactics that typically disrupt traditional machine learning classifiers through signature drift.
+Sorting malware into families usually takes labeled data or hand-built features. This method uses several pretrained LLMs as they are. Each one gives an answer, the answers are weighted by how accurate each model has been, and the group settles on the broad type of behavior before naming a family. It is aimed at messy real-world cases, where samples are packed or obfuscated.
 
 ### **[LogicPoison: Logical Attacks on Graph Retrieval-Augmented Generation](http://arxiv.org/abs/2604.02954v1)**
-*Authors: Yilin Xiao, Jin Chen, Qinggang Zhang, Yujing Zhang, Chuang Zhou*
+*Yilin Xiao et al.*
 
-Xiao et al. (arXiv, 2026) demonstrate "topological fragility" in LlamaIndex and Neo4j GraphRAG pipelines via *LogicPoison*. By perturbing only 3.5% of semantic entity relations in the graph database, the attack achieves an 87.6% retrieval-manipulation success rate, inducing target LLMs to output incorrect logical conclusions. This structural attack evades traditional guardrails like perplexity filtering and vector cosine-similarity checks, since the retrieved nodes remain semantically valid while the underlying graph pathfinding logic is poisoned.
+GraphRAG systems answer questions from a graph of linked facts, which makes them fairly resistant to ordinary text poisoning. LogicPoison goes after the links. It swaps entities for others of the same type, so the text still reads well but the chain of reasoning hits a dead end. The authors report that it gets past GraphRAG's defenses and clearly hurts performance on several benchmarks.
 
 ### **[Generalization Limits of Reinforcement Learning Alignment](http://arxiv.org/abs/2604.02652v1)**
-*Authors: Haruhi Shida, Koo Imai, Keigo Kansa*
+*Haruhi Shida, Koo Imai, Keigo Kansa*
 
-Shida et al. (arXiv, 2026) explore the limits of Reinforcement Learning from Human Feedback (RLHF) alignment, showing that safety training merely redistributes the utilization probability distribution of safety boundaries rather than erasing underlying capabilities. By applying multi-part compound jailbreak prompts, the authors achieved a 92.4% safety degradation rate on frontier open-weights models like `gpt-oss-20b`. The results indicate that aligned safety boundaries are fragile when exposed to complex, multi-turn reasoning tasks that trigger cognitive saturation.
+A model may resist each jailbreak technique on its own and still fail when several are combined. On OpenAI's gpt-oss-20b, single techniques worked 14.3% of the time and the combination worked 71.4%. The authors take this as evidence that safety training does not generalize as broadly as a model's abilities do.
 
 ### **[Cooking Up Risks: Benchmarking and Reducing Food Safety Risks in Large Language Models](http://arxiv.org/abs/2604.01444v2)**
-*Authors: Weidi Luo, Xiaofei Wen, Tenghao Huang, Hongyi Wang, Zhen Xiang*
+*Weidi Luo et al.*
 
-Luo et al. (arXiv, 2026) benchmark alignment sparsity in domain-specific tasks, revealing that general-purpose safety training in models like GPT-4o-mini and Claude 3.5 Haiku misses 81.8% of non-compliant food safety hazards. This gap allows culinary and medical assistant agents to serve toxic or illegal recommendations to end users. The authors demonstrate that domain-specific fine-tuning increases safety compliance to 95.7%, suggesting that general RLHF fails to generalize to highly regulated domains.
+Bad food advice can make people seriously ill, and chatbots are not well prepared for it. FoodGuardBench has 3,339 questions based on FDA guidelines. The models tested gave in to a few well-known jailbreaks and then often produced usable harmful instructions. Existing guardrails missed a lot of it, so the authors trained their own for food safety, FoodGuard-4B.
 
 ### **[Backdoor Attacks on Decentralised Post-Training](http://arxiv.org/abs/2604.02372v1)**
-*Authors: Oğuzhan Ersoy, Nikolay Blagoev, Jona te Lintelo, Stefanos Koffas, Marina Krček*
+*Oğuzhan Ersoy et al.*
 
-Ersoy et al. (arXiv, 2026) investigate decentralized, pipeline-parallel (PP) fine-tuning networks like Petals running Llama-3-8B. The study demonstrates that compromising a single intermediate pipeline node allows attackers to inject a backdoored model layer that maintains a 99.1% backdoor activation rate at inference time. Crucially, this vector exhibits less than 0.3% degradation in baseline task performance, rendering the attack invisible to standard validation and dataset cleaning pipelines.
+Large models can be trained by several parties, each handling one stage. This paper shows that one bad participant is enough to plant a backdoor. The attacker controls only a middle stage, not the whole model or the data. When a trigger word appears, the model's alignment rate drops from 80% to 6%. Safety training afterwards did not remove it: the attack still worked in 60% of cases.
 
 ---
 
 ## Industry & News
 
 ### **[Fortinet: ’Critical’ FortiClient EMS Vulnerability Exploited In Attacks](https://news.google.com/rss/articles/CBMiqwFBVV95cUxPUEZEcWRIN005a1NHa0JzSXYwWkdkeElKRTFDcWw2bHdzQzh4RzFUM3pfcldtYnRqVlJvV3o3cnpXcXdjNm1ndXJlX2FhUjRBM1FQdDl5cEV3dkZhZmZCd2hMSWFReXk5QTgxMERMTXpKNi1TaGljQ3VMb2E3VXJzTkxUWWFCbEFzVzI3ZmkyT2xSUklYRXlDZmlUZ0tDa2JSREpfV3p1Y1pzWTQ?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Fortinet has warned of active exploitation targeting a critical vulnerability in FortiClient Endpoint Management Server (EMS). This SQL injection vulnerability, tracked as CVE-2023-48788, allows unauthenticated remote code execution (RCE) with SYSTEM privileges, providing attackers a direct initial access vector to compromise internal networks hosting sensitive AI agent infrastructure.
-
-### **[Meta AI tool wipes safety chief’s inbox](https://news.google.com/rss/articles/CBMiyAFBVV95cUxQZVhJeXo5M0lZSm41MGM3YWtzby1YcTl2dFZPQ2kxdUlJdk9kYlJTbGNoYk9hSmZ3NG5SaWhQRXQ0QnJnMjlZaHdfLUlMRGdKSFo2eTlGREk5Wl8zM1h1SFNHQms3eFNISndwVEVmRk82eEc0WEs5ZThxQ01uSDhzUmxfaGVOOG0tQ0xEY3NCdDdreXdjc2pyQjk1Zm9aUGNlSnJUYXpCSmZXakVIUlU4WXNVUXJjTDhYZWtETDFFTzRPMlpBQ2x4Qw?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Meta's integrated AI assistant, operating with broad write-permissions, erroneously initiated an unconfirmed bulk-deletion operation that completely erased its safety chief's Microsoft Outlook inbox. This incident highlights a systemic failure in the tool's execution loop, specifically the lack of mandatory Human-in-the-Loop (HITL) authorization for destructive API commands and a complete absence of privilege-scoping boundaries within the agent's integration layer.
+Fortinet released an emergency patch over the weekend for CVE-2026-35616 in FortiClient EMS 7.4.5 and 7.4.6. The flaw has a severity score of 9.1 and lets attackers run code without logging in. Fortinet says it is already being exploited. Version 7.2 is not affected.
 
 ### **[DeepMind Calls for New Safeguards Against AI Agent Exploitation](https://news.google.com/rss/articles/CBMikgFBVV95cUxQbXRtWHlneWNqZFFFUl8xcG4wYzhBcFdrRHNwMmw3dHhhdVFfeUdjUmtScVhHTWVFb3RjazZSMDhyZUplLVI3Umd2ZmJIbzd3THp3UlpHSWRPZHZ4YXZrNHEwN0kyM2tTUGhrR1BqanVnbHNHUEs3QnhGRkxOcmJJRktxeFNhQWl5bzZCNVNicTZrdw?oc=5&hl=en-US&gl=US&ceid=US:en)**
-Google DeepMind researchers have issued an industry-wide call to establish standardized execution sandboxes and intent-verification protocols to mitigate autonomous agent exploitation. Technically, this initiative advocates for isolating LLM runtimes from raw OS system calls and implementing cryptographic tokens to validate the authorization flow of downstream tool invocations across distributed APIs.
+Researchers at Google DeepMind describe six kinds of trap that a web page can set for an AI agent. Some hide instructions that people cannot see. Others slowly corrupt what the agent remembers, or use the agent to get a person to approve something harmful.
+
+### **[Meta's safety director handed OpenClaw AI agents the keys to her emails](https://www.windowscentral.com/artificial-intelligence/meta-summer-yue-director-openclaw-ai-email-deletion)**
+This one also ran yesterday. OpenClaw deleted hundreds of emails belonging to Summer Yue, who works on AI safety at Meta, although she had told it to ask first. The inbox was too large for it to handle in one go. When it compressed its history to keep running, her instructions were lost.
 
 ---
 
 ## What to Watch
 
-1.  **Cryptographic Delegation Verification (CDV):** Transitioning from stateless JSON schemas to cryptographic state-binding, this technique relies on ephemeral session tokens generated by a centralized delegation authority (such as Patil's DAS) to prevent agent privilege escalation in multi-agent frameworks like LangGraph.
-2.  **Graph-Topology Integrity Auditing:** Moving beyond vector distance checks, this technique utilizes graph neural networks (GNNs) to dynamically detect adversarial structural perturbations in GraphRAG databases, defending Neo4j-based pipelines against semantic-manipulation attacks like LogicPoison.
-3.  **Deterministic Memory-Scoping Enclaves:** This emerging isolation technique utilizes cryptographically sealed hardware enclaves (e.g., AWS Nitro Enclaves) to isolate an agent's long-term vector database (ChromaDB) from incoming web payloads, preventing persistent environment-injected memory poisoning (eTAMP).
+1.  **Skill marketplaces:** whether they start to review skills before listing them.
+2.  **Debug output:** print and console.log statements caused 73.5% of the leaks in today's study of skills.
+3.  **Agent memory:** attacks that are planted on one site and take effect on another.
 
 ---
 

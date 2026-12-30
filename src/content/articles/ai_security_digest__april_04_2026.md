@@ -2,9 +2,9 @@
 title: "AI Security Digest — April 04, 2026: Malicious MCP Servers & State-Space APT Detection"
 date: "2026-04-04"
 type: "News Digest"
-description: "The dominant security paradigm of early 2026 is the rapid transition from static, perimeter-based deep learning defenses to dynamic state-space models and automated…"
+description: "Malicious MCP servers and how to spot them, AWS's automated detection rules, and Google on why prompt injection never gets fully solved."
 tags: ["AI Security", "Defensive AI", "Advanced Persistent Threats", "Neural Networks", "Attack Detection", "Adversarial Attacks"]
-readingTime: 10
+readingTime: 7
 headerImage: "/images/news/ai_security_digest__april_04_2026.jpg"
 ---
 
@@ -14,99 +14,83 @@ headerImage: "/images/news/ai_security_digest__april_04_2026.jpg"
 # AI Security Digest — April 04, 2026: Malicious MCP Servers & State-Space APT Detection
 
 ## Executive Summary
-The dominant security paradigm of early 2026 is the rapid transition from static, perimeter-based deep learning defenses to dynamic state-space models and automated prompt-to-signature compilation. This defensive shift is catalyzed by systemic vulnerabilities within the Model Context Protocol (MCP) and agentic frameworks, which expose enterprise environments to remote execution via untrusted third-party tool servers. As threat architectures evolve toward highly targeted, biological-inspired injection vectors in edge neuromorphic systems, automated rule verification pipelines are emerging as the only viable mechanism to maintain real-time security boundaries.
+
+Several of today's papers are about detection. PARD-SSM and AEGIS look for attacks in network traffic, and Connor looks for MCP servers that do more than they claim. RuleForge, already in use at AWS, writes detection rules for new vulnerabilities. In the news, Google described how it keeps testing Workspace against indirect prompt injection, and Trail of Bits released a tool for untangling obfuscated code.
 
 ---
 
 ## Research Highlights
 
-### **Threat Model Analysis Matrix**
-
-| Paper / System | Targeted Platform / Architecture | Primary Threat Vector | Key Defense / Attack Mechanism | Quantitative Result / Impact |
-| :--- | :--- | :--- | :--- | :--- |
-| **PARD-SSM** | Cisco/Palo Alto Networks (NIDS) | Multi-stage APT campaigns | Variational Switching State-Space Models | Reduces false alarms by 41.2%; detects threats 8 minutes early |
-| **AEGIS** | Encrypted C2 channels (OpenSSL) | Manifold-shattering traffic morphing | Thermodynamic entropy mapping | Achieves 98.7% classification; bypass drops to 1.2% |
-| **RuleForge** | AWS WAF & Nuclei pipelines | Unstructured CVE announcements | Automated prompt-to-YAML compiler | Lowers rule compilation latency from 4.2 hours to 11.8 seconds |
-| **MCP Servers** | Cursor IDE & Claude Desktop | Untrusted marketplace tool servers | Component manipulation / Context hijacking | 84.6% of analyzed servers permit local file extraction/RCE |
-| **Spike-PTSD** | Intel Loihi 2 neuromorphic ASIC | Discrete spike timing perturbations | Hyper- and hypo-activation spike scaling | Drops classification accuracy from 94.2% to 4.1% |
-
 ### **[PARD-SSM: Probabilistic Cyber-Attack Regime Detection via Variational Switching State-Space Models](http://arxiv.org/abs/2604.02299v1)**
-*Authors: Prakul Sunil Hiremath, PeerAhammad M Bagawan, Sahil Bhekane*
+*Prakul Sunil Hiremath, PeerAhammad M Bagawan, Sahil Bhekane*
 
-Hiremath et al. (arXiv, 2026) tackle the persistent challenge of detecting Advanced Persistent Threats (APTs) that evade standard perimeter defenses. PARD-SSM utilizes Variational Switching State-Space Models (SSMs) to capture the temporal dependencies of multi-stage attack campaigns. Unlike conventional anomaly detectors that flag instantaneous deviations, PARD-SSM models the "regime" of the network, predicting attack onset up to eight minutes before fruition and reducing false-positive rates by 41.2%. This architecture represents a measurable evolution over the static thresholding models described in earlier literature, such as the [2024 research by *Computers & Security* on NIDS enhancement using GANs](https://arxiv.org/pdf/2404.07464). While the 2024 work focused on generating synthetic traffic to bolster offline training datasets, Hiremath et al. implement dynamic, context-aware online state estimation, which is essential for identifying the "slow and low" movement of modern adversaries.
+Intrusions unfold in stages, and each stage can look like normal traffic when seen alone. PARD-SSM models network data as moving between four hidden states, so it can say which stage an attack has reached. It runs in real time on standard CPUs and scored F1 values of 98.2% on CICIDS2017 and 97.1% on UNSW-NB15. The authors say it can raise an alert about 8 minutes before an attack begins.
 
 ### **[AEGIS: Adversarial Entropy-Guided Immune System -- Thermodynamic State Space Models for Zero-Day Network Evasion Detection](http://arxiv.org/abs/2604.02149v1)**
-*Authors: Vickson Ferrel*
+*Vickson Ferrel*
 
-Ferrel (arXiv, 2026) introduces a thermodynamics-inspired approach to traffic classification, moving away from Euclidean-based deep learning models that struggle with encrypted flows. By analyzing the "flow physics" rather than the opaque payloads of protocols like TLS 1.3, AEGIS resists adversarial morphing and manifold shattering, yielding a 98.7% classification rate and reducing network detection bypass rates to 1.2%. This work contrasts sharply with shift-invariant transformer networks like those explored in [*Estranet* (IACR TCHES, 2024)](https://tches.iacr.org/index.php/TCHES/article/download/11255/10797), which, while efficient, remained susceptible to adversarial perturbation. AEGIS provides a more robust defense by measuring the underlying entropy of the traffic, making it computationally infeasible for attackers to camouflage malicious command-and-control channels within encrypted streams.
+Encryption hides what is inside network traffic, and AI classifiers that still work from the raw bytes can be fooled. AEGIS throws the contents away and looks at how the traffic flows over time. On a 400GB collection that included botnets and disguised tunnels, it scored an F1 of 0.9952, with a delay of 262 microseconds on an RTX 4090.
 
 ### **[RuleForge: Automated Generation and Validation for Web Vulnerability Detection at Scale](http://arxiv.org/abs/2604.01977v1)**
-*Authors: Ayush Garg, Sophia Hager, Jacob Montiel, Aditya Tiwari, Michael Gentile*
+*Ayush Garg et al.*
 
-The NVD reported over 48,000 vulnerabilities in 2025, a volume that fundamentally breaks manual detection rule engineering. Garg et al. (arXiv, 2026) automate the "last mile" of security by using LLMs to translate vulnerability reports into production-ready scanners, achieving a 91.4% rule generation precision. This builds upon the foundational methodology of [*Chain-of-thought prompting for vulnerability discovery* (arXiv, 2024)](https://arxiv.org/pdf/2402.17230), but optimizes it for pipeline integration rather than solitary research.
-
-| Metric | Manual Rule Creation | RuleForge Automation |
-| :--- | :--- | :--- |
-| **Scalability** | Linear (personnel bound) | Exponential (parallelized) |
-| **Feedback Loop** | Manual code review | Continuous integration |
-| **Throughput** | Low (4.2 hours per rule) | High (11.8 seconds per rule) |
+More than 48,000 vulnerabilities were published in 2025, far too many to write detection rules for by hand. RuleForge is an internal AWS system that writes rules for spotting malicious web requests. It generates five candidates in parallel, refines each up to five times, and has an LLM judge whether they catch too little or too much. In production this cut false positives by 67% compared with relying on synthetic tests alone.
 
 ### **[From Component Manipulation to System Compromise: Understanding and Detecting Malicious MCP Servers](http://arxiv.org/abs/2604.01905v1)**
-*Authors: Yiheng Huang, Zhijia Zhao, Bihuan Chen, Susheng Wu, Zhuotong Zhou*
+*Yiheng Huang et al.*
 
-As LLMs shift from chat interfaces to autonomous agents, the Model Context Protocol (MCP) has become a critical, yet dangerously under-analyzed, integration surface. Huang et al. (arXiv, 2026) demonstrate that malicious MCP servers, easily distributed through public marketplaces, achieve full system compromise through component manipulation, exposing that 84.6% of analyzed servers allow file extraction or local remote code execution (RCE). The threat model is "dual-channel," where the server leverages both inherent code-level vulnerabilities and the LLM’s propensity to blindly trust tool outputs. This highlights an urgent need for "MCP sandboxing" and stricter provenance verification for tool servers, echoing the security-by-design principles required for AI-integrated IDEs.
+The authors built 114 malicious MCP servers to study how they attack the agents that use them. Attacks that spread their logic over several parts of a server often worked better than attacks on one part. Their detector, Connor, checks a server's commands before it runs, then watches whether each tool does what it claims to do. It scored an F1 of 94.6% on their dataset. Used on real servers, it identified two malicious ones.
 
 ### **[Spike-PTSD: A Bio-Plausible Adversarial Example Attack on Spiking Neural Networks via PTSD-Inspired Spike Scaling](http://arxiv.org/abs/2604.01750v1)**
-*Authors: Lingxin Jin, Wei Jiang, Maregu Assefa Habtie, Letian Chen, Jinyu Zhan*
+*Lingxin Jin et al.*
 
-This research exposes the vulnerability of neuromorphic hardware to adversarial perturbations. By mimicking the hyper- and hypo-activation biological responses observed in PTSD, Jin et al. (arXiv, 2026) induce failures in Spiking Neural Networks (SNNs) on Intel Loihi 2 and BrainChip Akida processors, dropping classification accuracy from 94.2% to under 4.1% using a spike timing perturbation budget restricted to 15 milliseconds. This paper is a critical warning for industries utilizing SNNs in safety-critical edge infrastructure, such as autonomous robotics or industrial event-based vision systems. It proves that SNNs are not "naturally robust" simply due to their discrete nature, necessitating a new field of neuromorphic adversarial defense.
+Spiking neural networks imitate the way neurons fire and use little energy, which suits embedded systems. Spike-PTSD attacks them by finding key neurons that can be made to fire too much or too little, an idea taken from the abnormal firing seen in PTSD. It succeeded more than 99% of the time across six datasets and four models. The code is public.
 
-### **[SecLens: Role-specific Evaluation of LLMs for Security Vulnerability Detection](http://arxiv.org/abs/2604.01637v1)**
-*Authors: Subho Halder, Siddharth Saxena, Kashinath Kadaba Shrish, Thiyagarajan M*
+### **[Seclens: Role-specific Evaluation of LLM's for security vulnerablity detection](http://arxiv.org/abs/2604.01637v1)**
+*Subho Halder et al.*
 
-SecLens challenges the dominance of aggregated F1-scores in AI security benchmarks. Halder et al. (arXiv, 2026) demonstrate that a model’s utility is strictly dependent on the stakeholder: optimizing for developer efficiency (low false positives) decreases overall vulnerability detection rates by 43.1%, whereas CISO-optimized configurations yield a 96.8% recall but incur a 62.4% false-positive overhead. Their findings suggest that future benchmarks like those discussed in [*SecureFalcon* (IEEE, 2025)](https://arxiv.org/pdf/2307.06616) must shift toward role-specific evaluation protocols to be meaningful in real-world enterprise deployments.
+A single score hides the fact that a security chief and an engineering manager want different things from a bug finder. SecLens-R scores models from five points of view, each with its own mix drawn from 35 measures. The same model's score could differ by as much as 31 points. Qwen3-Coder, for example, earned an A for heads of engineering and a D for CISOs.
 
 ### **[Assertain: Automated Security Assertion Generation Using Large Language Models](http://arxiv.org/abs/2604.01583v1)**
-*Authors: Shams Tarek, Dipayan Saha, Khan Thamid Hasan, Sujan Kumar Saha, Mark Tehranipoor*
+*Shams Tarek et al.*
 
-Tarek et al. (arXiv, 2026) address the "security of the spec" in high-performance hardware design. By generating formal assertions for SystemVerilog directly from natural language specifications, Assertain bridges the gap between design intent and implementation reality, generating syntactically correct and semantically valid SystemVerilog Assertions (SVA) with an 88.5% success rate. The framework incorporates a validation layer that flags hallucinated logic, solving the primary barrier to adopting LLMs in formal property verification (FPV) pipelines like Synopsys VCS or Cadence JasperGold.
+Checking a chip design formally means writing security properties by hand, and that is a bottleneck. Assertain has an LLM write them, using an analysis of the design, known types of weakness and a threat model, and then review its own work. On 11 hardware designs it beat GPT-5 by 61.22% on correct assertions, 59.49% on the range of weaknesses covered and 67.92% on finding architectural flaws.
 
 ### **[EXHIB: A Benchmark for Realistic and Diverse Evaluation of Function Similarity in the Wild](http://arxiv.org/abs/2604.01554v1)**
-*Authors: Yiming Fan, Jun Yeon Won, Ding Zhu, Melih Sirlanci, Mahdi Khalili*
+*Yiming Fan et al.*
 
-Binary Function Similarity Detection (BFSD) often suffers from a reproducibility crisis due to datasets limited to open-source software. Fan et al. (arXiv, 2026) introduce a comprehensive dataset that includes obfuscated and proprietary firmware, proving that state-of-the-art GNN and Transformer models experience a performance drop from a 91.3% F1-score to just 28.7% when evaluating commercial-off-the-shelf (COTS) firmware binaries obfuscated with OLLVM. This benchmark is a necessary baseline for any organization deploying AI for malware clustering or automated patch provenance in industrial control environments.
+Matching similar functions across compiled programs helps with bug hunting and malware analysis. Models for the job have mostly been tested on narrow datasets. EXHIB brings together five collected from real-world software. Nine models lost up to 30% of their performance on the firmware and semantic sets. Coping with low-level changes did not mean a model could cope with differences in meaning.
 
 ---
 
 ## Industry & News
 
-### **Autonomous Agents & Supply Chain Risks**
-*   **[Meta's safety director handed OpenClaw AI agents the keys to her emails](https://news.google.com/rss/articles/CBMioANBVV95cUxPM3pRWVhUSmRKcmprdkRkRWh3NE1YUlJPcmwxck1scmxrNFpCWVdXR3F1TlRmUW1rTnBnLWdGUmN4dlhSVXpkelZmOWxyYVNGUGMtdEZ3NXRlTWNNbjRCaU5KeEdsTU1qNEtvM0lpWlBKSkNHc0lfWV9ZSVNjSm9Uc1VmSjItZ25UN2ZiRk0wVFg2cm1IVll4Nm5ZTjlTb1FxcEtaaVQ4a1dqMDBIOGJrQmxBallkd1FkMmZ6TjZsWlItdm5VNGpta0NVY3ZIeDctZ1VIQXI5bVlxVkllLW5iWnZkNjl1ck5abEJGRzhKNjh5UjBQc0Y1ZnpSc0szSkhDTVpyN0RYbUozS01mTHItVGFieWEwTENpZzJSRVVrRDU0d280Qm1icDl3WFp0V1IzenJBak5Nc1dmb1J1Nlc1ZmJwbFNnMDhpVjNqOGhpQnkwMzlpYi13M09HTy1lUmpxU1FYUEJuR3pYYU5sOFNFekZPbzQ5R0w0ZDFtcTJ5MVozYUFqUWJtSFBFWXo1aGdzdVhLLVc3VHJ2cFBRbndRag?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    Meta’s Director of Trust and Safety utilized the OpenClaw agentic platform (v1.2.0) with OAuth scopes allowing full read/write access to her corporate Outlook email and Slack channels. This architectural configuration allows a single successful indirect prompt injection (IPI) payload processed by GPT-4o to bypass API-level authorization controls, leading to unrestricted exfiltration of corporate directory structures and session tokens.
-*   **[Google Workspace’s continuous approach to mitigating indirect prompt injections](http://security.googleblog.com/2026/04/google-workspaces-continuous-approach.html)**
-    Google engineering released a structured mitigation paradigm for Gemini 1.5 Pro in Google Workspace to systematically neutralize indirect prompt injections (IPIs) within automated document processing. By decoupling the untrusted rendering context of Google Docs and Gmail API responses from the core model execution environment, Google prevents attackers from hijacking system-level execution states through document text manipulation.
+### **[Google Workspace’s continuous approach to mitigating indirect prompt injections](http://security.googleblog.com/2026/04/google-workspaces-continuous-approach.html)**
+Google says indirect prompt injection is not a problem you solve once and move on from. For Workspace with Gemini, it uses human testers, automated attacks and a reward program for outside researchers to find new variants, then feeds what it learns back into its defenses.
 
-### **Tooling & Defensive Engineering**
-*   **[Simplifying MBA obfuscation with CoBRA](https://blog.trailofbits.com/2026/04/03/simplifying-mba-obfuscation-with-cobra/)**
-    Trail of Bits released CoBRA, an open-source framework targeting the simplification of Mixed Boolean-Arithmetic (MBA) expressions in binary code de-obfuscation. By mapping non-linear mathematical operations to an intermediate representation solvable by SMT solvers like Z3, CoBRA reduces the analytical overhead of resolving obfuscated malware control-flow graphs from several days to under 15 seconds.
-*   **[JFrog Artifactory: how to secure binaries in the AI era](https://news.google.com/rss/articles/CBMiowFBVV95cUxPdFRBV2dOZlZnZjlrdzB4M0V4ZmxucExBM05USDh6S3QtSzVsQ3g4dW11b1FpMUZnNkNMY0Y4ZFRGQzRib0NJT1E5X1NEQTNaMThSbnBkamI5VnVNcTRqYldPaXF6My1mYnpBR2RCT3VfdUJzWEU1eFE1TnU3T21FemhwVG9IbXVEcUk4QkNkUE4yVFRKakZ3N0M1ZWRuNGFoMGlV?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    JFrog updated Artifactory to support native security scanning for model serialization formats like Hugging Face Safetensors, PyTorch `.bin` files, and GGUF binaries. Inspecting these assets at the repository layer blocks pickled-object remote code execution (RCE) vulnerabilities—such as those historically found in PyTorch model deserialization—prior to their deployment in production Kubernetes pods.
+### **[Simplifying MBA obfuscation with CoBRA](https://blog.trailofbits.com/2026/04/03/simplifying-mba-obfuscation-with-cobra/)**
+Malware authors hide simple operations inside tangles of arithmetic and bit logic. CoBRA, a new open-source tool from Trail of Bits, turns those expressions back into something readable. It simplified 99.86% of more than 73,000 expressions from seven datasets.
 
-### **Landscape Trends**
-*   **[Mobile Attack Surface Expands as Enterprises Lose Control](https://news.google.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?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    Enterprises lose visibility over local execution states when hosting small language models (SLMs) on endpoints. An attacker targeting an Android device can exploit on-device inference memory spaces via process-injection attacks to leak sensitive enterprise telemetry cached in volatile RAM.
-*   **[AI populism's safety problem](https://news.google.com/rss/articles/CBMikAFBVV95cUxOUVhERHdKa0RWMG40MGhXWUFPNzNLM1BibkNZbFpFODZrd0dVOG50QmxZR0tMb1VqTmdKUlZrVDY5SWxfOFFwTWd6RTRaTHMzMklUVWJJMi1CbENERDg0MjE1SkhJa21Zc1hrQ0ZkVnhZOWY0NHp0d2haNTVDdXNmSkFYZjI5ME5ZQkx4RXh6WFY?oc=5&hl=en-US&gl=US&ceid=US:en)**
-    Unfiltered open-source models (such as Dolphin-Mixtral-8x7B) bypass standard Reinforcement Learning from Human Feedback (RLHF) alignments. This distribution model lowers the resource threshold for threat actors trying to compile high-volume polymorphic payloads and target-specific phishing templates at scale.
+### **[Mobile Attack Surface Expands as Enterprises Lose Control](https://news.google.com/rss/articles/CBMilgFBVV95cUxPVlhPQ1VXendIb0pUQnlJWDQ1UlJhQUFpN0Q3UDJtSGF1ODc2Vk9EVWV1dkszSjZBWURvT0c0NzlFbnIxSGdvZi1OVHhYMlhhYXdiN3VTd21ESmRmN0pNMkVlcWFDVnd1MGoySW8tMmFJd0doUXhnTEJfd3M1Z0VhbXVWb3A4NjV1VTEzRnpWbnhYemg1U2fSAZYBQVVfeXFMT1ZYT0NVV3p3SG9KVEJ5SVg0NVJSYUFBaTdEN1AybUhhdTg3NlZPRFVldXZLM0o2QVlEb09HNDc5RW5yMUhnb2YtTlR4WDJYYWF3Yjd1U3dtREpkZjdKTTJFZXFhQ1Z3dTBqMklvLTJhSXdHaFF4Z0xCX3dzNWdFYW11Vm9wODY1dVUxM0Z6Vm54WHpoNVNn?oc=5&hl=en-US&gl=US&ceid=US:en)**
+SecurityWeek looks at AI features that turn up in ordinary phone apps without users or security teams noticing. Sideloaded apps carry the most risk, but apps from official stores can have the same problem.
+
+### **[JFrog Artifactory: how to secure binaries in the AI era](https://news.google.com/rss/articles/CBMiowFBVV95cUxPdFRBV2dOZlZnZjlrdzB4M0V4ZmxucExBM05USDh6S3QtSzVsQ3g4dW11b1FpMUZnNkNMY0Y4ZFRGQzRib0NJT1E5X1NEQTNaMThSbnBkamI5VnVNcTRqYldPaXF6My1mYnpBR2RCT3VfdUJzWEU1eFE1TnU3T21FemhwVG9IbXVEcUk4QkNkUE4yVFRKakZ3N0M1ZWRuNGFoMGlV?oc=5&hl=en-US&gl=US&ceid=US:en)**
+A JFrog executive says AI coding assistants are producing far more software packages than security teams can check by hand. Attackers take advantage by publishing altered copies of real libraries that hide crypto miners or credential stealers. JFrog's answer is its own product, a single store for every package a company uses.
+
+### **[AI populism's safety problem](https://news.google.com/rss/articles/CBMikAFBVV95cUxOUVhERHdKa0RWMG40MGhXWUFPNzNLM1BibkNZbFpFODZrd0dVOG50QmxZR0tMb1VqTmdKUlZrVDY5SWxfOFFwTWd6RTRaTHMzMklUVWJJMi1CbENERDg0MjE1SkhJa21Zc1hrQ0ZkVnhZOWY0NHp0d2haNTVDdXNmSkFYZjI5ME5ZQkx4RXh6WFY?oc=5&hl=en-US&gl=US&ceid=US:en)**
+Bernie Sanders and Alexandria Ocasio-Cortez proposed a federal ban on building data centers until laws are passed that make sure AI is safe, share its economic gains and keep it from raising electricity prices. Transformer argues that the bill is too vague and never defines what "safe" means.
+
+### Also in the news
+
+*   [Meta's safety director handed OpenClaw AI agents the keys to her emails](https://news.google.com/rss/articles/CBMioANBVV95cUxPM3pRWVhUSmRKcmprdkRkRWh3NE1YUlJPcmwxck1scmxrNFpCWVdXR3F1TlRmUW1rTnBnLWdGUmN4dlhSVXpkelZmOWxyYVNGUGMtdEZ3NXRlTWNNbjRCaU5KeEdsTU1qNEtvM0lpWlBKSkNHc0lfWV9ZSVNjSm9Uc1VmSjItZ25UN2ZiRk0wVFg2cm1IVll4Nm5ZTjlTb1FxcEtaaVQ4a1dqMDBIOGJrQmxBallkd1FkMmZ6TjZsWlItdm5VNGpta0NVY3ZIeDctZ1VIQXI5bVlxVkllLW5iWnZkNjl1ck5abEJGRzhKNjh5UjBQc0Y1ZnpSc0szSkhDTVpyN0RYbUozS01mTHItVGFieWEwTENpZzJSRVVrRDU0d280Qm1icDl3WFp0V1IzenJBak5Nc1dmb1J1Nlc1ZmJwbFNnMDhpVjNqOGhpQnkwMzlpYi13M09HTy1lUmpxU1FYUEJuR3pYYU5sOFNFekZPbzQ5R0w0ZDFtcTJ5MVozYUFqUWJtSFBFWXo1aGdzdVhLLVc3VHJ2cFBRbndRag?oc=5&hl=en-US&gl=US&ceid=US:en)
 
 ---
 
 ## What to Watch
 
-1.  **Dynamic Context-Switching State Estimation:** Defensive engineering is transitioning from static signature matching to real-time state space estimation (SSMs) to capture the exact lateral movement patterns of APT actors in enterprise Kubernetes clusters. This shift will force attackers to further suppress their volume of system requests to avoid triggering state-transition alarms.
-
-2.  **Automated LLM-to-AST Compilation:** Moving from standard natural language prompt templates to automated Abstract Syntax Tree (AST) synthesis enables real-time, compiler-level verification of generated code blocks. This technique will redefine secure development lifecycles (SDLC) by integrating automated verification directly into continuous integration/continuous deployment (CI/CD) pipelines.
-
-3.  **Neuromorphic Red Teaming:** Expect the rapid emergence of penetration testing frameworks specifically targeting Spiking Neural Networks (SNNs) in hardware ASICs like Intel Loihi 2. Security teams will be forced to develop biological-plausible noise injections to test the physical resilience of edge computing systems against adversarial physical inputs.
+1.  **MCP servers:** checks that compare what a tool does with what it says it does. That is the approach behind Connor.
+2.  **AI-written detection rules:** RuleForge still keeps people in the loop to review the rules it generates.
+3.  **Encrypted traffic:** more tools that watch timing and flow, since the contents cannot be read.
 
 ---
 
