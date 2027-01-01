@@ -1,7 +1,20 @@
 [
   {
+    "slug": "a_cognac_shot_to_forget_bad_memories_corrective_unlearning_f",
+    "title": "A Cognac Shot To Forget Bad Memories: Corrective Unlearning for Graph Neural Networks",
+    "date": "2027-01-02",
+    "type": "Paper Review",
+    "description": "The paper’s reliance on an empirical heuristic to narrow the search space ($\\text{Vaff}$) is a point of weakness I find concerning. Assuming that the top $k\\%$ of neighbors showing the largest logit change ($\\Delta\\chi$) accurately captures the full propagation effect is a…",
+    "tags": [
+      "Adversarial Attacks",
+      "Machine Unlearning"
+    ],
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “A Cognac Shot To Forget Bad Memories: Corrective Unlearning for Graph Neural Networks” (p. 5) Cognac: Corrective Unlearning for GNNs with Partial Deletion Knowledge TLDR What: Cognac unlearns manipulation effects in GNNs from small deletion sets. Who's at risk: GNNs deployed on large, potentially compromised graph datasets. Key number: It recovers most of the performance of an oracle with only 5% of the manipulated set identified, and is 8x more efficient. The Failure of Full Knowledge in Graph Unlearning Graph Neural Networks (GNNs) are widely employed for tasks like node classification on graph data. A core issue arises because GNNs rely on message passing, meaning data points do not follow the independent and identically distributed (i.i.d.) assumption. Adversarial manipulations—such as adding spurious edges or flipping node labels—can propagate across the graph, degrading overall model performance. Corrective Unlearning seeks to mitigate this by removing the adverse effects of manipulated entities post training. Current graph unlearning methods fail to achieve this goal, even when the entire set of manipulated entities is known. This failure is exacerbated in real world scenarios where identifying the full scope of manipulation is prohibitively expensive. The paper focuses specifically on targeted binary class confusion attacks on both edges and nodes, where the goal is to restore accuracy on the affected distribution ($ text{Accaff}$) while maintai"
+  },
+  {
     "slug": "ai_security_digest__january_02_2027_data_poisoning__adversar",
-    "title": "AI Security Digest \u2014 January 02, 2027: Data Poisoning & Adversarial Attacks",
+    "title": "AI Security Digest — January 02, 2027: Data Poisoning & Adversarial Attacks",
     "date": "2027-01-02",
     "type": "News Digest",
     "description": "This digest covers recent advancements in AI security, focusing on data poisoning, adversarial attacks, membership inference, and model unlearning techniques.",
@@ -13,53 +26,45 @@
       "Reinforcement Learning",
       "LLM Security"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "AI Security Digest — January 02, 2027: Data Poisoning & Adversarial Attacks 86.38% True Positive Rate at 1% False Positive Rate on VA signifies the severity of membership inference risks in advanced image models. Paper Highlights Privacy Attacks on Image AutoRegressive Models — on Membership and Data Extraction Risks in Image AutoRegressive Models. This work details a novel Membership Inference Attack (MIA) against Image AutoRegressive Models (IARs). Practitioners must assess data leakage risks in any deployment utilizing IARs. A Cognac Shot To Forget Bad Memories: Corrective Unlearning for Graph Neural Networks — Cognac: Corrective Unlearning for GNNs with Partial Deletion Knowledge. Cognac successfully unlearns manipulation effects within Graph Neural Networks (GNNs) using only small deletion sets. Organizations using GNNs on large, potentially compromised graph datasets should evaluate this technique. Enhancing Cooperative Multi Agent Reinforcement Learning with State Modelling and Adversarial Exploration — State Modelling and Adversarial Exploration for Decentralized MARL. This research infers latent state beliefs from local observations in Multi Agent Reinforcement Learning (MARL) systems. Decentralized multi agent deployments operating under partial observability need to examine these state modeling improvements. Industry & News AI Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count The Hacker News (The Hacker News) — The industry shift"
   },
   {
     "slug": "circuit_representation_learning_with_masked_gate_modeling_an",
     "title": "Circuit Representation Learning with Masked Gate Modeling and Verilog-AIG Alignment",
     "date": "2027-01-02",
     "type": "Paper Review",
-    "description": "Integrates latent-space masking with LLM-guided Verilog alignment",
+    "description": "This work correctly identifies that applying standard masked modeling directly to And-Inverter graphs results in representations that violate logical equivalence, which is a fundamental flaw when dealing with hardware constraints.",
     "tags": [
       "AI Security"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Circuit Representation Learning with Masked Gate Modeling and Verilog AIG Alignment” (p. 2) MGVGA: Constrained Masked Modeling for Circuit Representation Learning TLDR What : Integrates latent space masking with LLM guided Verilog alignment. Who's at risk : Electronic Design Automation (EDA) systems relying on circuit representation learning. Key number : MGVGA shows superior performance compared to previous state of the art methods on various logic synthesis tasks including quality of result (QoR) and logic equivalence identification. Structural Fidelity via Latent Space Masking Current methods for circuit representation learning rely on Graph Neural Networks (GNNs) operating on And Inverter graphs (AIGs). While GNNs are effective for topology modeling, applying standard masked modeling techniques—common in computer vision and NLP—to AIGs is problematic. When gates are masked directly in the original AIG, the resulting reconstruction admits numerous logic correct solutions that do not preserve the original circuit's logical equivalence. This failure prevents GNNs from learning features specific to the circuit's intended function. Furthermore, many existing masked modeling paradigms prioritize raw structural information, neglecting the abstract functional capabilities that are often encoded in hardware description languages (HDLs). This gap exists because traditional masking breaks the strict logical constraints inherent to circuit design. Verilog AIG A"
   },
   {
     "slug": "enhancing_cooperative_multiagent_reinforcement_learning_with",
     "title": "Enhancing Cooperative Multi-Agent Reinforcement Learning with State Modelling and Adversarial Exploration",
     "date": "2027-01-02",
     "type": "Paper Review",
-    "description": "Infers latent state beliefs from local observations in MARL",
+    "description": "In decentralized multi-agent reinforcement learning (MARL), agents operate under partial observability, meaning they only see local observations ($o_i$) but must cooperate to maximize a shared utility function.",
     "tags": [
       "Adversarial Attacks",
       "AI Agents"
     ],
-    "readingTime": 5
-  },
-  {
-    "slug": "a_cognac_shot_to_forget_bad_memories_corrective_unlearning_f",
-    "title": "A Cognac Shot To Forget Bad Memories: Corrective Unlearning for Graph Neural Networks",
-    "date": "2027-01-02",
-    "type": "Paper Review",
-    "description": "A Cognac Shot To Forget Bad Memories: Corrective Unlearning for Graph Neural Networks",
-    "tags": [
-      "Adversarial Attacks",
-      "Machine Unlearning"
-    ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Enhancing Cooperative Multi Agent Reinforcement Learning with State Modelling and Adversarial Exploration” (p. 7) State Modelling and Adversarial Exploration for Decentralized MARL TLDR What : Infers latent state beliefs from local observations in MARL. Who's at risk : Decentralized multi agent systems with partial observability. Key number : SMPE2 significantly outperforms state of the art (SOTA) MARL algorithms in complex fully cooperative tasks of the Multiagent Particle Environment (MPE) (Mordatch & Abbeel, 2018; Lowe et al., 2017b), Level Based Foraging (LBF) (Albrecht & Stone, 2017) and the Multi Robot Warehouse (RWARE) (Papoudakis et al., 2020) benchmarks, several tasks of which have been highlighted as open challenges by prior work (Papadopoulos et al., 2025). The Limitations of Standard Belief Inference In decentralized multi agent reinforcement learning (MARL), agents operate under partial observability, meaning they only see local observations ($o i$) but must cooperate to maximize a shared utility function. Existing approaches, often rooted in agent modeling (AM), attempt to infer a belief state about the unobserved joint state. However, these prior methods face several limitations. First, the inferred beliefs are often suboptimal because they are not explicitly learned with respect to maximizing the agent's own value function. Second, standard AM does not account for redundant, less informative joint state features, which can degrade perfor"
   },
   {
     "slug": "privacy_attacks_on_image_autoregressive_models",
     "title": "Privacy Attacks on Image AutoRegressive Models",
     "date": "2027-01-02",
     "type": "Paper Review",
-    "description": "Novel Membership Inference Attack (MIA) on IARs",
+    "description": "The paper establishes a clear, quantifiable threat vector for Image AutoRegressive Models (IARs) by exploiting classifier-free guidance. However, the conclusion that IARs exhibit an \"order-of-magnitude higher privacy leakage in membership inference compared to DMs of similar…",
     "tags": [
       "Privacy"
     ],
-    "readingTime": 5
+    "readingTime": 5,
+    "searchContent": "Figure from the paper “Privacy Attacks on Image AutoRegressive Models” (p. 2) Membership and Data Extraction Risks in Image AutoRegressive Models TLDR What : Novel Membership Inference Attack (MIA) on IARs. Who's at risk : Deployments utilizing Image AutoRegressive Models (IARs). Key number : 86.38% True Positive Rate at 1% False Positive Rate on VAR d30. The Information Leakage Gap in IARs Generative models are now being deployed across various domains, with Image AutoRegressive Models (IARs) matching state of the art Diffusion Models (DMs) in image quality and offering higher generation speed. While privacy risks have been documented for DMs and LLMs, the privacy exposure of IARs has remained an unexplored area. Existing Membership Inference Attacks (MIAs) developed for DMs or LLMs are not directly transferable to IARs because they rely on model specific signals. For example, some DM attacks exploit the denoising loss, while LLM attacks leverage per token logit outputs. Because IARs possess unique properties—such as being trained with explicit conditioning inputs, similar to DMs but differing from self supervised LLMs—naive application of prior MIAs performs poorly across the board, with smaller models showing performance near random guessing ($ sim 1 %$). This gap leaves a substantial, unquantified privacy risk in IAR deployments. Classifier Free Guidance for IAR MIAs We exploit the property that IARs can be conditional (based on a class or prompt) as in DMs. We compute th"
   },
   {
     "slug": "ai_security_digest__january_01_2027_prompt_injection__data_p",
@@ -128,7 +133,7 @@
   },
   {
     "slug": "ai_security_digest__december_31_2026_prompt_injection__ai_ag",
-    "title": "AI Security Digest \u2014 December 31, 2026: Prompt Injection & AI Agents",
+    "title": "AI Security Digest — December 31, 2026: Prompt Injection & AI Agents",
     "date": "2026-12-31",
     "type": "News Digest",
     "description": "This digest covers novel attacks on AI agents, including weaponizing prompt injection sanitizers and advancements in model unlearning techniques.",
@@ -141,7 +146,7 @@
       "LLM Safety"
     ],
     "readingTime": 5,
-    "searchContent": "AI Security Digest \u2014 December 31, 2026: Prompt Injection & AI Agents The ongoing struggle to secure complex AI agent workflows continues to expose novel attack surfaces, with recent research demonstrating how defensive mechanisms themselves can become vectors for exploitation. Paper Highlights Delete to Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents \u2014 by Weixian Deng, Zhiwei Xu, Xiaolin Peng. This work shows that sanitizers can be weaponized to delete necessary facts via removal hijacking. Practitioners must re evaluate the assumptions made when implementing sanitization layers around external tool calls in LLM agents. Do Not Mimic My Voice : Speaker Identity Unlearning for Zero Shot Text to Speech \u2014 This paper proposes Teacher Guided Unlearning (TGU) to remove specific voice knowledge from models. Service providers deploying Zero Shot Text to Speech systems handling Personally Identifiable Information (PII) should note this advance in data removal capabilities. POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and Preference Optimization \u2014 Overgeneration and POROver methods enhance both the safety and utility of Large Language Models. Teams using instruction following models that exhibit excessive caution should review these techniques for improved performance. Industry & News Critical vulnerability in ByteDance AI tool UI TARS exploited in the wild SC Media (SC Media) \u2014 A critical vulnerability was actively explo"
+    "searchContent": "AI Security Digest — December 31, 2026: Prompt Injection & AI Agents The ongoing struggle to secure complex AI agent workflows continues to expose novel attack surfaces, with recent research demonstrating how defensive mechanisms themselves can become vectors for exploitation. Paper Highlights Delete to Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents — by Weixian Deng, Zhiwei Xu, Xiaolin Peng. This work shows that sanitizers can be weaponized to delete necessary facts via removal hijacking. Practitioners must re evaluate the assumptions made when implementing sanitization layers around external tool calls in LLM agents. Do Not Mimic My Voice : Speaker Identity Unlearning for Zero Shot Text to Speech — This paper proposes Teacher Guided Unlearning (TGU) to remove specific voice knowledge from models. Service providers deploying Zero Shot Text to Speech systems handling Personally Identifiable Information (PII) should note this advance in data removal capabilities. POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and Preference Optimization — Overgeneration and POROver methods enhance both the safety and utility of Large Language Models. Teams using instruction following models that exhibit excessive caution should review these techniques for improved performance. Industry & News Critical vulnerability in ByteDance AI tool UI TARS exploited in the wild SC Media (SC Media) — A critical vulnerability was actively explo"
   },
   {
     "slug": "deletetodeceive_weaponizing_prompt_injection_sanitizers_in_l",
@@ -155,20 +160,20 @@
       "Vulnerabilities"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper \u201cDelete to Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents\u201d (p. 2) Delete to Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents TLDR What : Sanitizers can be weaponized to delete necessary facts via removal hijacking. Who's at risk : LLM agents relying on external tools with sanitization defenses. Key number : In at least half of the 140 settings, enabling the defense increases either the incorrect action rate or the task noncompletion rate by at least 72 percentage points. The Overlap Between Instructions and Facts Indirect prompt injection allows attackers to embed instructions in retrieved data, influencing LLM agents. To counter this, deployers use detect then remove defenses, which strip or replace suspicious spans from tool outputs before the agent processes them. These defenses operate by flagging text using a scoring cue $f$ and then removing the flagged region via a propagation rule $ Pi$, resulting in a sanitized output $D(c) = c setminus ell(c)$. The fundamental gap this paper attacks is the overlap between untrusted instructions and legitimate facts within the same tool output. When a sanitizer removes a suspicious passage, it may inadvertently delete a fact the agent critically needs to complete the task. This vulnerability allows an attacker to steer the deletion process to target essential data, rather than just evading detection. This leads to two distinct failure modes: an integrity compromise where the agent u"
+    "searchContent": "Figure from the paper “Delete to Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents” (p. 2) Delete to Deceive: Weaponizing Prompt Injection Sanitizers in LLM Agents TLDR What : Sanitizers can be weaponized to delete necessary facts via removal hijacking. Who's at risk : LLM agents relying on external tools with sanitization defenses. Key number : In at least half of the 140 settings, enabling the defense increases either the incorrect action rate or the task noncompletion rate by at least 72 percentage points. The Overlap Between Instructions and Facts Indirect prompt injection allows attackers to embed instructions in retrieved data, influencing LLM agents. To counter this, deployers use detect then remove defenses, which strip or replace suspicious spans from tool outputs before the agent processes them. These defenses operate by flagging text using a scoring cue $f$ and then removing the flagged region via a propagation rule $ Pi$, resulting in a sanitized output $D(c) = c setminus ell(c)$. The fundamental gap this paper attacks is the overlap between untrusted instructions and legitimate facts within the same tool output. When a sanitizer removes a suspicious passage, it may inadvertently delete a fact the agent critically needs to complete the task. This vulnerability allows an attacker to steer the deletion process to target essential data, rather than just evading detection. This leads to two distinct failure modes: an integrity compromise where the agent u"
   },
   {
     "slug": "do_not_mimic_my_voice__speaker_identity_unlearning_for_zeros",
     "title": "Do Not Mimic My Voice : Speaker Identity Unlearning for Zero-Shot Text-to-Speech",
     "date": "2026-12-31",
     "type": "Paper Review",
-    "description": "The paper correctly identifies the necessity of moving beyond simple masking when addressing voice identity leakage in ZS-TTS. However, the reliance on the teacher model $\\theta$ to generate the target distribution $\\bar{x}$ for unlearning feels like a significant point of\u2026",
+    "description": "The paper correctly identifies the necessity of moving beyond simple masking when addressing voice identity leakage in ZS-TTS. However, the reliance on the teacher model $\\theta$ to generate the target distribution $\\bar{x}$ for unlearning feels like a significant point of…",
     "tags": [
       "Privacy",
       "Machine Unlearning"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper \u201cDo Not Mimic My Voice : Speaker Identity Unlearning for Zero Shot Text to Speech\u201d (p. 2) Speaker Identity Unlearning for Zero Shot Text to Speech via Teacher Guidance TLDR What : Proposes Teacher Guided Unlearning (TGU) to remove specific voice knowledge. Who's at risk : Service providers deploying ZS TTS systems handling PII. Key number : TGU achieves the highest spk ZRF out of the evaluated baselines on the forget set. The Unlearning Gap in ZS TTS Zero Shot Text to Speech (ZS TTS) models, exemplified by VoiceBox, have reached a point where they can synthesize high fidelity speech for any speaker using minimal audio cues. This capability raises direct privacy concerns because a person's voice is a biometric identifier. Current mitigation strategies often fail because simply anonymizing speaker representations is insufficient; advanced attacks can still recover identifiable traits. The core issue is that ZS TTS models learn speaker identity implicitly through their in context learning mechanism, making it difficult to selectively erase that knowledge. Prior work in other domains has focused on removing concepts or sequences, but there is no established method to effectively unlearn the ability to generate speech in a specific speaker\u2019s voice in a zero shot setting. Guided Unlearning as a Voice Randomization Strategy The central insight this paper introduces is that forgetting a speaker identity must go beyond merely avoiding mimicry; the model must be a"
+    "searchContent": "Figure from the paper “Do Not Mimic My Voice : Speaker Identity Unlearning for Zero Shot Text to Speech” (p. 2) Speaker Identity Unlearning for Zero Shot Text to Speech via Teacher Guidance TLDR What : Proposes Teacher Guided Unlearning (TGU) to remove specific voice knowledge. Who's at risk : Service providers deploying ZS TTS systems handling PII. Key number : TGU achieves the highest spk ZRF out of the evaluated baselines on the forget set. The Unlearning Gap in ZS TTS Zero Shot Text to Speech (ZS TTS) models, exemplified by VoiceBox, have reached a point where they can synthesize high fidelity speech for any speaker using minimal audio cues. This capability raises direct privacy concerns because a person's voice is a biometric identifier. Current mitigation strategies often fail because simply anonymizing speaker representations is insufficient; advanced attacks can still recover identifiable traits. The core issue is that ZS TTS models learn speaker identity implicitly through their in context learning mechanism, making it difficult to selectively erase that knowledge. Prior work in other domains has focused on removing concepts or sequences, but there is no established method to effectively unlearn the ability to generate speech in a specific speaker’s voice in a zero shot setting. Guided Unlearning as a Voice Randomization Strategy The central insight this paper introduces is that forgetting a speaker identity must go beyond merely avoiding mimicry; the model must be a"
   },
   {
     "slug": "negmerge_signconsensual_weight_merging_for_machine_unlearnin",
@@ -181,19 +186,19 @@
       "Machine Unlearning"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper \u201cNegMerge: Sign Consensual Weight Merging for Machine Unlearning\u201d (p. 4) Sign Consensual Weight Merging for Machine Unlearning TLDR What : Aggregating task vectors based on sign consistency across candidate models. Who's at risk : Systems relying on selective knowledge removal (e.g., privacy compliance). Key number : Our approach achieves new state of the art performance while utilizing computational resources that are comparable to or fewer than those of existing methods. The Hyperparameter Sensitivity of Forgetting by Negation The ability to selectively excise learned knowledge from a model, known as machine unlearning, is vital for privacy regulations like the Right to be Forgotten. A common technique, Task Arithmetic, achieves this by calculating a \"task vector\" ($ tau t = theta {ft} theta {pre}$), which represents the knowledge associated with the data to be forgotten. This vector is then subtracted from the original model weights ($ theta {new} = theta {pre} pm lambda tau$). The fundamental issue with existing applications of this method is that its efficacy is acutely dependent on hyperparameter selection. As demonstrated in Figure 1 (b), the accuracy on the forget set can fluctuate by as much as 15 percentage points based on training configurations. Furthermore, selecting only a single model, as in existing methods, does not guarantee optimal performance. This reliance on a single, hyperparameter tuned model is the specific bottleneck NegMerge ad"
+    "searchContent": "Figure from the paper “NegMerge: Sign Consensual Weight Merging for Machine Unlearning” (p. 4) Sign Consensual Weight Merging for Machine Unlearning TLDR What : Aggregating task vectors based on sign consistency across candidate models. Who's at risk : Systems relying on selective knowledge removal (e.g., privacy compliance). Key number : Our approach achieves new state of the art performance while utilizing computational resources that are comparable to or fewer than those of existing methods. The Hyperparameter Sensitivity of Forgetting by Negation The ability to selectively excise learned knowledge from a model, known as machine unlearning, is vital for privacy regulations like the Right to be Forgotten. A common technique, Task Arithmetic, achieves this by calculating a \"task vector\" ($ tau t = theta {ft} theta {pre}$), which represents the knowledge associated with the data to be forgotten. This vector is then subtracted from the original model weights ($ theta {new} = theta {pre} pm lambda tau$). The fundamental issue with existing applications of this method is that its efficacy is acutely dependent on hyperparameter selection. As demonstrated in Figure 1 (b), the accuracy on the forget set can fluctuate by as much as 15 percentage points based on training configurations. Furthermore, selecting only a single model, as in existing methods, does not guarantee optimal performance. This reliance on a single, hyperparameter tuned model is the specific bottleneck NegMerge ad"
   },
   {
     "slug": "porover_improving_safety_and_reducing_overrefusal_in_large_l",
     "title": "POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and Preference Optimization",
     "date": "2026-12-31",
     "type": "Paper Review",
-    "description": "The paper correctly frames the tension between safety and utility, but it frames the solution too optimistically. While overgeneration with advanced models shows promising gains in the Not-Overrefusal Rate, the reliance on proprietary teacher models locks this technique into an\u2026",
+    "description": "The paper correctly frames the tension between safety and utility, but it frames the solution too optimistically. While overgeneration with advanced models shows promising gains in the Not-Overrefusal Rate, the reliance on proprietary teacher models locks this technique into an…",
     "tags": [
       "AI Security"
     ],
     "readingTime": 5,
-    "searchContent": "Figure from the paper \u201cPOROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and\u2026\u201d (p. 5) POROver: Reducing Overrefusal via Overgeneration and Preference Optimization TLDR What: Overgeneration and POROver improve LLM safety and usefulness. Who's at risk: Highly safe but overly cautious instruction following models. Key number: F1 score increases from 74.4% to 91.8% because of a substantial rise in safety. The Gap Between Safety and Usefulness Modern large language models present a duality: they can be unsafe, or they can be overly cautious. Overrefusal, where a model rejects benign prompts, severely limits real world utility, even if the model is highly safe. Current alignment efforts, particularly when incorporating toxic examples into instruction finetuning, often push models toward extreme safety, which exacerbates this overrefusal problem. This trade off is particularly acute when models are aligned using completions from older teacher models, as previous work showed that incorporating safety data often results in increased overrefusal. The research identifies a specific gap: how does the choice of a more advanced teacher model affect this safety usefulness balance when generating training data for both general and toxic instructions? Advanced Teacher Model Completions The core insight is that using completions generated by more advanced teacher models, such as GPT 4o, changes the safety usefulness dynamic in distinct ways dependi"
+    "searchContent": "Figure from the paper “POROver: Improving Safety and Reducing Overrefusal in Large Language Models with Overgeneration and…” (p. 5) POROver: Reducing Overrefusal via Overgeneration and Preference Optimization TLDR What: Overgeneration and POROver improve LLM safety and usefulness. Who's at risk: Highly safe but overly cautious instruction following models. Key number: F1 score increases from 74.4% to 91.8% because of a substantial rise in safety. The Gap Between Safety and Usefulness Modern large language models present a duality: they can be unsafe, or they can be overly cautious. Overrefusal, where a model rejects benign prompts, severely limits real world utility, even if the model is highly safe. Current alignment efforts, particularly when incorporating toxic examples into instruction finetuning, often push models toward extreme safety, which exacerbates this overrefusal problem. This trade off is particularly acute when models are aligned using completions from older teacher models, as previous work showed that incorporating safety data often results in increased overrefusal. The research identifies a specific gap: how does the choice of a more advanced teacher model affect this safety usefulness balance when generating training data for both general and toxic instructions? Advanced Teacher Model Completions The core insight is that using completions generated by more advanced teacher models, such as GPT 4o, changes the safety usefulness dynamic in distinct ways dependi"
   },
   {
     "slug": "ai_security_digest__december_30_2026_privacy__vulnerabilitie",
